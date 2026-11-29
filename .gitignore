@@ -1,0 +1,6 @@
+venv/
+.env
+__pycache__/
+rag/index/
+# Çalışırken üretilenler: onay kayıtları, değerlendirme sonuçları, kilit dosyası
+results/

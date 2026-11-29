@@ -1,0 +1,11 @@
+# Python 3.11 veya 3.12 gerekir (3.10: google-genai 3.6.1 kurulamaz; 3.15: opentrons kurulamaz)
+# opentrons'u YUKSELTME: 9.1.0 ve sonrasi simulator OT-2 protokollerini reddediyor
+opentrons==8.8.2
+google-genai==3.6.1
+python-dotenv==1.2.4
+# chromadb 1.5.x kurulamaz: opentrons jsonschema<4.18 istiyor
+chromadb==0.6.3
+# grafikler icin. numpy<2 SART: duz "pip install matplotlib" numpy 2 kurup opentrons u bozar
+matplotlib==3.10.9
+numpy==1.26.4
+python-docx==1.2.0

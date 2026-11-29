@@ -1,0 +1,65 @@
+# Loading Pipettes
+
+When writing a protocol, you must inform the Protocol API about the pipettes you will be using on your robot. The ProtocolContext.load_instrument function provides this information and returns an InstrumentContext object.
+
+As noted above, you call the ProtocolContext.load_instrument method to load a pipette. This method also requires the pipette's API load name, its left or right mount position, and (optionally) a list of associated tip racks. Even if you don't use the pipette anywhere else in your protocol, the Opentrons App and the robot won't let you start the protocol run until all pipettes loaded by `load_instrument()` are attached properly.
+
+# Loading OT-2 Pipettes
+
+This code sample loads a P1000 Single-Channel GEN2 pipette in the left mount and a P300 Single-Channel GEN2 pipette in the right mount. Each pipette uses its own 1000 µL tip rack.
+
+    from opentrons import protocol_api
+
+    metadata = {"apiLevel": "2.20"}
+
+    def run(protocol: protocol_api.ProtocolContext):
+        tiprack1 = protocol.load_labware(
+            load_name="opentrons_96_tiprack_1000ul", location=1)
+        tiprack2 = protocol.load_labware(
+            load_name="opentrons_96_tiprack_1000ul", location=2)
+        left = protocol.load_instrument(
+            instrument_name="p1000_single_gen2",
+            mount="left",
+            tip_racks=[tiprack1])
+        right = protocol.load_instrument(
+            instrument_name="p300_multi_gen2",
+            mount="right",
+            tip_racks=[tiprack1])
+
+(added in API level 2.0)
+
+# Adding Tip Racks
+
+The `load_instrument()` method includes the optional argument `tip_racks`. This parameter accepts a list of tip rack labware objects, which lets you to specify as many tip racks as you want. You can also edit a pipette's tip racks after loading it by setting its InstrumentContext.tip_racks property.
+
+    Some methods, like configure_nozzle_layout, reset a pipette's tip racks. See partial-tip-pickup for more information.
+
+The advantage of using `tip_racks` is twofold. First, associating tip racks with your pipette allows for automatic tip tracking throughout your protocol. Second, it removes the need to specify tip locations in the InstrumentContext.pick_up_tip method. For example, let's start by loading loading some labware and instruments like this::
+
+Let's pick up a tip with the left pipette. We need to specify the location as an argument of `pick_up_tip()`, since we loaded the left pipette without a `tip_racks` argument.
+
+    left_pipette.pick_up_tip(tiprack_left["A1"])
+    left_pipette.drop_tip()
+
+But now you have to specify `tiprack_left` every time you call `pick_up_tip`, which means you're doing all your own tip tracking::
+
+    left_pipette.pick_up_tip(tiprack_left["A2"])
+    left_pipette.drop_tip()
+    left_pipette.pick_up_tip(tiprack_left["A3"])
+    left_pipette.drop_tip()
+
+However, because you specified a tip rack location for the right pipette, the robot will automatically pick up from location `A1` of its associated tiprack::
+
+    right_pipette.pick_up_tip()
+    right_pipette.drop_tip()
+
+Additional calls to `pick_up_tip` will automatically progress through the tips in the right rack::
+
+    right_pipette.pick_up_tip()  # picks up from A2
+    right_pipette.drop_tip()
+    right_pipette.pick_up_tip()  # picks up from A3
+    right_pipette.drop_tip()
+
+(added in API level 2.0)
+
+See also v2-atomic-commands and v2-complex-commands.

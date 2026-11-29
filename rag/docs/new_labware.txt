@@ -1,0 +1,149 @@
+# Labware
+
+# Loading Labware
+
+Throughout this section, we'll use the labware listed in the following table.
+
+    #OT-2
+    tiprack = protocol.load_labware("opentrons_96_tiprack_300ul", "1")
+    plate = protocol.load_labware("opentrons_96_wellplate_200ul_pcr_full_skirt", "2")
+
+(added in API level 2.0)
+
+When the `load_labware` method loads labware into your protocol, it returns a opentrons.protocol_api.labware.Labware object.
+
+.. Tip::
+
+    The `load_labware` method includes an optional `label` argument. You can use it to identify labware with a descriptive name. If used, the label value is displayed in the Opentrons App. For example::
+
+        tiprack = protocol.load_labware(
+            load_name="opentrons_flex_96_tiprack_200ul",
+            location="D1",
+            label="any-name-you-want")
+
+# Well Ordering
+
+You need to select which wells to transfer liquids to and from over the course of a protocol.
+
+Rows of wells on a labware have labels that are capital letters starting with A. For instance, an 96-well plate has 8 rows, labeled `"A"` through `"H"`.
+
+Columns of wells on a labware have labels that are numbers starting with 1. For instance, a 96-well plate has columns `"1"` through `"12"`.
+
+All well-accessing functions start with the well at the top left corner of the labware. The ending well is in the bottom right. The order of travel from top left to bottom right depends on which function you use.
+
+The code in this section assumes that `plate` is a 24-well plate. For example:
+
+    plate = protocol.load_labware("corning_24_wellplate_3.4ml_flat", location="D1")
+
+# Accessor Methods
+
+The API provides many different ways to access wells inside labware. Different methods are useful in different contexts. The table below lists out the methods available to access wells and their differences.
+
+   * - Method
+     - Returns
+     - Example
+   * - Labware.wells
+     - List of all wells.
+     - `[labware:A1, labware:B1, labware:C1...]`
+   * - Labware.rows
+     - List of lists grouped by row.
+     - `[[labware:A1, labware:A2...], [labware:B1, labware:B2...]]`
+   * - Labware.columns
+     - List of lists grouped by column.
+     - `[[labware:A1, labware:B1...], [labware:A2, labware:B2...]]`
+   * - Labware.wells_by_name
+     - Dictionary with well names as keys.
+     - `{"A1": labware:A1, "B1": labware:B1}`
+   * - Labware.rows_by_name
+     - Dictionary with row names as keys.
+     - `{"A": [labware:A1, labware:A2...], "B": [labware:B1, labware:B2...]}`
+   * - Labware.columns_by_name
+     - Dictionary with column names as keys.
+     - `{"1": [labware:A1, labware:B1...], "2": [labware:A2, labware:B2...]}`
+
+# Dictionary Access
+
+The simplest way to refer to a single well is by its well_name, like A1 or D6. Referencing a particular key in the result of Labware.wells_by_name accomplishes this. This is such a common task that the API also has an equivalent shortcut: dictionary indexing.
+
+    a1 = plate.wells_by_name()["A1"]
+    d6 = plate["D6"]  # dictionary indexing
+
+If a well does not exist in the labware, such as `plate["H12"]` on a 24-well plate, the API will raise a `KeyError`. In contrast, it would be a valid reference on a standard 96-well plate.
+
+(added in API level 2.0)
+
+# List Access From wells
+
+In addition to referencing wells by name, you can also reference them with zero-indexing. The first well in a labware is at position 0.
+
+    plate.wells()[0]   # well A1
+    plate.wells()[23]  # well D6
+
+.. tip::
+
+    You may find coordinate well names like `"B3"` easier to reason with, especially when working with irregular labware, e.g.
+    `opentrons_10_tuberack_falcon_4x50ml_6x15ml_conical` (see the Opentrons 10 Tube Rack in the Labware Library). Whichever well access method you use, your protocol will be most maintainable if you use only one access method consistently.
+
+(added in API level 2.0)
+
+# Accessing Groups of Wells
+
+When handling liquid, you can provide a group of wells as the source or destination. Alternatively, you can take a group of wells and loop (or iterate) through them, with each liquid-handling command inside the loop accessing the loop index.
+
+Use Labware.rows_by_name to access a specific row of wells or  Labware.columns_by_name to access a specific column of wells on a labware. These methods both return a dictionary with the row or column name as the keys:
+
+    row_dict = plate.rows_by_name()["A"]
+    row_list = plate.rows()[0]  # equivalent to the line above
+    column_dict = plate.columns_by_name()["1"]
+    column_list = plate.columns()[0]  # equivalent to the line above
+
+    print('Column "1" has', len(column_dict), 'wells')  # Column "1" has 4 wells
+    print('Row "A" has', len(row_dict), 'wells')  # Row "A" has 6 wells
+
+Since these methods return either lists or dictionaries, you can iterate through them as you would regular Python data structures.
+
+For example, to transfer 50 µL of liquid from the first well of a reservoir to each of the wells of row `"A"` on a plate::
+
+    for well in plate.rows()[0]:
+        pipette.transfer(reservoir["A1"], well, 50)
+
+Equivalently, using `rows_by_name`::
+
+    for well in plate.rows_by_name()["A"].values():
+        pipette.transfer(reservoir["A1"], well, 50)
+
+(added in API level 2.0)
+
+# Well Dimensions
+
+The functions in the new-well-access section above return a single Well object or a larger object representing many wells. Well objects have attributes that provide information about their physical shape, such as the depth or diameter, as specified in their corresponding labware definition. These properties can be used for different applications, such as calculating the volume of a well or a position relative to the well.
+
+# Depth
+
+Use Well.depth to get the distance in mm between the very top of the well and the very bottom. For example, a conical well's depth is measured from the top center to the bottom center of the well.
+
+    plate = protocol.load_labware("corning_96_wellplate_360ul_flat", "D1")
+    depth = plate["A1"].depth  # 10.67
+
+# Diameter
+
+Use Well.diameter to get the diameter of a given well in mm. Since diameter is a circular measurement, this attribute is only present on labware with circular wells. If the well is not circular, the value will be `None`. Use length and width (see below) for non-circular wells.
+
+    plate = protocol.load_labware("corning_96_wellplate_360ul_flat", "D1")
+    diameter = plate["A1"].diameter	 # 6.86
+
+# Length
+
+Use Well.length to get the length of a given well in mm. Length is defined as the distance along the robot's x-axis (left to right). This attribute is only present on rectangular wells. If the well is not rectangular, the value will be `None`. Use diameter (see above) for circular wells.
+
+    plate = protocol.load_labware("nest_12_reservoir_15ml", "D1")
+    length = plate["A1"].length	 # 8.2
+
+# Width
+
+Use Well.width to get the width of a given well in mm. Width is defined as the distance along the y-axis (front to back). This attribute is only present on rectangular wells. If the well is not rectangular, the value will be `None`. Use diameter (see above) for circular wells.
+
+    plate = protocol.load_labware("nest_12_reservoir_15ml", "D1")
+    width = plate["A1"].width  # 71.2
+
+(added in API level 2.9)

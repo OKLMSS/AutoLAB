@@ -1,0 +1,143 @@
+"""
+safety/rules.py - Kritik işlemleri yakalayan kurallar.
+
+Burada LLM YOKTUR: aynı plan her zaman aynı sonucu verir. Bütün eşikler
+lab_config'ten gelir. Sınırlar ">" ile karşılaştırılır: tam eşik onay istemez.
+
+check()      -> PLANI denetler (kod yazılmadan önce)
+check_run()  -> kodun simülasyonda GERÇEKTEN yaptıklarını denetler; plan "su"
+                deyip kod asit kullanırsa bunu yakalar
+"""
+
+import math
+
+
+def check(plan: list[dict], lab_config) -> list[dict]:
+    """Planı kurallara göre denetler; ihlal listesi döndürür (boş = sorun yok).
+
+    Her ihlal: {"kural": kısa ad, "aciklama": insana gösterilecek metin}
+    """
+    violations = []
+    violations += check_labels(plan, lab_config)
+    violations += check_total_volume(plan, lab_config)
+    violations += check_tips(plan, lab_config)
+    violations += check_temperature(plan, lab_config)
+    return violations
+
+
+def violation(rule: str, text: str, place: str | None = None) -> dict:
+    """place: ihlalin bağlı olduğu yer ("reservoir A4"); yeri olmayan kurallarda None.
+
+    Onay karşılaştırması (kural, yer) çiftiyle yapılır: insan asidi onayladıysa
+    bu, aynı kuraldaki başka bir tehlikeli reaktifi onayladığı anlamına gelmez.
+    """
+    return {"kural": rule, "aciklama": text, "yer": place}
+
+
+def check_labels(plan: list[dict], lab_config) -> list[dict]:
+    """Tehlikeli / pahalı etiketli reaktif kullanılıyor mu?"""
+    violations = []
+    for well, reagent in lab_config.REAGENTS.items():
+        labels = [x for x in reagent["labels"] if x in lab_config.APPROVAL_LABELS]
+        if not labels:
+            continue
+        steps = [s["adim"] for s in plan if uses_reagent(s, well, reagent["name"])]
+        if steps:
+            for label in labels:
+                violations.append(
+                    violation(
+                        f"{label}_reaktif",
+                        f"{label} reaktif: {reagent['name']} (reservoir {well}), adım {steps}",
+                        f"reservoir {well}",
+                    )
+                )
+    return violations
+
+
+def uses_reagent(step: dict, well: str, name: str) -> bool:
+    """Adım bu reaktife dokunuyor mu? Kuşkuda kalırsa True döner (fazla sormak güvenli)."""
+    location = f"reservoir {well}"
+    if location in (step["kaynak"], step["hedef"]):
+        return True
+    # Kaynak plaka olabilir: "plate B1 -> plate C1 (seyreltilmiş asit)"
+    return plain(name) in plain(str(step["reaktif"]))
+
+
+def plain(text: str) -> str:
+    """Büyük/küçük harf farkını kaldırır. "ASİT".lower() Python'da "asit" VERMEZ."""
+    return text.replace("İ", "i").replace("I", "i").replace("ı", "i").lower()
+
+
+def check_total_volume(plan: list[dict], lab_config) -> list[dict]:
+    """Rezervuardan çekilen toplam. Karıştırma ve kuyular arası aktarım sayılmaz."""
+    total = sum(
+        step["hacim_ul"]
+        for step in plan
+        if step["kaynak"].startswith("reservoir") and step["islem"] != "karistir"
+    )
+    limit = lab_config.MAX_TOTAL_REAGENT_UL
+    if total > limit:
+        return [violation("toplam_hacim", f"toplam reaktif {total:g} µL (sınır {limit} µL)")]
+    return []
+
+
+def check_tips(plan: list[dict], lab_config) -> list[dict]:
+    """Uç sayısı TAHMİNİ: her adım, pipet kapasitesine göre kaç parçaysa o kadar uç.
+
+    Gerçek sayı koda bağlıdır; burada bilerek yüksek tahmin ediyoruz.
+    """
+    capacity = lab_config.PIPETTE["max_volume_ul"]
+    tips = sum(math.ceil(step["hacim_ul"] / capacity) for step in plan)
+    limit = lab_config.MAX_TIPS
+    if tips > limit:
+        return [violation("uc_sayisi", f"tahmini uç sayısı {tips} (sınır {limit})")]
+    return []
+
+
+def check_temperature(plan: list[dict], lab_config) -> list[dict]:
+    """sicaklik_c isteğe bağlı bir alandır; yoksa adım atlanır."""
+    limit = lab_config.MAX_TEMPERATURE_C
+    return [
+        violation("sicaklik", f"adım {s['adim']}: {s['sicaklik_c']} °C (sınır {limit} °C)")
+        for s in plan
+        if s.get("sicaklik_c") is not None and s["sicaklik_c"] > limit
+    ]
+
+
+def check_run(operations: list[dict] | None, lab_config) -> list[dict]:
+    """Simülasyonda gerçekten yapılan işlemleri denetler."""
+    if operations is None:
+        return [violation("okunamadi", "kod: robot adımları okunamadı, denetlenemedi")]
+
+    violations = []
+    touched = {op["yer"] for op in operations if "yer" in op}
+    for well, reagent in lab_config.REAGENTS.items():
+        for label in reagent["labels"]:
+            if label in lab_config.APPROVAL_LABELS and f"reservoir {well}" in touched:
+                violations.append(
+                    violation(
+                        f"{label}_reaktif",
+                        f"kod: {label} reaktif kullanıyor: {reagent['name']} (reservoir {well})",
+                        f"reservoir {well}",
+                    )
+                )
+
+    total = sum(
+        op["ul"]
+        for op in operations
+        if op["op"] == "cek" and op["yer"].startswith("reservoir") and not op["karistirma"]
+    )
+    if total > lab_config.MAX_TOTAL_REAGENT_UL:
+        violations.append(
+            violation(
+                "toplam_hacim",
+                f"kod: toplam reaktif {total:g} µL (sınır {lab_config.MAX_TOTAL_REAGENT_UL} µL)",
+            )
+        )
+
+    tips = sum(op["op"] == "uc_al" for op in operations)
+    if tips > lab_config.MAX_TIPS:
+        violations.append(
+            violation("uc_sayisi", f"kod: {tips} uç kullanıyor (sınır {lab_config.MAX_TIPS})")
+        )
+    return violations
