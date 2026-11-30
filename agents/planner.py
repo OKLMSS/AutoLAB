@@ -44,8 +44,11 @@ def planner_node(state: dict) -> dict:
         # Model önceki planını hatırlamaz; planı ve ret gerekçesini birlikte veriyoruz.
         task += (
             f"\n\nÖNCEKİ PLANIN:\n{json.dumps(rejection['plan'], ensure_ascii=False)}\n\n"
+            f"ÖNCEKİ PLANININ SONUNDA KUYULAR (kodla hesaplandı):\n"
+            f"{rejection.get('kuyular') or '(hesaplanmadı)'}\n\n"
             f"RAG DOĞRULAYICI BU PLANI REDDETTİ:\n{rejection['gerekce']}\n\n"
-            "Gerekçe haklıysa planı düzelt. Talimatın istediğini değiştirme."
+            "Gerekçe haklıysa planı düzelt. Hesaplanan sayıları talimatın istediğiyle "
+            "karşılaştır; aynı hatayı tekrarlama. Talimatın istediğini değiştirme."
         )
     user = task
     for _ in range(MAX_PLAN_ATTEMPTS):
@@ -216,7 +219,11 @@ KURALLAR:
 2. Her hedef kuyu için ayrı adım yaz. adim 1'den başlayıp birer artar.
 3. Kaynak rezervuarsa reaktif, yukarıdaki listedeki adla aynı olmalı. Kaynak
    plakaysa reaktif, kuyudakini kısaca anlatan bir metin olsun.
-4. Talimattaki hacimleri aynen yaz; kendiliğinden bölme ya da değiştirme.
+4. Talimattaki hacimleri aynen yaz; kendiliğinden bölme ya da değiştirme. Talimatın
+   istemediği ara kuyu, ara aktarım ya da ek adım ekleme: sıvıyı kaynaktan doğrudan
+   hedefe taşı. Pipetin kaç seferde taşıyacağı Yürütücünün işidir.
+   Talimat bir kuyunun SON hacmini istiyorsa, o kuyudan sonra çekilen hacmi de hesaba
+   kat: son hacim = kuyuya eklenenler − kuyudan çekilenler.
 5. Talimatta belirtilmeyen bir ayrıntı varsa makul bir değer seç.
 6. Talimatta bir sıcaklık geçiyorsa ilgili adıma "sicaklik_c" (sayı) alanını ekle;
    geçmiyorsa bu alanı yazma.

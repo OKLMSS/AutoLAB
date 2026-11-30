@@ -37,7 +37,7 @@ Python 3.11 veya 3.12 gerekir (3.10 ve 3.15 ile kurulamıyor; nedeni `requiremen
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env          (sonra .env içine Gemini API anahtarını yazın)
+copy .env.example .env          (sonra .env içine Groq API anahtarını yazın)
 python -m rag.build_index       (RAG indeksini bir kez kurar)
 ```
 
@@ -50,9 +50,20 @@ python -m rag.build_index       (RAG indeksini bir kez kurar)
 | `python eval_report.py` | `results/` içinde özet tablo ve grafikler | yok |
 | `python -m unittest tests.test_offline` | Çevrimdışı testler (sahte LLM) | yok |
 
-Ücretsiz Gemini kotası günde 20 istektir; `run_eval.py` bu yüzden günde en fazla 20 istek
-harcar ve ertesi gün kaldığı yerden devam eder. Onay kayıtları ve değerlendirme sonuçları
-`results/` klasörüne yazılır.
+Dil modeli `.env`'deki `LLM_PROVIDER` ile seçilir: `groq` (varsayılan kurulum), `gemini` ya da
+`ollama` (yerel model). Model adı `GROQ_MODEL` / `GEMINI_MODEL` / `OLLAMA_MODEL` ile
+değiştirilebilir. Tek bir komut için PowerShell'de:
+
+```
+$env:LLM_PROVIDER="ollama"; python main.py "Kaba 50 µL sıvı koy"
+```
+
+Yerel model (varsayılan `qwen3.5:9b`, 12 GB ekran kartında çalışır) kota ve bekleme olmadan
+hızlı deneme ve hata ayıklama içindir; önce `ollama serve` çalışmalıdır. Groq'ta dakikalık sınıra
+takılınca program bekleyip yeniden dener. Gemini'nin ücretsiz kotası günde 20 istek olduğu
+için `run_eval.py` Gemini'de en fazla 20 istek harcar ve ertesi gün kaldığı yerden devam eder.
+Bütün koşular aynı modelle yapılmalıdır; farklı modelle ölçülmüş sonuç varsa program durur.
+Onay kayıtları ve değerlendirme sonuçları `results/` klasörüne yazılır.
 
 ## Klasörler
 

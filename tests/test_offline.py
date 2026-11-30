@@ -76,6 +76,8 @@ class OfflineCase(unittest.TestCase):
         self.folder = Path(folder.name)
         self.log = self.folder / "approvals.log"
         self.patch(nodes, "LOG_PATH", self.log)
+        # .env'de hangi sağlayıcı seçili olursa olsun testler aynı çalışsın.
+        self.patch(llm, "PROVIDER", "gemini")
         self.patch(llm, "PROVIDERS", {"gemini": self.no_llm})
         self.patch(llm, "min_interval_s", 0)
         llm.reset_stats()
@@ -184,9 +186,9 @@ pipette.return_tip()'''))
             parse_operations(["Dispensing 50.0 uL into A1 of Plaka on slot 2 yeni biçim"])
 
     def test_secrets_are_hidden(self):
-        spy = code('import os\nprotocol.comment("VAR" if "GEMINI_API_KEY" in os.environ else "YOK")'
-                   '\npipette.pick_up_tip()')
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "gizli"}), \
+        spy = code('import os\nprotocol.comment("VAR" if "GEMINI_API_KEY" in os.environ '
+                   'or "GROQ_API_KEY" in os.environ else "YOK")\npipette.pick_up_tip()')
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "gizli", "GROQ_API_KEY": "gizli"}), \
                 mock.patch("hal.opentrons_adapter.check_code", lambda c: None):
             self.assertEqual(SIMULATOR.run(spy).log[0], "YOK")
 
@@ -350,6 +352,100 @@ class TestLLM(OfflineCase):
             self.gemini(errors.UnknownApiResponseError("bozuk"))
 
 
+class TestGroq(OfflineCase):
+    def groq(self, response):
+        client = mock.Mock()
+        client.post.side_effect = [response]
+        self.patch(llm, "_groq_client", client)
+        return llm._ask_groq("s", "u")
+
+    def reply(self, status, body=None, headers=None):
+        return httpx2.Response(status, json=body, headers=headers)
+
+    def test_answers(self):
+        ok = {"choices": [{"message": {"content": "cevap"}, "finish_reason": "stop"}]}
+        self.assertEqual(self.groq(self.reply(200, ok)), "cevap")
+        empty = {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}
+        for bad in (self.reply(200, empty), self.reply(200, {"x": 1}), httpx2.Response(200, text="<html>")):
+            with self.assertRaises(llm.TemporaryLLMError):
+                self.groq(bad)
+        with self.assertRaises(llm.TemporaryLLMError):
+            self.groq(httpx2.ConnectError("ağ"))
+
+    def test_error_classes(self):
+        def error(status, text, headers=None):
+            return llm._translate_groq_error(self.reply(status, {"error": {"message": text}}, headers))
+
+        minute = error(429, "Rate limit reached on tokens per minute (TPM)", {"retry-after": "7"})
+        self.assertIsInstance(minute, llm.TemporaryLLMError)
+        self.assertEqual(minute.wait_s, 7.0)
+        for permanent in (error(429, "Rate limit reached on requests per day (RPD)"),
+                          error(429, "x", {"retry-after": "5000"}),
+                          error(401, "Invalid API Key"), error(404, "model not found")):
+            self.assertNotIsInstance(permanent, llm.TemporaryLLMError)
+        for status in (408, 500, 503):
+            self.assertIsInstance(error(status, "x"), llm.TemporaryLLMError)
+        self.assertIn("düz metin", str(llm._translate_groq_error(httpx2.Response(502, text="düz metin"))))
+
+    def test_settings(self):
+        self.patch(llm, "_groq_client", None)
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": ""}), self.assertRaisesRegex(llm.LLMError, "GROQ_API_KEY"):
+            llm._ask_groq("s", "u")
+        self.patch(llm, "PROVIDER", "groq")
+        self.patch(llm, "GROQ_MODEL", "openai/gpt-oss-120b")
+        self.patch(llm, "GROQ_REASONING_EFFORT", "low")
+        self.assertEqual(llm.model_name(), "groq:openai/gpt-oss-120b@low")
+        self.patch(llm, "GROQ_MODEL", "qwen/qwen3.8-27b")   # düşünme ayarı yalnızca gpt-oss'ta
+        self.assertEqual(llm.model_name(), "groq:qwen/qwen3.8-27b")
+        self.assertEqual(llm.DAILY_REQUEST_LIMITS.get("groq", 0), 0)
+
+    def test_request_body(self):
+        """Cevap sınırı her istekte açıkça gider (yoksa Groq sessizce keser)."""
+        ok = {"choices": [{"message": {"content": "cevap"}, "finish_reason": "stop"}]}
+        client = mock.Mock()
+        client.post.side_effect = [self.reply(200, ok), self.reply(200, ok)]
+        self.patch(llm, "_groq_client", client)
+        self.patch(llm, "GROQ_MODEL", "openai/gpt-oss-120b")
+        llm._ask_groq("s", "u")
+        body = client.post.call_args.kwargs["json"]
+        self.assertEqual(body["max_completion_tokens"], llm.GROQ_MAX_TOKENS)
+        self.assertEqual(body["reasoning_effort"], llm.GROQ_REASONING_EFFORT)
+        self.patch(llm, "GROQ_MODEL", "qwen/qwen3.8-27b")
+        llm._ask_groq("s", "u")
+        self.assertNotIn("reasoning_effort", client.post.call_args.kwargs["json"])
+
+
+class TestOllama(OfflineCase):
+    def ollama(self, response):
+        client = mock.Mock()
+        client.post.side_effect = [response]
+        self.patch(llm, "_ollama_client", client)
+        answer = llm._ask_ollama("s", "u")
+        return answer, client.post.call_args.kwargs["json"]
+
+    def test_answers_and_request(self):
+        answer, body = self.ollama(httpx2.Response(200, json={"message": {"content": "cevap"}}))
+        self.assertEqual(answer, "cevap")
+        # Bağlam boyu açıkça verilmeli; yoksa RAG parçaları kesilir.
+        self.assertEqual(body["options"]["num_ctx"], llm.OLLAMA_CONTEXT)
+        self.assertEqual((body["stream"], body["think"]), (False, False))
+        for bad in (httpx2.Response(200, json={"message": {"content": ""}}),
+                    httpx2.Response(200, text="bozuk"), httpx2.Response(500, json={"error": "bellek"}),
+                    httpx2.ReadTimeout("yavaş")):
+            with self.assertRaises(llm.TemporaryLLMError):
+                self.ollama(bad)
+
+    def test_permanent_errors(self):
+        with self.assertRaisesRegex(llm.LLMError, "ollama serve") as caught:
+            self.ollama(httpx2.ConnectError("kapalı"))
+        self.assertNotIsInstance(caught.exception, llm.TemporaryLLMError)
+        with self.assertRaisesRegex(llm.LLMError, "ollama pull") as caught:
+            self.ollama(httpx2.Response(404, json={"error": "model not found"}))
+        self.assertNotIsInstance(caught.exception, llm.TemporaryLLMError)
+        self.patch(llm, "PROVIDER", "ollama")
+        self.assertEqual(llm.model_name(), f"ollama:{llm.OLLAMA_MODEL}")
+
+
 class TestAgents(OfflineCase):
     def test_extract_code(self):
         run = "def run(p):\n    pass"
@@ -453,6 +549,19 @@ class TestRules(OfflineCase):
             self.assertEqual(self.names([step(kaynak="plate A1", reaktif=text)]), hazard, text)
         self.assertEqual(self.names([step(hedef="reservoir A4")]), hazard)
 
+    def test_temperature_in_instruction(self):
+        """Planlayıcı sicaklik_c yazmayı unutsa bile talimattaki sıcaklık yakalanır."""
+        def names(talimat):
+            return [v["kural"] for v in rules.check([step()], lab, talimat)]
+
+        for text in ("50 µL suyu 90 °C'de aktar", "90°C", "95 derece", "80,5 ℃", "100° ısıt"):
+            self.assertEqual(names(text), ["sicaklik"], text)
+        for text in ("70 °C", "4 °C'de sakla", "Enzimden (A5) C1'e 30 µL", "B5 C1 50 µL", ""):
+            self.assertEqual(names(text), [], text)
+        # Akışta: planda sıcaklık yok ama talimatta var -> insan onayı istenir.
+        state = nodes.safety_node({"plan": [step()], "talimat": "50 µL suyu 90 °C'de aktar"})
+        self.assertTrue(state["onay_gerekiyor"])
+
     def test_limits_are_exclusive(self):
         self.assertEqual(self.names(self.many(20, 250)), [])
         self.assertEqual(self.names(self.many(20, 251)), ["toplam_hacim"])
@@ -511,6 +620,58 @@ class TestFlow(OfflineCase):
         self.play([WATER])
         self.assertEqual(self.searches, [(retriever.build_query([step()]), None)])
 
+    def test_physically_impossible_plan_skips_llm(self):
+        """Taşan plan RAG LLM'ine hiç gitmez; gerekçeyle Ana ajana döner."""
+        overflow = [step(hedef="plate A1", hacim_ul=300),
+                    step(adim=2, hedef="plate A1", hacim_ul=200)]
+        state, prompts = self.play([WATER], plan=overflow, verdicts=[])   # RAG LLM'i çağrılırsa hata
+        self.assertEqual(self.path(state)[:8], ["planner", "safety", "rag_check", "manager",
+                                                "planner", "safety", "rag_check", "manager"])
+        self.assertEqual((prompts, state["durum"], self.searches), ([], "basarisiz", []))
+        self.assertIn("kuyu sınırı 360", self.planner_prompts[1])
+        # Ana ajan reddedilen planının hesaplanmış sonucunu da görür.
+        self.assertIn("ÖNCEKİ PLANININ SONUNDA KUYULAR", self.planner_prompts[1])
+        self.assertIn("plate A1: 500 µL (su 500)", self.planner_prompts[1])
+        self.assertEqual(state["rag_raporu"]["kaynaklar"], ["[fiziksel denetim]"])
+        self.assertIn("fiziksel olarak yapılamaz", manager.failure_reason(state))
+        self.assertEqual(manager.fault_source(state), "plan")
+        for plan, text in (([step(hacim_ul=5)], "alt sınır"),
+                           ([step(kaynak="plate A1", reaktif="x")], "varken")):
+            state, _ = self.play([WATER], plan=plan, verdicts=[])
+            self.assertIn(text, state["rag_raporu"]["gerekce"])
+
+    def test_rag_gets_computed_volumes(self):
+        serial = [step(hedef="plate A1", hacim_ul=100),
+                  step(adim=2, kaynak="plate A1", hedef="plate A2", hacim_ul=50, reaktif="x")]
+        state, _ = self.play([WATER], plan=serial)
+        prompt = rag_checker.build_user_prompt(state)
+        self.assertIn("PLAN SONUNDA KUYULAR", prompt)
+        self.assertIn("plate A1: 50 µL (su 50)", prompt)
+        self.assertIn("plate A2: 50 µL (su 50)", prompt)
+
+    def test_failed_check_overrides_verdict(self):
+        """RAG kendi listesinde "tutmuyor" yazıp "uygun" derse plan yine reddedilir."""
+        sloppy = json.dumps({"kontroller": [
+            {"istenen": "son hacim 100 µL", "planda": "A1: 50 µL", "tutuyor": False},
+            {"istenen": "8 kuyu", "planda": "8 kuyu", "tutuyor": True}],
+            "uygun": True, "gerekce": "pipet sınırları uygun", "varsayimlar": []}, ensure_ascii=False)
+        state, _ = self.play([WATER], verdicts=[sloppy, OK])
+        self.assertEqual(state["yeniden_plan"], 1)
+        self.assertIn("son hacim 100 µL (planda: A1: 50 µL)", self.planner_prompts[1])
+        self.assertNotIn("8 kuyu", self.planner_prompts[1])
+        self.assertEqual(rag_checker.failed_checks("bozuk"), [])
+        self.assertEqual(rag_checker.failed_checks('{"kontroller": "x"}'), [])
+
+    def test_failure_explanation_knows_whose_fault(self):
+        seen = []
+        with mock.patch.object(manager, "ask", lambda s, u: seen.append((s, u)) or EXPLAIN):
+            state = self.play([BAD] * 3)[0]
+            state["sonuc_mesaji"] = None
+            manager.report_node(state)
+        self.assertEqual(manager.fault_source(state), "sistem")
+        self.assertIn("HATANIN KAYNAĞI: sistem", seen[-1][1])
+        self.assertIn("kullanıcının hatası DEĞİLDİR", seen[-1][0])
+
     def test_rag_rejection_goes_back_to_main_agent_once(self):
         state, prompts = self.play([WATER], verdicts=[REJECT, OK])
         self.assertEqual(self.path(state), ["planner", "safety", "rag_check", "manager",
@@ -535,9 +696,15 @@ class TestFlow(OfflineCase):
 
     def test_hazard_refused_before_code(self):
         state, prompts = self.play([ACID], plan=[ACID_STEP], approver=refuse_all)
-        self.assertEqual(self.path(state), ["planner", "safety", "rag_check", "manager", "approval"])
+        self.assertEqual(self.path(state), ["planner", "safety", "rag_check", "manager", "approval",
+                                            "reporter", "end"])
         self.assertEqual((prompts, state["kod"], state["run_result"]), ([], None, None))
         self.assertEqual(state["durum"], "iptal")
+        # Ret sessiz kalmaz: Ana ajan neyin iptal edildiğini söyler (LLM'siz).
+        self.assertIn("İşlem iptal edildi", state["sonuc_mesaji"])
+        self.assertIn("asit", state["sonuc_mesaji"])
+        self.assertIn("Kod yazılmadı", state["sonuc_mesaji"])
+        self.assertEqual(manager.failure_reason(state), "İnsan kritik işlem için onay vermedi.")
         entry = json.loads(self.log.read_text(encoding="utf-8"))
         self.assertEqual((entry["karar"], entry["asama"]), ("ret", "plan"))
         state, _ = self.play([ACID], plan=[ACID_STEP])
@@ -554,7 +721,8 @@ class TestFlow(OfflineCase):
         self.assertEqual(seen, [("nihai", ["tehlikeli_reaktif"])])
         self.assertEqual(state["durum"], "bitti")
         state, _ = self.play([ACID], approver=refuse_all)
-        self.assertEqual((state["durum"], state["sonuc_mesaji"]), ("iptal", None))
+        self.assertEqual(state["durum"], "iptal")             # simülasyon başarılıydı ama onay yok
+        self.assertIn("robotta çalıştırılmadı", state["sonuc_mesaji"])
 
     def test_other_hazard_is_asked_again(self):
         """Planda asit onaylandı; kod başka bir tehlikeli reaktif (baz) kullanırsa yine sorulur."""

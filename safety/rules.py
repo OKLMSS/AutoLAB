@@ -10,18 +10,21 @@ check_run()  -> kodun simülasyonda GERÇEKTEN yaptıklarını denetler; plan "s
 """
 
 import math
+import re
 
 
-def check(plan: list[dict], lab_config) -> list[dict]:
-    """Planı kurallara göre denetler; ihlal listesi döndürür (boş = sorun yok).
+def check(plan: list[dict], lab_config, talimat: str = "") -> list[dict]:
+    """Planı (ve talimat metnini) kurallara göre denetler; ihlal listesi döndürür.
 
-    Her ihlal: {"kural": kısa ad, "aciklama": insana gösterilecek metin}
+    Her ihlal: {"kural": kısa ad, "aciklama": insana gösterilecek metin, "yer": ...}
+    Boş liste = sorun yok.
     """
     violations = []
     violations += check_labels(plan, lab_config)
     violations += check_total_volume(plan, lab_config)
     violations += check_tips(plan, lab_config)
     violations += check_temperature(plan, lab_config)
+    violations += check_instruction_temperature(talimat, lab_config)
     return violations
 
 
@@ -102,6 +105,26 @@ def check_temperature(plan: list[dict], lab_config) -> list[dict]:
         for s in plan
         if s.get("sicaklik_c") is not None and s["sicaklik_c"] > limit
     ]
+
+
+# "90 °C", "90°C", "90°", "90 ℃", "90 derece", "90 santigrat". Düz "C" bilerek yok: "5 C1" kuyu adıdır.
+TEMPERATURE_PATTERN = re.compile(
+    r"(-?\d+(?:[.,]\d+)?)\s*(?:°\s*C?|℃|derece|santigrat)", re.IGNORECASE
+)
+
+
+def check_instruction_temperature(talimat: str, lab_config) -> list[dict]:
+    """Talimat metnindeki sıcaklıklar. Planlayıcı (LLM) sicaklik_c alanını yazmayı
+    unutsa bile kullanıcının yazdığı sıcaklık gözden kaçmasın."""
+    limit = lab_config.MAX_TEMPERATURE_C
+    violations = []
+    for match in TEMPERATURE_PATTERN.finditer(talimat):
+        value = float(match.group(1).replace(",", "."))
+        if value > limit:
+            violations.append(
+                violation("sicaklik", f"talimatta {value:g} °C geçiyor (sınır {limit} °C)")
+            )
+    return violations
 
 
 def check_run(operations: list[dict] | None, lab_config) -> list[dict]:

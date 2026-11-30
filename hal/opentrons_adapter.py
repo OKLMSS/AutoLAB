@@ -49,7 +49,7 @@ MIX_PATTERN = re.compile(r"^Mixing \d+ times with a volume of [\d.]+ ul$")
 # "A1 of <labware adı> on slot 3"
 PLACE_PATTERN = re.compile(r"^(\w+) of .+ on slot (\d+)$")
 
-# Adında bunlardan biri geçen ortam değişkenleri (GEMINI_API_KEY ...) LLM'in
+# Adında bunlardan biri geçen ortam değişkenleri (GROQ_API_KEY, GEMINI_API_KEY ...) LLM'in
 # yazdığı koda verilmez.
 SECRET_WORDS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
 

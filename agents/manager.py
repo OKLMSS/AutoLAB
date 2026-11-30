@@ -24,6 +24,7 @@ import json
 import lab_config as lab
 from llm import LLMError, ask
 from safety.nodes import format_step
+from safety.physical import check_plan, describe_contents
 
 
 # --------------------------------------------------------------------------
@@ -45,13 +46,22 @@ def decision_node(state: dict) -> dict:
         # RAG yanılmış olabilir, plan da yanlış olabilir: Ana ajan gerekçeyi okuyup
         # planı yeniden yapsın. Plan ve ona bağlı her şey sıfırlanır; route()
         # boş planı görünce planner'a gider.
-        state["rag_reddi"] = {"plan": state["plan"], "gerekce": report["gerekce"]}
+        # Hesaplanmış kuyu içerikleri de geri verilir: model sözlü gerekçeden çok
+        # somut sayılarla planını düzeltebilir (değerlendirmede aynı hesap hatası
+        # yalnızca gerekçeyle tekrarlandı).
+        _, contents = check_plan(state["plan"])
+        state["rag_reddi"] = {
+            "plan": state["plan"],
+            "gerekce": report["gerekce"],
+            "kuyular": describe_contents(contents),
+        }
         state["yeniden_plan"] += 1
         state["plan"] = None
         state["rag_istegi"] = None
         state["onay_gerekiyor"] = None
         state["onay_nedenleri"] = []
         state["rag_raporu"] = None
+        state["plan_icerigi"] = None
         state["baglam"] = []
         return state
 
@@ -64,11 +74,37 @@ def decision_node(state: dict) -> dict:
 # --------------------------------------------------------------------------
 def succeeded(state: dict) -> bool:
     result = state["run_result"]
-    return result is not None and result.success and state["hata"] is None
+    return (
+        result is not None
+        and result.success
+        and state["hata"] is None
+        and state["onaylandi"] is not False  # insan reddettiyse başarı değildir
+    )
+
+
+def fault_source(state: dict) -> str:
+    """Başarısızlık kimden kaynaklanıyor? Kullanıcıya doğru öneriyi vermek için.
+
+    "talimat": talimat plana çevrilemedi (anlaşılmadı, boş kuyu istendi ...);
+               kullanıcı talimatı açıklaştırarak çözebilir.
+    "plan"   : Ana ajanın planı doğrulamadan geçemedi. Talimat yapılamaz olabilir
+               (5 µL, kuyuya sığmayan hacim) ya da talimat doğrudur ama sistem
+               doğru planı kuramamıştır (seri dilüsyon hesabı). Hangisi olduğu
+               gerekçede yazar; açıklamayı yapan LLM buna göre ayırır.
+    "sistem" : plan uygundu ama Yürütücü çalışan kod yazamadı; kullanıcının
+               düzeltebileceği bir şey yok.
+    """
+    if state["plan"] is None:
+        return "talimat"
+    if state["gorev_onaylandi"] is False:
+        return "plan"
+    return "sistem"
 
 
 def failure_reason(state: dict) -> str:
     """Neden olmadı? LLM'siz, kayıttan çıkarılan kısa ve kesin metin."""
+    if state["onaylandi"] is False:
+        return "İnsan kritik işlem için onay vermedi."
     if state["plan"] is None:
         return f"Talimat plana çevrilemedi. {state['hata'] or ''}".strip()
     if state["gorev_onaylandi"] is False:
@@ -84,6 +120,9 @@ def failure_reason(state: dict) -> str:
 
 def report_node(state: dict) -> dict:
     """Düğüm: bütün state -> sonuc_mesaji."""
+    if state["onaylandi"] is False:
+        state["sonuc_mesaji"] = cancel_message(state)
+        return state
     if succeeded(state):
         state["sonuc_mesaji"] = success_message(state)
         return state
@@ -109,12 +148,44 @@ def success_message(state: dict) -> str:
     return "\n".join(lines)
 
 
+def cancel_message(state: dict) -> str:
+    """İnsan onay vermedi. LLM gerekmez: neyin neden sorulduğu kayıtta."""
+    reasons = "; ".join(item["aciklama"] for item in state["onay_nedenleri"]) or "kritik işlem"
+    if state["kod"] is None:
+        done = "Kod yazılmadı, robot hiçbir şey yapmadı."
+    else:
+        done = "Protokol yalnızca simülatörde denendi; robotta çalıştırılmadı."
+    return f"İşlem iptal edildi: şu kritik işlem için onay vermedin: {reasons}. {done}"
+
+
 def build_system_prompt() -> str:
-    return """Sen bir laboratuvar otomasyon sisteminin ana ajanısın. Kullanıcının isteği
+    # Öneriler gerçek sınırlara dayansın: "10 µL deneyin" ya da "başka pipet seçin"
+    # gibi yapılamayacak öneriler verilmesin (yerel denemede görüldü).
+    return f"""Sen bir laboratuvar otomasyon sisteminin ana ajanısın. Kullanıcının isteği
 yerine getirilemedi. Kullanıcıya bunu Türkçe, kısa (en fazla 4 cümle) ve teknik
-olmayan bir dille anlat:
+olmayan bir dille anlat.
+
+LABORATUVARIN SINIRLARI (öneri verirken bunlara uy, başka seçenek uydurma):
+- Tek pipet var: {lab.PIPETTE['name']}, tek seferde {lab.PIPETTE['min_volume_ul']}-\
+{lab.PIPETTE['max_volume_ul']} µL. Daha büyük hacim birkaç seferde taşınabilir; daha küçüğü
+  hiç çekilemez. Başka pipet yoktur.
+- Plaka kuyusu en fazla {lab.PLATE_WELL_MAX_UL} µL, rezervuar gözü en fazla \
+{lab.RESERVOIR_WELL_MAX_UL} µL alır.
+- Dolu rezervuar gözleri: {", ".join(f"{w} {r['name']}" for w, r in lab.REAGENTS.items())}
+
+Anlatım:
 1. "Olmadı" de ve asıl nedeni söyle.
-2. Kullanıcı talimatını nasıl değiştirirse işin yapılabileceğini öner.
+2. Ne yapılabileceğini öner; öneri HATANIN KAYNAĞINA göre değişir:
+   - talimat: kullanıcı talimatını nasıl değiştirirse işin yapılabileceğini söyle.
+   - plan: önce gerekçeye bak. Talimatın KENDİSİ donanımla yapılamıyorsa (pipetin
+     çekebileceğinden az hacim, kuyuya sığmayan hacim, boş kaynak) bunu söyle ve
+     yapılabilir bir değer öner. Talimat yapılabilir göründüğü halde sistem doğru
+     planı kuramadıysa (hesap ya da adım hatası) sorunun sistemde olduğunu söyle;
+     kullanıcıdan talimatı "değiştirmesini" isteme, yalnızca adımları ve hacimleri
+     daha açık yazarsa yardımcı olacağını söyleyebilirsin.
+   - sistem: sorun sistemin kendi yazdığı koddadır, kullanıcının hatası DEĞİLDİR.
+     Bunu açıkça söyle. Kullanıcıdan kod, labware, pipet, uç ya da ayar düzeltmesini
+     İSTEME; yalnızca tekrar denemesini ya da talimatı daha basit yazmasını öner.
 Yalnızca verilen bilgilere dayan; bilmediğin bir şeyi uydurma. Kod yazma."""
 
 
@@ -124,5 +195,6 @@ def build_user_prompt(state: dict, reason: str) -> str:
     report_text = json.dumps(report, ensure_ascii=False) if report else "(doğrulama yapılmadı)"
     return (
         f"KULLANICININ TALİMATI:\n{state['talimat']}\n\nPLAN:\n{plan}\n\n"
-        f"RAG DOĞRULAMA RAPORU:\n{report_text}\n\nNEDEN:\n{reason}"
+        f"RAG DOĞRULAMA RAPORU:\n{report_text}\n\nNEDEN:\n{reason}\n\n"
+        f"HATANIN KAYNAĞI: {fault_source(state)}"
     )

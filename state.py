@@ -11,7 +11,7 @@ import lab_config as lab
 # Hangi düğüm hangi alanı yazar? (Diğer alanları yalnızca okur.)
 #   planner    -> plan, rag_istegi, hata            (Ana ajan: talimatı anlar, RAG'a görev verir)
 #   safety     -> onay_gerekiyor, onay_nedenleri     (kurallar, LLM yok)
-#   rag_check  -> baglam, rag_raporu                 (RAG Doğrulayıcı)
+#   rag_check  -> plan_icerigi, baglam, rag_raporu   (fiziksel denetim + RAG Doğrulayıcı)
 #   manager    -> gorev_onaylandi, yonetici_mesaji   (Ana ajan: Yürütücüye izin)
 #                 ret ve hak varsa: rag_reddi, yeniden_plan; planı ve sonrasını sıfırlar
 #   approval   -> onaylandi, onaylar (ret: durum)    (insan, yalnızca kritik işlemde)
@@ -30,6 +30,7 @@ def new_state(talimat: str) -> dict:
         "rag_istegi": None,       # Ana ajanın RAG'a görevi: {"soru", "sorgu", "dosyalar"}
         "rag_reddi": None,        # son reddedilen plan ve gerekçe: {"plan", "gerekce"}
         "yeniden_plan": 0,        # RAG reddi yüzünden kaç kez yeniden plan yapıldı
+        "plan_icerigi": None,     # planın sonunda kuyular, kodla hesaplanmış (RAG'a verilir)
         "baglam": [],             # RAG'dan gelen doküman parçaları
         "rag_raporu": None,       # None = henüz doğrulanmadı; {"uygun", "gerekce", "varsayimlar", "kaynaklar"}
         "gorev_onaylandi": None,  # Ana ajanın kararı: None = henüz karar yok, True / False

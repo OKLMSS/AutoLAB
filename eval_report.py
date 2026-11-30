@@ -76,9 +76,11 @@ def summary(rows: list[dict], tests: list[str], total: int) -> str:
           mean(rows, "yeniden_plan"), mean(rows, "duzeltme_turu"), ratio(rows, "onay_dogru"), mean(rows, "llm_cagri"),
           mean(rows, "sure_s")]])]
     parts.append(
-        "Başarı = simülatörde hatasız **ve** kuyuların son içeriği doğru. Test setindeki "
-        "bütün görevler yapılabilir olduğu için her RAG reddi yanlış rettir; yeniden plan = "
-        "RAG reddinden sonra Ana ajanın planı düzelttiği tur. Onay doğru = "
+        "Başarı = simülatörde hatasız **ve** kuyuların son içeriği doğru. RAG reddiyle biten = "
+        "plan, düzeltildikten sonra da fiziksel denetimden ya da RAG Doğrulayıcıdan geçemedi "
+        "(görevler yapılabilir; ret ya planın gerçekten yanlış olduğunu ya da yanlış reddi "
+        "gösterir, ayırmak için eval_raw kayıtlarına bakılır). Yeniden plan = RAG reddinden "
+        "sonra Ana ajanın planı düzelttiği tur. Onay doğru = "
         "insan onayı yalnızca kritik testte (T5) istendi. Süreye limit beklemeleri dahil değildir."
     )
 

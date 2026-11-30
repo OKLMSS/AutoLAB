@@ -54,7 +54,10 @@ from state import new_state
 
 def end_node(state: dict) -> dict:
     """Son düğüm: deneyin nasıl bittiğini yazar."""
-    state["durum"] = "bitti" if succeeded(state) else "basarisiz"
+    if state["onaylandi"] is False:
+        state["durum"] = "iptal"
+    else:
+        state["durum"] = "bitti" if succeeded(state) else "basarisiz"
     return state
 
 
@@ -78,6 +81,8 @@ def route(state: dict) -> str:
     """State'e bakıp sıradaki düğümün adını verir. State'i DEĞİŞTİRMEZ."""
     if state["sonuc_mesaji"] is not None:
         return "end"         # Ana ajan kullanıcıya bildirdi
+    if state["onaylandi"] is False:
+        return "reporter"    # insan reddetti: hiçbir şey çalıştırılmaz, iptal bildirilir
     if state["plan"] is None:
         # Planner hata yazıp planı boş bıraktıysa talimat anlaşılamamıştır.
         return "reporter" if state["hata"] is not None else "planner"

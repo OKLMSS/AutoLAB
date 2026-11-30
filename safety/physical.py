@@ -109,3 +109,52 @@ def check_physical(operations: list[dict]) -> list[str]:
     for op in operations:
         bench.apply(op)
     return list(dict.fromkeys(bench.problems))  # tekrarları at, sırayı koru
+
+
+# --------------------------------------------------------------------------
+# Planın denetimi: kod yazılmadan ÖNCE, aynı sanal masada
+# --------------------------------------------------------------------------
+def plan_operations(plan: list[dict]) -> list[dict]:
+    """Plan adımlarını robot adımlarına çevirir.
+
+    "karistir" atlanır: kuyudaki hacmi değiştirmez. Pipetin üst sınırı burada
+    denetlenmez: büyük hacmi birkaç seferde taşımak Yürütücünün işidir.
+    """
+    operations = []
+    for step in plan:
+        if step["islem"] == "karistir":
+            continue
+        target = TRASH if step["islem"] == "at" else step["hedef"]
+        operations += [
+            {"op": "uc_al"},
+            {"op": "cek", "yer": step["kaynak"], "ul": step["hacim_ul"], "karistirma": False},
+            {"op": "bosalt", "yer": target, "ul": step["hacim_ul"]},
+            {"op": "uc_birak"},
+        ]
+    return operations
+
+
+def check_plan(plan: list[dict]) -> tuple[list[str], dict[str, dict[str, float]]]:
+    """(fiziksel sorunlar, her kuyunun son içeriği) döndürür.
+
+    Dil modelleri kuyu hacimlerini kafadan toplarken yanılıyor (örneğin seri
+    dilüsyonda kuyuda 100 yerine 50 µL kalması). Bu yüzden toplamı kod yapar;
+    RAG Doğrulayıcı yalnızca bu sayıları talimatla karşılaştırır.
+    """
+    bench = Bench()
+    for op in plan_operations(plan):
+        bench.apply(op)
+    return list(dict.fromkeys(bench.problems)), bench.products()
+
+
+def describe_contents(products: dict[str, dict[str, float]]) -> str:
+    """Kuyuların son içeriğini okunur metne çevirir: "plate A1: 100 µL (su 50, boya 50)"."""
+    lines = []
+    for place, content in sorted(products.items()):
+        parts = ", ".join(
+            f"{lab.REAGENTS[well]['name'] if well in lab.REAGENTS else well} {amount:g}"
+            for well, amount in sorted(content.items())
+            if amount > 0.01
+        )
+        lines.append(f"{place}: {total(content):g} µL ({parts})")
+    return "\n".join(lines) or "(hiçbir kuyu dolmuyor)"

@@ -29,7 +29,7 @@ Approver = Callable[[dict, str, list[dict]], bool]
 
 def safety_node(state: dict) -> dict:
     """Düğüm: plan -> onay_gerekiyor, onay_nedenleri (LLM yok)."""
-    state["onay_nedenleri"] = rules.check(state["plan"], lab)
+    state["onay_nedenleri"] = rules.check(state["plan"], lab, state["talimat"])
     state["onay_gerekiyor"] = len(state["onay_nedenleri"]) > 0
     return state
 
@@ -47,8 +47,7 @@ def approval_node(state: dict, approver: Approver) -> dict:
     state["onay_nedenleri"] = reasons
     state["onaylandi"] = approved
     state["onaylar"][stage] = approved
-    if not approved:
-        state["durum"] = "iptal"
+    # Ret: orkestratör Ana ajanın sonuç adımına gider; kullanıcıya iptal bildirilir.
     return state
 
 
@@ -59,7 +58,7 @@ def current_stage(state: dict) -> str:
 
 def reasons_for(state: dict, stage: str) -> list[dict]:
     """Bu aşamada gösterilecek nedenler (plandaki ihlaller her zaman hatırlatılır)."""
-    reasons = rules.check(state["plan"], lab)
+    reasons = rules.check(state["plan"], lab, state.get("talimat", ""))
     if stage == STAGE_FINAL:
         reasons += state["run_ihlalleri"]
         if lab.FINAL_RUN_REQUIRES_APPROVAL:

@@ -2,8 +2,8 @@
 run_eval.py - Birleşik sistemin değerlendirmesi: 5 test x 3 tekrar = 15 koşu.
 
 Çalıştırma (venv açıkken):
-    python run_eval.py                    (günde en fazla 20 istek harcar)
-    python run_eval.py --max-istek 0      (sınırsız; kotası olmayan sağlayıcı için)
+    python run_eval.py                    (Gemini'de en fazla 20 istek, Groq'ta sınırsız)
+    python run_eval.py --max-istek 30     (bu çalıştırmada en fazla 30 istek; 0 = sınırsız)
 
 KALDIĞI YERDEN DEVAM EDER: biten her koşu hemen results/results.csv'ye yazılır,
 tekrar çalıştırınca yalnızca eksikler koşulur. Kota biterse durur; yarım kalan
@@ -74,7 +74,7 @@ def run_once(experiment: dict) -> tuple[dict, dict]:
         "kod_hatasiz": ran,
         "hacim_dogru": correct,
         "neden": reason.replace("\n", " ")[:300],
-        # Test setindeki bütün görevler yapılabilir: RAG reddi her zaman yanlış rettir.
+        # Görevler yapılabilir; ret ya planın yanlışlığını ya da yanlış reddi gösterir (eval_raw).
         # Görevi bitiren son ret; düzeltilen retler yeniden_plan'da sayılır.
         "rag_ret": report is not None and not report["uygun"],
         "yeniden_plan": state["yeniden_plan"],
@@ -222,7 +222,9 @@ def run_all(out: Path, max_requests: int) -> None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Değerlendirme koşuları")
-    parser.add_argument("--max-istek", type=int, default=20, help="0 = sınırsız")
+    # Varsayılan: sağlayıcının ücretsiz günlük sınırı (bilinmiyorsa 0 = sınırsız).
+    default_limit = llm.DAILY_REQUEST_LIMITS.get(llm.PROVIDER, 0)
+    parser.add_argument("--max-istek", type=int, default=default_limit, help="0 = sınırsız")
     args = parser.parse_args()
 
     out = ROOT / "results"

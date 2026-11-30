@@ -14,6 +14,12 @@ Talimat belirsizse ("kaba 50 µL sıvı koy": hangi kap, hangi sıvı?) planın
 yaptığı seçimleri "varsayimlar" alanında açıkça yazar; böylece kullanıcı
 neyin varsayıldığını görür.
 
+Hacim hesabı LLM'e bırakılmaz: önce plan, kodun sanal masasında adım adım
+uygulanır (safety/physical.py). Taşma, boş kuyudan çekme, pipet alt sınırının
+altı gibi bir sorun varsa LLM hiç çağrılmadan plan reddedilir. Sorun yoksa
+her kuyunun hesaplanmış son içeriği LLM'e verilir; LLM bu sayıları talimatla
+karşılaştırır ("her kuyunun son hacmi 100 µL" istendi mi, plan bunu sağlıyor mu?).
+
 DİKKAT: Karar LLM'indir, yanılabilir. Bu yüzden güvenlik kapısı DEĞİLDİR:
 güvenlik kuralları (safety/rules.py) ve insan onayı ondan bağımsız çalışır.
 """
@@ -23,10 +29,26 @@ import json
 import lab_config as lab
 from llm import ask
 from rag.retriever import build_query, search
+from safety.physical import check_plan, describe_contents
+
+PHYSICAL_SOURCE = "[fiziksel denetim]"
 
 
 def rag_check_node(state: dict) -> dict:
     """Düğüm: plan + talimat + Ana ajanın isteği + doküman parçaları -> rag_raporu (ve baglam)."""
+    problems, contents = check_plan(state["plan"])
+    if problems:
+        # Bu plan hangi kodla yazılırsa yazılsın fiziksel olarak yapılamaz: kod
+        # yazıp denemeleri boşa harcamadan, gerekçesiyle Ana ajana geri dönülür.
+        state["rag_raporu"] = {
+            "uygun": False,
+            "gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): " + "; ".join(problems),
+            "varsayimlar": [],
+            "kaynaklar": [PHYSICAL_SOURCE],
+        }
+        return state
+    state["plan_icerigi"] = describe_contents(contents)
+
     request = state["rag_istegi"]
     if request:
         state["baglam"] = search(request["sorgu"], dosyalar=request["dosyalar"] or None)
@@ -41,6 +63,12 @@ def rag_check_node(state: dict) -> dict:
         # Rapor okunamadı: görevi suçsuz yere durdurmayalım; asıl hakem simülatör.
         # Ama sessizce geçmesin: raporda ve geçmişte görünür.
         ok, reason, assumptions = True, f"RAG raporu okunamadı ({exc})", []
+    # Model kendi kontrol listesinde "tutmuyor" yazıp yine de "uygun" diyebiliyor
+    # (değerlendirmede görüldü). Listeyle karar çelişirse liste kazanır.
+    mismatches = failed_checks(answer)
+    if ok and mismatches:
+        ok = False
+        reason = "Talimatla uyuşmuyor: " + "; ".join(mismatches)
     state["rag_raporu"] = {
         "uygun": ok,
         "gerekce": reason,
@@ -66,6 +94,25 @@ def parse_report(answer: str) -> tuple[bool, str, list[str]]:
     if not isinstance(assumptions, list):
         assumptions = [assumptions]
     return report["uygun"], str(report.get("gerekce") or ""), [str(a) for a in assumptions]
+
+
+def failed_checks(answer: str) -> list[str]:
+    """Raporun "kontroller" listesinde tutmayan maddeler: "istenen (planda: ...)".
+
+    Liste yoksa ya da okunamazsa boş döner; karar o zaman "uygun" alanına kalır.
+    """
+    start, end = answer.find("{"), answer.rfind("}")
+    try:
+        checks = json.loads(answer[start : end + 1]).get("kontroller")
+    except (json.JSONDecodeError, AttributeError, ValueError):
+        return []
+    if not isinstance(checks, list):
+        return []
+    return [
+        f"{item.get('istenen', '?')} (planda: {item.get('planda', '?')})"
+        for item in checks
+        if isinstance(item, dict) and item.get("tutuyor") is False
+    ]
 
 
 def build_system_prompt() -> str:
@@ -98,12 +145,27 @@ REDDETME:
 - Hacmin pipetin ÜST sınırını aşması: robot bunu birkaç seferde taşır.
 - Tehlikeli ya da pahalı reaktif: o karar ayrı güvenlik kurallarınındır.
 
-Kuyulardaki hacimleri adım adım topla, sonra karar ver.
+KONTROLLER (önce bunu yap): Kuyuların plan sonundaki içeriği sana HESAPLANMIŞ olarak
+verilir ("PLAN SONUNDA KUYULAR"); bu sayılar doğrudur, kendin yeniden toplama.
+Talimattaki HER sayısal hedefi (son hacim, oran, aktarılacak hacim, kuyu sayısı, hangi
+kuyular) ayrı bir madde olarak "kontroller" listesine yaz ve hesaplanan değerle
+karşılaştır. Kuyu kuyu bak: hedef "her kuyu" diyorsa tek bir kuyunun tutmaması yeter.
+Örnek: {{"istenen": "her kuyunun son hacmi 100 µL", "planda": "A1-A7: 50 µL, A8: 100 µL",
+"tutuyor": false}}. Talimatta sayısal hedef yoksa boş liste ver.
+
+VARSAYIMLAR: Talimatı planla karşılaştır. Kullanıcının YAZMADIĞI halde planın seçtiği
+kaynak, hedef, reaktif, hacim ya da kuyu sayısını yaz; her biri tek kısa madde olsun:
+  "hedef: plate A1 (talimatta yalnızca \\"kap\\" yazıyor)"
+  "sıvı: su, reservoir A1 (talimatta yalnızca \\"sıvı\\" yazıyor)"
+Talimatta açıkça yazanları YAZMA. Robotun nasıl çalışacağına dair ayrıntıları (uç
+değişimi, akış hızı, air_gap, disposal_volume gibi parametreler) YAZMA. Belirsiz bir
+şey yoksa boş liste ver.
 
 ÇIKTI: yalnızca bir JSON nesnesi:
-{{"uygun": true ya da false,
+{{"kontroller": [{{"istenen": "...", "planda": "...", "tutuyor": true ya da false}}],
+  "uygun": true ya da false,
   "gerekce": "ret ise hangi adım, neden ve nasıl düzeltilebilir; uygunsa kısa özet",
-  "varsayimlar": ["talimatta olmayıp planın seçtiği her ayrıntı, kısa"]}}"""
+  "varsayimlar": ["alan: planın seçtiği (talimatta ne yazıyordu)"]}}"""
 
 
 def build_user_prompt(state: dict) -> str:
@@ -112,7 +174,9 @@ def build_user_prompt(state: dict) -> str:
     question = ""
     if state["rag_istegi"] and state["rag_istegi"]["soru"]:
         question = f"\n\nANA AJANIN SORUSU (özellikle bunu doğrula):\n{state['rag_istegi']['soru']}"
+    contents = state.get("plan_icerigi") or "(hesaplanmadı)"
     return (
-        f"TALİMAT:\n{state['talimat']}\n\nPLAN:\n{plan}{question}\n\n"
-        f"DOKÜMAN PARÇALARI:\n{docs}"
+        f"TALİMAT:\n{state['talimat']}\n\nPLAN:\n{plan}\n\n"
+        f"PLAN SONUNDA KUYULAR (kodla hesaplandı, reaktif gözleri hariç):\n{contents}"
+        f"{question}\n\nDOKÜMAN PARÇALARI:\n{docs}"
     )
