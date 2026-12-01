@@ -132,3 +132,7 @@ süre. Hyper-RAG ya da MEGA-RAG ileride eklenirse yeni bir koşul olarak K4 ile 
 | `hal/` | Cihaz soyutlama katmanı (Opentrons adaptörü) |
 | `rag/` | Opentrons dokümanları (kaynak ve lisans: `rag/docs/KAYNAK.md`), indeks kurucu ve arama |
 | `tests/` | Test seti (`experiments.json`), puanlayıcı, çevrimdışı testler |
+
+---
+
+> **Not:** Bu proje tamamen yapay zeka ile yapılmıştır, insan kontrolünden henüz geçmemiştir.
