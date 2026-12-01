@@ -13,6 +13,7 @@ bu yüzden parçaları kısa tutuyoruz.
 
 import logging
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -83,10 +84,15 @@ def load_chunks() -> tuple[list[str], list[dict], list[str]]:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     texts, metadatas, ids = load_chunks()
+    # Eski indeksi klasörüyle birlikte sil: silinmiş bir dokümanın parçaları kalmasın.
+    # (delete_collection yetmiyordu: chromadb 0.6 eski koleksiyonun klasörünü diskte
+    # bırakıyor, her kurulumda rag/index içinde ~1,7 MB'lık bir klasör daha birikiyordu.)
+    if INDEX_DIR.exists():
+        try:
+            shutil.rmtree(INDEX_DIR)
+        except OSError as exc:
+            sys.exit(f"Eski indeks silinemedi ({exc}). Açık Python pencerelerini kapatıp tekrar dene.")
     client = open_client()
-    # Eski indeksi sil: silinmiş bir dokümanın parçaları kalmasın.
-    if COLLECTION in client.list_collections():  # 0.6.x: adların listesi
-        client.delete_collection(COLLECTION)
     collection = client.create_collection(COLLECTION)
     collection.add(documents=texts, metadatas=metadatas, ids=ids)
     print(f"{collection.count()} parça indekslendi -> {INDEX_DIR}")

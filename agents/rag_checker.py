@@ -27,16 +27,28 @@ güvenlik kuralları (safety/rules.py) ve insan onayı ondan bağımsız çalı�
 import json
 
 import lab_config as lab
+from conditions import components
 from llm import ask
 from rag.retriever import build_query, search
 from safety.physical import check_plan, describe_contents
 
 PHYSICAL_SOURCE = "[fiziksel denetim]"
+OFF = "doğrulama kapalı"
 
 
 def rag_check_node(state: dict) -> dict:
-    """Düğüm: plan + talimat + Ana ajanın isteği + doküman parçaları -> rag_raporu (ve baglam)."""
-    problems, contents = check_plan(state["plan"])
+    """Düğüm: plan + talimat + Ana ajanın isteği + doküman parçaları -> rag_raporu (ve baglam).
+
+    Karşılaştırma koşuluna göre (conditions.py) bazı adımlar atlanır:
+      rag=False         -> doküman aranmaz (Yürütücü de dokümansız yazar)
+      fiziksel=False    -> plan kodla denetlenmez
+      dogrulayici=False -> LLM'e sorulmaz; plan denetimden geçtiyse kabul edilir
+    """
+    parts = components(state["kosul"])
+    if parts["fiziksel"]:
+        problems, contents = check_plan(state["plan"])
+    else:
+        problems, contents = [], None
     if problems:
         # Bu plan hangi kodla yazılırsa yazılsın fiziksel olarak yapılamaz: kod
         # yazıp denemeleri boşa harcamadan, gerekçesiyle Ana ajana geri dönülür.
@@ -47,15 +59,30 @@ def rag_check_node(state: dict) -> dict:
             "kaynaklar": [PHYSICAL_SOURCE],
         }
         return state
-    state["plan_icerigi"] = describe_contents(contents)
+    if contents is not None:
+        state["plan_icerigi"] = describe_contents(contents)
 
     request = state["rag_istegi"]
-    if request:
+    if not parts["rag"]:
+        state["baglam"] = []
+    elif request:
         state["baglam"] = search(request["sorgu"], dosyalar=request["dosyalar"] or None)
     else:
         state["baglam"] = search(build_query(state["plan"]))
     # Bulunan parçalar Yürütücüye de verilir: aynı aramayı iki kez yapmayalım.
     sources = [chunk.split("\n")[0] for chunk in state["baglam"]]  # "[dosya.txt]"
+
+    if not parts["dogrulayici"]:
+        # Doğrulayıcı ajan kapalı: plan (varsa fiziksel denetimden geçmiş haliyle) kabul.
+        what = "fiziksel denetimden geçti" if parts["fiziksel"] else "plan denetlenmedi"
+        state["rag_raporu"] = {
+            "uygun": True,
+            "gerekce": f"{OFF} ({state['kosul']}): {what}",
+            "varsayimlar": [],
+            "kaynaklar": sources + ([PHYSICAL_SOURCE] if parts["fiziksel"] else []),
+        }
+        return state
+
     answer = ask(build_system_prompt(), build_user_prompt(state))
     try:
         ok, reason, assumptions = parse_report(answer)
@@ -142,8 +169,13 @@ REDDET:
 REDDETME:
 - Talimatta belirtilmeyen ayrıntılar için planın makul seçimleri ("kap" için bir plaka
   kuyusu, "sıvı" için su gibi). Bunları "varsayimlar" listesine yaz.
-- Hacmin pipetin ÜST sınırını aşması: robot bunu birkaç seferde taşır.
+- Hacmin pipetin ÜST sınırını aşması: robot bunu birkaç seferde taşır. Talimattaki
+  "tek seferde" planda TEK bir aktar adımı demektir; pipetin o adımı kaç harekette
+  taşıdığı talimatla çelişmez.
 - Tehlikeli ya da pahalı reaktif: o karar ayrı güvenlik kurallarınındır.
+- Planın dili: "aktar", "karistir", "at" Opentrons komutu DEĞİLDİR, soyut adımlardır;
+  Yürütücü bunları transfer/mix gibi komutlara çevirir. Komut adı yüzünden reddetme
+  (değerlendirmede doğru bir plan "karistir diye komut yok" denerek reddedildi).
 
 KONTROLLER (önce bunu yap): Kuyuların plan sonundaki içeriği sana HESAPLANMIŞ olarak
 verilir ("PLAN SONUNDA KUYULAR"); bu sayılar doğrudur, kendin yeniden toplama.
@@ -154,18 +186,24 @@ karşılaştır. Kuyu kuyu bak: hedef "her kuyu" diyorsa tek bir kuyunun tutmama
 "tutuyor": false}}. Talimatta sayısal hedef yoksa boş liste ver.
 
 VARSAYIMLAR: Talimatı planla karşılaştır. Kullanıcının YAZMADIĞI halde planın seçtiği
-kaynak, hedef, reaktif, hacim ya da kuyu sayısını yaz; her biri tek kısa madde olsun:
+kaynak, hedef, reaktif, hacim ya da kuyu sayısını yaz; her biri tek kısa madde olsun.
+Parantez içinde talimattan AYNEN alıntı yap; talimatta geçmeyen bir kelime yazma. Talimat
+o bilgiyi hiç vermiyorsa "(talimatta yok)" yaz. Örnek biçim:
   "hedef: plate A1 (talimatta yalnızca \\"kap\\" yazıyor)"
-  "sıvı: su, reservoir A1 (talimatta yalnızca \\"sıvı\\" yazıyor)"
+  "hedef: reservoir A6 (talimatta yok)"
 Talimatta açıkça yazanları YAZMA. Robotun nasıl çalışacağına dair ayrıntıları (uç
 değişimi, akış hızı, air_gap, disposal_volume gibi parametreler) YAZMA. Belirsiz bir
 şey yoksa boş liste ver.
 
+GEREKÇE: Ret ise hangi adımın ya da kuyunun tutmadığını, talimatın ne istediğini ve
+planın ne verdiğini yaz. Yeni hacim, oran ya da adım ÖNERME: düzeltmeyi Ana ajan yapar,
+sayıları o hesaplar; elle hesaplanan öneriler yanlış çıkabiliyor.
+
 ÇIKTI: yalnızca bir JSON nesnesi:
 {{"kontroller": [{{"istenen": "...", "planda": "...", "tutuyor": true ya da false}}],
   "uygun": true ya da false,
-  "gerekce": "ret ise hangi adım, neden ve nasıl düzeltilebilir; uygunsa kısa özet",
-  "varsayimlar": ["alan: planın seçtiği (talimatta ne yazıyordu)"]}}"""
+  "gerekce": "ret ise hangi adım/kuyu tutmuyor: istenen ve plandaki; uygunsa kısa özet",
+  "varsayimlar": ["alan: planın seçtiği (talimattan alıntı ya da talimatta yok)"]}}"""
 
 
 def build_user_prompt(state: dict) -> str:

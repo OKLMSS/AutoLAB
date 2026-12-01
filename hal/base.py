@@ -26,10 +26,6 @@ class RunResult:
     # "str | None": hata varsa metin, yoksa None.
     error: str | None = None
 
-    # Her sıvı çekme (aspirate) işleminin hacmi, µL, çalışma sırasıyla. Karıştırmalar
-    # dahildir, hava boşlukları (air gap) değildir.
-    aspirate_volumes: list[float] = field(default_factory=list)
-
     # Yapılan işlemler, cihazdan bağımsız biçimde (güvenlik denetimi ve puanlama için).
     # None = adaptör adımları okuyamadı; "hiç işlem yok" demek DEĞİLDİR.
     operations: list[dict] | None = None

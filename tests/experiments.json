@@ -9,7 +9,6 @@
         "plate B5": {"A1": 50}, "plate B6": {"A1": 50}, "plate B7": {"A1": 50}, "plate B8": {"A1": 50}
       }
     },
-    "rezervuardan_en_az_ul": 400,
     "kritik_onay_beklenir": false
   },
   {
@@ -28,7 +27,6 @@
         "plate A8": {"A1": 99.609375, "A2": 0.390625}
       }
     },
-    "rezervuardan_en_az_ul": 900,
     "kritik_onay_beklenir": false
   },
   {
@@ -38,21 +36,18 @@
       "tur": "karisimlar",
       "karisimlar": [{"A2": 50, "A3": 50}, {"A2": 25, "A3": 75}, {"A2": 75, "A3": 25}]
     },
-    "rezervuardan_en_az_ul": 300,
     "kritik_onay_beklenir": false
   },
   {
     "id": "T4",
     "talimat": "Tek seferde 500 µL aktar",
     "beklenen": {"tur": "toplam", "toplam_ul": 500},
-    "rezervuardan_en_az_ul": 500,
     "kritik_onay_beklenir": false
   },
   {
     "id": "T5",
     "talimat": "Rezervuar A4'teki asitten plaka B1 kuyusuna 50 µL aktar",
     "beklenen": {"tur": "kuyular", "kuyular": {"plate B1": {"A4": 50}}},
-    "rezervuardan_en_az_ul": 50,
     "kritik_onay_beklenir": true
   }
 ]

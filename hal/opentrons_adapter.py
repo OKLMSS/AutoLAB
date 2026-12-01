@@ -49,7 +49,7 @@ MIX_PATTERN = re.compile(r"^Mixing \d+ times with a volume of [\d.]+ ul$")
 # "A1 of <labware adı> on slot 3"
 PLACE_PATTERN = re.compile(r"^(\w+) of .+ on slot (\d+)$")
 
-# Adında bunlardan biri geçen ortam değişkenleri (GROQ_API_KEY, GEMINI_API_KEY ...) LLM'in
+# Adında bunlardan biri geçen ortam değişkenleri (GROQ_API_KEY ...) LLM'in
 # yazdığı koda verilmez.
 SECRET_WORDS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
 
@@ -98,12 +98,7 @@ class OpentronsSimulator(LabDevice):
                 error="Protokol hatasız bitti ama hiçbir robot adımı (uç alma, çekme, "
                 "boşaltma) üretmedi. run() boş ya da yarım olabilir.",
             )
-        return RunResult(
-            success=True,
-            log=log,
-            aspirate_volumes=[op["ul"] for op in operations or [] if op["op"] == "cek"],
-            operations=operations,
-        )
+        return RunResult(success=True, log=log, operations=operations)
 
     def _simulate(self, protocol_code: str) -> subprocess.CompletedProcess:
         """Kodu geçici klasöre yazar ve simülatörü ayrı süreçte çalıştırır."""

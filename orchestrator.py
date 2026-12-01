@@ -33,6 +33,7 @@ aynı state her zaman aynı yola gider.
 from functools import partial
 
 import lab_config as lab
+from conditions import DEFAULT, components
 from agents.coder import coder_node
 from agents.manager import decision_node, report_node, succeeded
 from agents.planner import planner_node
@@ -126,13 +127,16 @@ def unapproved_run_violations(state: dict) -> list[dict]:
     return [v for v in state["run_ihlalleri"] if (v["kural"], v["yer"]) not in approved]
 
 
-def run(talimat: str, approver: Approver = terminal_approver) -> dict:
+def run(talimat: str, approver: Approver = terminal_approver, kosul: str = DEFAULT) -> dict:
     """Talimatı baştan sona işler, son state'i döndürür.
 
     approver: onay sorusunu cevaplayan fonksiyon (varsayılan: terminaldeki insan).
+    kosul: karşılaştırma koşulu (conditions.py); varsayılan tam sistem. Akış (route)
+           bütün koşullarda aynıdır; kapalı bileşeni düğümün kendisi atlar.
     """
+    components(kosul)  # bilinmeyen koşulda hiçbir şey yapmadan dur
     nodes = {**NODES, "approval": partial(approval_node, approver=approver)}
-    state = new_state(talimat)
+    state = new_state(talimat, kosul)
     while state["durum"] == "devam":
         name = route(state)
         try:

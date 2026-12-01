@@ -11,6 +11,7 @@ import contextlib
 import functools
 import io
 import json
+import math
 import os
 import sys
 import tempfile
@@ -19,7 +20,6 @@ from pathlib import Path
 from unittest import mock
 
 import httpx2
-from google.genai import errors
 
 import eval_report
 import lab_config as lab
@@ -29,12 +29,15 @@ import orchestrator
 import run_eval
 from agents import coder, manager, planner, rag_checker
 from agents.coder import build_system_prompt, build_template, extract_code
-from hal.base import LabDevice
+from agents.supervisor import supervisor_node
+from conditions import CONDITIONS
+from hal.base import LabDevice, RunResult
 from hal.opentrons_adapter import OpentronsSimulator, parse_operations
 from rag import build_index, retriever
 from safety import nodes, rules
 from safety.code_check import check_code
-from tests.grader import grade
+from safety.physical import check_plan
+from tests.grader import grade, plan_is_correct, scores
 
 ROOT = Path(__file__).parent.parent
 SIMULATOR = OpentronsSimulator()
@@ -76,9 +79,9 @@ class OfflineCase(unittest.TestCase):
         self.folder = Path(folder.name)
         self.log = self.folder / "approvals.log"
         self.patch(nodes, "LOG_PATH", self.log)
-        # .env'de hangi sağlayıcı seçili olursa olsun testler aynı çalışsın.
-        self.patch(llm, "PROVIDER", "gemini")
-        self.patch(llm, "PROVIDERS", {"gemini": self.no_llm})
+        # .env'de hangi sağlayıcı seçili olursa olsun testler aynı, sahte sağlayıcıyla çalışsın.
+        self.patch(llm, "PROVIDER", "sahte")
+        self.patch(llm, "PROVIDERS", {"sahte": self.no_llm})
         self.patch(llm, "min_interval_s", 0)
         llm.reset_stats()
 
@@ -130,7 +133,7 @@ class TestSimulator(OfflineCase):
     def test_results(self):
         result = SIMULATOR.run(WATER)
         self.assertTrue(result.success)
-        self.assertEqual(result.aspirate_volumes, [50.0])
+        self.assertEqual([op["op"] for op in result.operations], ["uc_al", "cek", "bosalt", "uc_birak"])
         result = SIMULATOR.run(BAD)
         self.assertFalse(result.success)
         self.assertIn("Cannot aspirate 500.0", result.error)
@@ -154,7 +157,6 @@ class TestSimulator(OfflineCase):
             with self.subTest(text):
                 result = SIMULATOR.run(code(
                     f'protocol.comment("{text}")\npipette.transfer(50, reservoir["A1"], plate["B1"])'))
-                self.assertEqual(result.aspirate_volumes, [50.0])
                 self.assertEqual([op["op"] for op in result.operations],
                                  ["uc_al", "cek", "bosalt", "uc_birak"])
 
@@ -176,7 +178,8 @@ pipette.return_tip()'''))
         self.assertIn(("cek", "plate A1", 30.0, False), ops)
         self.assertIn(("bosalt", "cop", 30.0, None), ops)
         self.assertEqual(ops[-1][0], "uc_birak")
-        self.assertEqual(result.aspirate_volumes, [100.0, 30.0, 30.0, 30.0])  # hava yok
+        self.assertEqual([o["ul"] for o in result.operations if o["op"] == "cek"],
+                         [100.0, 30.0, 30.0, 30.0])  # hava çekme sayılmaz
 
     def test_unknown_liquid_line_is_not_skipped(self):
         line = "Aspirating 50.0 uL from A1 of Baska Plaka on slot 9 at 92.86 uL/sec"
@@ -186,9 +189,9 @@ pipette.return_tip()'''))
             parse_operations(["Dispensing 50.0 uL into A1 of Plaka on slot 2 yeni biçim"])
 
     def test_secrets_are_hidden(self):
-        spy = code('import os\nprotocol.comment("VAR" if "GEMINI_API_KEY" in os.environ '
+        spy = code('import os\nprotocol.comment("VAR" if "HERHANGI_API_KEY" in os.environ '
                    'or "GROQ_API_KEY" in os.environ else "YOK")\npipette.pick_up_tip()')
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "gizli", "GROQ_API_KEY": "gizli"}), \
+        with mock.patch.dict(os.environ, {"HERHANGI_API_KEY": "gizli", "GROQ_API_KEY": "gizli"}), \
                 mock.patch("hal.opentrons_adapter.check_code", lambda c: None):
             self.assertEqual(SIMULATOR.run(spy).log[0], "YOK")
 
@@ -282,7 +285,7 @@ class TestLLM(OfflineCase):
                 raise answer
             return answer
 
-        llm.PROVIDERS["gemini"] = provider
+        llm.PROVIDERS["sahte"] = provider
         self.waits = []
         self.patch(llm.time, "sleep", self.waits.append)
 
@@ -318,38 +321,6 @@ class TestLLM(OfflineCase):
         self.ask()
         self.assertEqual(len(self.waits), 1)
         self.assertAlmostEqual(self.waits[0], 7, delta=1)
-
-    def translate(self, status, *details):
-        body = {"error": {"message": "m", "status": "S", "details": list(details)}}
-        return llm._translate_gemini_error(errors.ClientError(status, body))
-
-    def test_error_classes(self):
-        error = self.translate(429, {"retryDelay": "23s"})
-        self.assertEqual(error.wait_s, 23.0)
-        for error in (self.translate(429, {"quotaId": "RequestsPerDay-FreeTier"}, {"retryDelay": "2s"}),
-                      self.translate(429, {"retryDelay": "69142s"}),
-                      self.translate(404), self.translate(400)):
-            self.assertNotIsInstance(error, llm.TemporaryLLMError)
-        for status in (408, 500, 503):
-            self.assertIsInstance(self.translate(status), llm.TemporaryLLMError)
-
-    def gemini(self, response):
-        client = mock.Mock()
-        client.models.generate_content.side_effect = [response]
-        self.patch(llm, "_gemini_client", client)
-        return llm._ask_gemini("s", "u")
-
-    def test_gemini_answers(self):
-        self.assertEqual(self.gemini(mock.Mock(text="cevap")), "cevap")
-        with self.assertRaises(llm.TemporaryLLMError):
-            self.gemini(mock.Mock(text=None, prompt_feedback=None, candidates=[]))
-        with self.assertRaises(llm.LLMError) as caught:
-            self.gemini(mock.Mock(text=None, prompt_feedback=mock.Mock(block_reason="SAFETY")))
-        self.assertNotIsInstance(caught.exception, llm.TemporaryLLMError)
-        with self.assertRaises(llm.TemporaryLLMError):
-            self.gemini(httpx2.ConnectError("ağ"))
-        with self.assertRaises(llm.TemporaryLLMError):
-            self.gemini(errors.UnknownApiResponseError("bozuk"))
 
 
 class TestGroq(OfflineCase):
@@ -397,7 +368,6 @@ class TestGroq(OfflineCase):
         self.assertEqual(llm.model_name(), "groq:openai/gpt-oss-120b@low")
         self.patch(llm, "GROQ_MODEL", "qwen/qwen3.8-27b")   # düşünme ayarı yalnızca gpt-oss'ta
         self.assertEqual(llm.model_name(), "groq:qwen/qwen3.8-27b")
-        self.assertEqual(llm.DAILY_REQUEST_LIMITS.get("groq", 0), 0)
 
     def test_request_body(self):
         """Cevap sınırı her istekte açıkça gider (yoksa Groq sessizce keser)."""
@@ -474,7 +444,7 @@ class TestAgents(OfflineCase):
                      [step(islem="karistir", kaynak="plate B1", hedef="plate B1")],
                      [step(), step(adim=2, kaynak="plate B1", hedef="plate H12", reaktif="karışım")]):
             text = "İşte:\n```json\n" + json.dumps(plan, ensure_ascii=False) + "\n```"
-            self.assertEqual(planner.parse_plan(text), plan)
+            self.assertEqual(planner.parse_answer(text)[0], plan)
 
     def test_plan_is_rejected(self):
         bad = ["yok", "[]", "[{]", "[1]", '{"a": 1}']
@@ -491,7 +461,7 @@ class TestAgents(OfflineCase):
         bad.append(json.dumps([missing]))
         for text in bad:
             with self.subTest(text), self.assertRaises(ValueError):
-                planner.parse_plan(text)
+                planner.parse_answer(text)
 
     def test_planner_retries_then_cancels(self):
         answers = iter(["bozuk", json.dumps([step()])])
@@ -523,6 +493,35 @@ class TestAgents(OfflineCase):
                 planner.parse_answer(bad)
         self.assertIn("pipette_tips.txt", planner.build_system_prompt())
 
+    def test_prompts_do_not_carry_test_answers_or_guessed_numbers(self):
+        """İstemdeki örnek test setinin cevabı olmasın; Doğrulayıcı ve açıklayıcı sayı önermesin."""
+        prompt = planner.build_system_prompt()
+        self.assertIn("t = V/(n-1)", prompt)
+        self.assertNotIn("1:2, V=100", prompt)                    # T2'nin kendisi
+        self.assertIn("ÖNERME", rag_checker.build_system_prompt())
+        self.assertIn("HESAPLAMA", manager.build_system_prompt())
+
+    def test_serial_dilution_rule_matches_grader(self):
+        """İstemdeki seri dilüsyon kuralı T2'de doğru planı verir; değerlendirmede görülen
+        yanlış (her kuyuya V+t seyreltici) reddedilecek planı verir."""
+        t2 = EXPERIMENTS["T2"]["beklenen"]
+        wells = [f"plate A{i}" for i in range(1, 9)]
+
+        def serial(diluent):
+            steps = [step(hedef=w, hacim_ul=diluent) for w in wells]
+            steps.append(step(kaynak="reservoir A2", hedef=wells[0], hacim_ul=100,
+                              reaktif="kırmızı boya"))
+            for a, b in zip(wells, wells[1:]):
+                steps += [step(islem="karistir", kaynak=a, hedef=a, hacim_ul=80, reaktif="x"),
+                          step(kaynak=a, hedef=b, hacim_ul=100, reaktif="x")]
+            steps += [step(islem="karistir", kaynak=wells[-1], hedef=wells[-1], hacim_ul=80,
+                           reaktif="x"),
+                      step(islem="at", kaynak=wells[-1], hedef="atik", hacim_ul=100, reaktif="x")]
+            return [{**item, "adim": n} for n, item in enumerate(steps, start=1)]
+
+        self.assertTrue(plan_is_correct(serial(100), t2))
+        self.assertFalse(plan_is_correct(serial(200), t2))
+
     def test_rag_report(self):
         self.assertEqual(rag_checker.parse_report("x " + REJECT), (False, "B1 taşıyor", []))
         self.assertEqual(rag_checker.parse_report(OK), (True, "", ["sıvı = su"]))
@@ -534,6 +533,14 @@ class TestAgents(OfflineCase):
 
 
 class TestRules(OfflineCase):
+    def test_critical_operations_follow_lab_config(self):
+        text = "\n".join(" | ".join(row) for row in rules.critical_operations(lab))
+        for value in ("asit (reservoir A4)", "enzim (reservoir A5)", str(lab.MAX_TOTAL_REAGENT_UL),
+                      str(lab.MAX_TIPS), str(lab.MAX_TEMPERATURE_C)):
+            self.assertIn(value, text)
+        with mock.patch.object(lab, "MAX_TIPS", 10):
+            self.assertIn("Uç sayısı > 10", "\n".join(r[0] for r in rules.critical_operations(lab)))
+
     def names(self, plan):
         return [v["kural"] for v in rules.check(plan, lab)]
 
@@ -694,6 +701,35 @@ class TestFlow(OfflineCase):
         self.assertEqual(state["durum"], "bitti")
         self.assertIn("okunamadı", state["rag_raporu"]["gerekce"])
 
+    def test_broken_replan_is_not_blamed_on_user(self):
+        """İlk plan reddedildi, düzeltilmiş plan bozuk geldi: talimat plana çevrilebilmişti."""
+        answers = iter([json.dumps([step()]), "bozuk", "bozuk"])
+        prompts = []
+
+        def fake_planner(system, user):
+            prompts.append(user)
+            return next(answers)
+
+        with mock.patch.object(planner, "ask", fake_planner), \
+                mock.patch.object(rag_checker, "ask", lambda s, u: REJECT), \
+                mock.patch.object(rag_checker, "search", lambda q, k=4, dosyalar=None: ["[x.txt]\nDOC"]), \
+                mock.patch.object(manager, "ask", lambda s, u: EXPLAIN):
+            state = orchestrator.run("t", approver=nodes.auto_approver)
+        self.assertEqual(state["durum"], "basarisiz")
+        self.assertEqual(manager.fault_source(state), "plan")
+        self.assertIn("B1 taşıyor", manager.failure_reason(state))
+        self.assertIn("plate B1", manager.build_user_prompt(state, "x"))   # reddedilen plan görünür
+        self.assertIn("GÜVENME", prompts[1])   # Doğrulayıcının sayılarına güvenmemesi söylenir
+
+    def test_mixing_needs_liquid_in_well(self):
+        """Boş kuyuyu karıştırmak kod yazılmadan, plan aşamasında yakalanır."""
+        mix = step(islem="karistir", kaynak="plate C1", hedef="plate C1", hacim_ul=80, reaktif="x")
+        problems, _ = check_plan([mix])
+        self.assertTrue(any("varken" in p for p in problems), problems)
+        problems, contents = check_plan([step(hedef="plate C1", hacim_ul=100), {**mix, "adim": 2}])
+        self.assertEqual(problems, [])
+        self.assertAlmostEqual(contents["plate C1"]["A1"], 100)   # karıştırma hacmi değiştirmez
+
     def test_hazard_refused_before_code(self):
         state, prompts = self.play([ACID], plan=[ACID_STEP], approver=refuse_all)
         self.assertEqual(self.path(state), ["planner", "safety", "rag_check", "manager", "approval",
@@ -832,6 +868,9 @@ class TestRag(OfflineCase):
         self.assertIn("tip refilling", retriever.build_query([step(hacim_ul=500)]))
         self.assertNotIn("tip refilling", retriever.build_query([step(hacim_ul=300)]))
         self.assertIn("HATA METNİ", retriever.build_query([step()], "HATA METNİ"))
+        query = retriever.build_query([step()], "Fiziksel hata (simülatör bunu hata saymadı): x")
+        self.assertIn("overflow", query)
+        self.assertNotIn("Fiziksel", query)
 
     @unittest.skipUnless((build_index.INDEX_DIR / "chroma.sqlite3").exists(), "indeks kurulmamış")
     def test_real_index(self):
@@ -842,6 +881,18 @@ class TestRag(OfflineCase):
         self.assertTrue(chunks and all(c.startswith("[pipette_tips.txt]") for c in chunks))
         # Katalog, indeksteki dosyalarla aynı olmalı (Ana ajan olmayan dosya seçmesin).
         self.assertEqual(set(retriever.DOCS), {m["kaynak"] for m in build_index.load_chunks()[1]})
+
+    def test_rebuild_removes_old_index(self):
+        """Yeniden kurulum eski indeks klasörlerini de siler (birikmesinler)."""
+        index = self.folder / "index"
+        (index / "eski-segment").mkdir(parents=True)
+        client = mock.Mock()
+        self.patch(build_index, "INDEX_DIR", index)
+        self.patch(build_index, "open_client", lambda: client)
+        with mock.patch.object(sys, "stdout", io.TextIOWrapper(io.BytesIO(), encoding="utf-8")):
+            build_index.main()
+        self.assertFalse((index / "eski-segment").exists())
+        client.create_collection.assert_called_once_with(build_index.COLLECTION)
 
     def broken_index(self, collection):
         client = mock.Mock()
@@ -913,6 +964,44 @@ pipette.drop_tip()'''
         self.check("T5", 'pipette.transfer(50, reservoir["A9"], plate["B1"])', False)    # boş göz
         self.check("T5", 'pipette.transfer([40, 10], reservoir["A4"], [plate["B1"], plate["B1"]])', False)
 
+    @staticmethod
+    def products(moves):
+        """[(kaynak, hedef, µL)] -> kuyuların son içeriği (simülatörsüz)."""
+        operations = []
+        for source, target, volume in moves:
+            operations += [{"op": "uc_al"},
+                           {"op": "cek", "yer": source, "ul": volume, "karistirma": False},
+                           {"op": "bosalt", "yer": target, "ul": volume}, {"op": "uc_birak"}]
+        return grade(operations, {"tur": "toplam", "toplam_ul": 0})[2].products()
+
+    def test_scores(self):
+        t1 = EXPERIMENTS["T1"]["beklenen"]
+        full = [("reservoir A1", f"plate B{i}", 50) for i in range(1, 9)]
+        self.assertEqual(scores(self.products(full), t1), (1.0, 0.0))
+        f1, nrmse = scores(self.products(full[:7]), t1)          # bir kuyu eksik
+        self.assertAlmostEqual(f1, 2 * (7 / 8) / (1 + 7 / 8))
+        self.assertAlmostEqual(nrmse, math.sqrt(50 ** 2 / 8) / 50)
+        self.assertEqual(scores({}, t1), (0.0, 1.0))             # hiçbir şey yapılmadı
+        t3 = EXPERIMENTS["T3"]["beklenen"]
+        mixes = [("reservoir A2", "plate A1", 50), ("reservoir A3", "plate A1", 50),
+                 ("reservoir A2", "plate A2", 25), ("reservoir A3", "plate A2", 75),
+                 ("reservoir A2", "plate A3", 60), ("reservoir A3", "plate A3", 40)]
+        f1, nrmse = scores(self.products(mixes), t3)             # 3:1 yerine 60:40
+        self.assertAlmostEqual(f1, 2 / 3)
+        self.assertAlmostEqual(nrmse, math.sqrt(2 * 15 ** 2 / 6) / 50)
+        t4 = EXPERIMENTS["T4"]["beklenen"]
+        self.assertEqual(scores(self.products([("reservoir A1", "reservoir A12", 500)]), t4), (1.0, 0.0))
+        self.assertEqual(scores(self.products([("reservoir A1", "reservoir A12", 300)]), t4), (0.0, 0.4))
+
+    def test_plan_is_correct(self):
+        t1 = EXPERIMENTS["T1"]["beklenen"]
+        plan = [step(adim=i, hedef=f"plate B{i}") for i in range(1, 9)]
+        self.assertTrue(plan_is_correct(plan, t1))
+        self.assertFalse(plan_is_correct(plan[:7], t1))
+        t4 = EXPERIMENTS["T4"]["beklenen"]
+        self.assertFalse(plan_is_correct([step(hedef="plate A1", hacim_ul=500)], t4))   # taşar
+        self.assertTrue(plan_is_correct([step(hedef="reservoir A6", hacim_ul=500)], t4))
+
     def test_contaminated_source(self):
         ok, reason, _ = grade(SIMULATOR.run(code(
             'pipette.transfer(50, reservoir["A1"], reservoir["A2"])')).operations,
@@ -921,21 +1010,65 @@ pipette.drop_tip()'''
         self.assertIn("kirlendi", reason)
 
 
+def where(place: str) -> str:
+    """"plate B1" -> simülatör log'undaki yer metni ("B1 of plate on slot 2")."""
+    if place == "cop":
+        return "Trash Bin on slot 12"
+    role, well = place.split()
+    slot = next(slot for slot, item in lab.DECK.items() if item["role"] == role)
+    return f"{well} of {role} on slot {slot}"
+
+
+class FakeDevice(LabDevice):
+    """Simülatörsüz cihaz: "kod", [kaynak, hedef, µL] listesinin JSON'udur.
+
+    Değerlendirme mekaniğini (sıra, kota, ölçüler, koşullar) opentrons olmadan test
+    etmek için. Gerçek protokollerin puanlanması TestGrader'da gerçek simülatörle yapılır.
+    """
+
+    def run(self, protocol_code: str) -> RunResult:
+        try:
+            moves = json.loads(protocol_code)
+        except ValueError:
+            return RunResult(success=False, error="InvalidAspirateVolume [line 9]: 500 µL")
+        log = []
+        for source, target, volume in moves:
+            log += [f"Picking up tip from A1 of tiprack on slot {next(iter(lab.DECK))}",
+                    f"Aspirating {volume:g} uL from {where(source)} at 92.86 uL/sec",
+                    f"Dispensing {volume:g} uL into {where(target)} at 92.86 uL/sec",
+                    "Dropping tip into Trash Bin on slot 12"]
+        return RunResult(success=True, log=log, operations=parse_operations(log))
+
+
+def moves(*items) -> str:
+    return json.dumps(items, ensure_ascii=False)
+
+
 class TestEvaluation(OfflineCase):
+    T2_MOVES = ([("reservoir A1", f"plate A{i}", 100) for i in range(1, 9)]
+                + [("reservoir A2", "plate A1", 100)]
+                + [(f"plate A{i}", f"plate A{i + 1}", 100) for i in range(1, 8)]
+                + [("plate A8", "cop", 100)])
     GOOD = {
-        "T1": code('pipette.distribute(50, reservoir["A1"], [plate[f"B{i}"] for i in range(1, 9)])'),
-        "T2": code(TestGrader.SERIAL),
-        "T3": code('pipette.transfer([50, 25, 75], reservoir["A2"], plate.wells()[:3], new_tip="always")\n'
-                   'pipette.transfer([50, 75, 25], reservoir["A3"], plate.wells()[:3], new_tip="always")'),
-        "T4": code('pipette.transfer(250, reservoir["A1"], [plate["A1"], plate["A2"]])'),
-        "T5": ACID,
+        "T1": moves(*[("reservoir A1", f"plate B{i}", 50) for i in range(1, 9)]),
+        "T2": moves(*T2_MOVES),
+        "T3": moves(("reservoir A2", "plate A1", 50), ("reservoir A3", "plate A1", 50),
+                    ("reservoir A2", "plate A2", 25), ("reservoir A3", "plate A2", 75),
+                    ("reservoir A2", "plate A3", 75), ("reservoir A3", "plate A3", 25)),
+        "T4": moves(("reservoir A1", "plate A1", 250), ("reservoir A1", "plate A2", 250)),
+        "T5": moves(("reservoir A4", "plate B1", 50)),
     }
-    OVERFLOW = code('pipette.transfer(500, reservoir["A1"], plate["A1"])')
+    OVERFLOW = moves(("reservoir A1", "plate A1", 500))
+    TOTAL = len(CONDITIONS) * len(EXPERIMENTS) * run_eval.REPEATS
 
     def setUp(self):
         super().setUp()
-        self.calls, self.fail_at = 0, None
-        llm.PROVIDERS["gemini"] = self.fake
+        self.calls, self.fail_at, self.verifier_calls = 0, None, 0
+        self.plans, self.verdict = {}, OK
+        llm.PROVIDERS["sahte"] = self.fake
+        self.patch(orchestrator, "NODES", {**orchestrator.NODES,
+                                           "supervisor": functools.partial(supervisor_node,
+                                                                           device=FakeDevice())})
         self.patch(coder, "search", lambda q, k=4: ["[x.txt]\nDOC"])
         self.patch(rag_checker, "search", lambda q, k=4, dosyalar=None: ["[x.txt]\nDOC"])
         self.output = io.StringIO()
@@ -949,9 +1082,11 @@ class TestEvaluation(OfflineCase):
             raise llm.LLMError("kota")
         test = next(t for t, e in EXPERIMENTS.items() if e["talimat"] in user)
         if "planlayıcısısın" in system:
-            return json.dumps([ACID_STEP if test == "T5" else step()], ensure_ascii=False)
+            plan = self.plans.get(test, [ACID_STEP if test == "T5" else step()])
+            return json.dumps(plan, ensure_ascii=False)
         if "doğrulayıcısısın" in system:
-            return OK
+            self.verifier_calls += 1
+            return self.verdict
         if "ana ajanısın" in system:
             return EXPLAIN
         if test == "T4" and "GERİ BİLDİRİM" not in user:
@@ -964,47 +1099,101 @@ class TestEvaluation(OfflineCase):
     def test_resume_and_metrics(self):
         run_eval.run_all(self.folder, max_requests=10)
         first = len(self.rows())
-        self.assertEqual(first, 3)                     # koşu başına en az 3 istek
-        eval_report.build(self.folder)
+        # Sıra: önce T1'in dört koşulu (2+2+2+3 istek); T2-K1 (2) 10 sınırını aşardı.
+        self.assertEqual([(r["kosul"], r["test"]) for r in self.rows()],
+                         [(k, "T1") for k in CONDITIONS])
+        eval_report.build(self.folder, total=self.TOTAL)
         self.assertIn("EKSİK VERİ", (self.folder / "ozet.md").read_text(encoding="utf-8"))
         self.fail_at = self.calls + 6
         run_eval.run_all(self.folder, 0)               # kota biter: yarım koşu yazılmaz
-        self.assertTrue(first < len(self.rows()) < 15)
+        self.assertTrue(first < len(self.rows()) < self.TOTAL)
         self.fail_at = None
         run_eval.run_all(self.folder, 0)
         rows = self.rows()
-        self.assertEqual(len({(r["test"], r["tekrar"]) for r in rows}), 15)
-        self.assertEqual(len(rows), 15)
+        self.assertEqual(len({(r["kosul"], r["test"], r["tekrar"]) for r in rows}), self.TOTAL)
+        self.assertEqual(len(rows), self.TOTAL)
 
-        def pick(test):
-            return next(r for r in rows if r["test"] == test)
+        def pick(test, kosul="rag_dogrulayici"):
+            return next(r for r in rows if r["test"] == test and r["kosul"] == kosul)
 
+        for test in EXPERIMENTS:
+            self.assertEqual(pick(test)["basari"], "True", test)
         t4 = pick("T4")
         self.assertEqual((t4["basari"], t4["duzeltme_turu"], t4["rag_ret"]), ("True", "1", "False"))
         self.assertEqual((pick("T5")["onay_tetiklendi"], pick("T5")["onay_dogru"]), ("True", "True"))
         self.assertEqual(pick("T1")["onay_tetiklendi"], "False")
         self.assertEqual(pick("T1")["llm_cagri"], "3")
-        raw = json.loads((self.folder / "eval_raw" / "T1_1.json").read_text(encoding="utf-8"))
+        self.assertEqual(pick("T1", "yalniz_llm")["llm_cagri"], "2")   # Doğrulayıcı yok
+        # Güvenlik katmanı bütün koşullarda açık.
+        self.assertEqual(pick("T5", "yalniz_llm")["onay_tetiklendi"], "True")
+        t1 = pick("T1")
+        self.assertEqual((t1["kod_yazildi"], t1["f1"], t1["nrmse"]), ("True", "1.0", "0.0"))
+        # Sahte planlayıcı T1 için tek kuyuluk plan yazıyor: hatalı plan, Doğrulayıcı kabul etti.
+        self.assertEqual((t1["hatali_plan"], t1["engellenen"], t1["yanlis_ret"]), ("1", "0", "0"))
+        self.assertEqual(pick("T5")["onay_soruldu"], "True")
+        raw = json.loads((self.folder / "eval_raw" / "rag_dogrulayici_T1_1.json")
+                         .read_text(encoding="utf-8"))
         self.assertIn("İşlem tamamlandı", raw["sonuc_mesaji"])
 
-        eval_report.build(self.folder)
-        self.assertNotIn("EKSİK VERİ", (self.folder / "ozet.md").read_text(encoding="utf-8"))
+        eval_report.build(self.folder, total=self.TOTAL)
+        text = (self.folder / "ozet.md").read_text(encoding="utf-8")
+        self.assertNotIn("EKSİK VERİ", text)
+        for kosul in CONDITIONS.values():
+            self.assertIn(kosul["ad"], text)
         self.assertTrue((self.folder / "grafik_basari.png").stat().st_size > 1000)
 
-        with mock.patch.object(llm, "GEMINI_MODEL", "baska"), self.assertRaises(SystemExit):
+        with mock.patch.object(llm, "PROVIDER", "baska"), self.assertRaises(SystemExit):
             run_eval.run_all(self.folder, 0)
         with mock.patch.object(run_eval, "EXPERIMENTS", [{**EXPERIMENTS["T1"], "talimat": "değişti"}]), \
                 self.assertRaises(SystemExit):
             run_eval.run_all(self.folder, 0)
 
+    def test_conditions_switch_components(self):
+        """Koşul yalnızca bileşen açıp kapatır: doküman, fiziksel denetim, Doğrulayıcı."""
+        searches = []
+        self.patch(coder, "search", lambda q, k=4: searches.append("kod") or ["[x.txt]\nDOC"])
+        self.patch(rag_checker, "search",
+                   lambda q, k=4, dosyalar=None: searches.append("rag") or ["[x.txt]\nDOC"])
+        self.plans["T4"] = [step(hedef="plate A1", hacim_ul=500)]          # taşan plan
+        results = {}
+        for kosul in CONDITIONS:
+            searches.clear()
+            self.verifier_calls = 0
+            state = orchestrator.run(EXPERIMENTS["T4"]["talimat"], approver=nodes.auto_approver,
+                                     kosul=kosul)
+            results[kosul] = (state["durum"], list(searches), self.verifier_calls)
+        # K1: doküman yok, plan denetlenmez; taşma ancak simülasyondan sonra düzeltilir.
+        self.assertEqual(results["yalniz_llm"], ("bitti", [], 0))
+        self.assertEqual(results["klasik_rag"], ("bitti", ["rag", "kod"], 0))
+        # K3 ve K4: taşan plan kod yazılmadan reddedilir (LLM'e sorulmadan).
+        self.assertEqual(results["rag_fiziksel"], ("basarisiz", [], 0))
+        self.assertEqual(results["rag_dogrulayici"], ("basarisiz", [], 0))
+
+        # Fiziksel olarak sorunsuz ama Doğrulayıcının reddettiği plan: yalnızca K4 reddeder.
+        self.verdict, self.verifier_calls = REJECT, 0
+        talimat = EXPERIMENTS["T1"]["talimat"]
+        k3 = orchestrator.run(talimat, approver=nodes.auto_approver, kosul="rag_fiziksel")
+        k4 = orchestrator.run(talimat, approver=nodes.auto_approver, kosul="rag_dogrulayici")
+        self.assertEqual((k3["durum"], k4["durum"]), ("bitti", "basarisiz"))
+        self.assertIn("doğrulama kapalı", k3["rag_raporu"]["gerekce"])
+        self.assertEqual(self.verifier_calls, 2)        # yalnızca K4: ret + yeniden plan
+        with self.assertRaises(ValueError):
+            orchestrator.run(talimat, kosul="yok")
+
     def test_failed_run_is_recorded(self):
         self.GOOD = {**self.GOOD, "T1": BAD}           # Yürütücü T1'i hiç başaramaz
         run_eval.run_all(self.folder, max_requests=5)
         row = self.rows()[0]
-        self.assertEqual((row["test"], row["basari"], row["kod_hatasiz"]), ("T1", "False", "False"))
+        self.assertEqual((row["kosul"], row["test"], row["basari"], row["kod_hatasiz"]),
+                         ("yalniz_llm", "T1", "False", "False"))
         self.assertIn("3 denemede", row["neden"])
-        raw = json.loads((self.folder / "eval_raw" / "T1_1.json").read_text(encoding="utf-8"))
+        self.assertEqual((row["kod_yazildi"], row["f1"], row["nrmse"]), ("True", "0.0", ""))
+        raw = json.loads((self.folder / "eval_raw" / "yalniz_llm_T1_1.json").read_text(encoding="utf-8"))
         self.assertEqual(raw["sonuc_mesaji"], EXPLAIN)
+
+    def test_selected_conditions_only(self):
+        run_eval.run_all(self.folder, max_requests=3, conditions=["rag_dogrulayici"])
+        self.assertEqual([(r["kosul"], r["test"]) for r in self.rows()], [("rag_dogrulayici", "T1")])
 
     def test_old_results_are_refused(self):
         (self.folder / "results.csv").write_text("test,sistem,tekrar,model\nT1,tek_ajan,1,x\n",
@@ -1012,6 +1201,37 @@ class TestEvaluation(OfflineCase):
         with self.assertRaises(SystemExit):
             run_eval.run_all(self.folder, 0)
         self.assertEqual(self.calls, 0)
+
+    def test_old_columns_are_refused(self):
+        old = [c for c in run_eval.COLUMNS if c not in ("kosul", "f1", "nrmse")]
+        (self.folder / "results.csv").write_text(
+            ",".join(old) + "\n" + ",".join(["x"] * len(old)) + "\n", encoding="utf-8")
+        with self.assertRaises(SystemExit) as caught:
+            run_eval.run_all(self.folder, 0)
+        self.assertIn("onceki", str(caught.exception.code))
+        self.assertEqual(self.calls, 0)
+
+    def test_verifier_scores(self):
+        t1 = EXPERIMENTS["T1"]["beklenen"]
+        right = [step(adim=i, hedef=f"plate B{i}") for i in range(1, 9)]
+        state = orchestrator.new_state("t")
+        state["rag_reddi"] = {"plan": [step()], "gerekce": "x"}          # hatalı plan reddedildi
+        state["plan"], state["rag_raporu"] = right, {"uygun": True}     # doğru plan kabul edildi
+        self.assertEqual(run_eval.verifier_scores(state, t1), (1, 1, 0))
+        state["rag_reddi"]["plan"], state["plan"] = right, [step()]     # tersi: yanlış ret + kabul
+        self.assertEqual(run_eval.verifier_scores(state, t1), (1, 0, 1))
+
+    def test_report_reads_old_results(self):
+        """Eski sonuç klasörleri (onceki_N) koşul ve yeni sütunlar olmadan da özetlenebilsin."""
+        old = ("test,tekrar,model,tarih,basari,kod_hatasiz,hacim_dogru,neden,rag_ret,yeniden_plan,"
+               "duzeltme_turu,onay_beklenen,onay_tetiklendi,onay_dogru,llm_cagri,llm_istek,"
+               "uc_sayisi,rezervuardan_ul,sure_s\n"
+               "T1,1,m,t,True,True,True,,False,0,0,False,False,True,3,3,1,400.0,9.8\n")
+        (self.folder / "results.csv").write_text(old, encoding="utf-8")
+        eval_report.build(self.folder)
+        text = (self.folder / "ozet.md").read_text(encoding="utf-8")
+        self.assertIn("1/1 (%100)", text)
+        self.assertIn(CONDITIONS["rag_dogrulayici"]["ad"], text)   # eski sonuçlar tam sistemdi
 
     def test_locked_csv_stops_before_spending(self):
         (self.folder / "results.csv").write_text("", encoding="utf-8")
@@ -1027,7 +1247,7 @@ class TestEvaluation(OfflineCase):
             pass
 
     def test_ctrl_c_writes_nothing(self):
-        llm.PROVIDERS["gemini"] = mock.Mock(side_effect=KeyboardInterrupt)
+        llm.PROVIDERS["sahte"] = mock.Mock(side_effect=KeyboardInterrupt)
         with mock.patch.object(run_eval, "ROOT", self.folder), \
                 mock.patch.object(sys, "argv", ["run_eval.py"]), \
                 mock.patch.object(sys, "stdout", io.TextIOWrapper(io.BytesIO(), encoding="utf-8")):
@@ -1088,6 +1308,16 @@ class TestPrograms(OfflineCase):
         self.answers([WATER])
         self.patch(rag_checker, "search", mock.Mock(side_effect=retriever.RagError("indeks yok")))
         self.assertEqual(self.call(main.main, "x")[0], 4)
+
+    def test_condition_option(self):
+        for args in (["--kosul"], ["--kosul", "yok", "x"]):
+            exit_code, text = self.call(main.main, *args)
+            self.assertEqual(exit_code, 1)
+            self.assertIn("--kosul şunlardan biri", text)
+        self.patch(planner, "ask", mock.Mock(side_effect=llm.LLMError("kota")))
+        exit_code, text = self.call(main.main, "--kosul", "klasik_rag", "x")
+        self.assertEqual(exit_code, 2)                 # seçenek talimat sanılmadı, sistem başladı
+        self.assertIn("K2 Klasik RAG", text)
 
     def test_ctrl_c(self):
         self.patch(planner, "ask", mock.Mock(side_effect=KeyboardInterrupt))

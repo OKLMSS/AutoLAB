@@ -88,5 +88,24 @@ def build_query(plan: list[dict], hata: str | None = None) -> str:
     if any(s["hacim_ul"] > lab.PIPETTE["max_volume_ul"] for s in plan):
         terms.append("volume exceeds pipette capacity tip refilling")
     if hata:
-        terms.append(hata[:300])  # hata metinleri zaten İngilizce; uzunu kesiyoruz
+        terms.append(error_terms(hata))
     return ". ".join(terms)
+
+
+# Bizim ürettiğimiz hata metinleri Türkçe; dokümanlar ve gömme modeli İngilizce.
+# Türkçe metni aramaya koymak yerine anlamını İngilizce yazıyoruz.
+TURKISH_ERRORS = {
+    "Fiziksel hata": "well capacity overflow, aspirate more than the well contains, "
+                     "minimum pipette volume, mix volume",
+    "İzin verilmeyen kod": "protocol file imports, from opentrons import protocol_api",
+    "Zaman aşımı": "protocol run function loop",
+    "Protokol hatasız bitti ama": "pick_up_tip aspirate dispense transfer commands in run",
+}
+
+
+def error_terms(hata: str) -> str:
+    """Hata metninden arama metni: simülatör hataları İngilizce, bizimkiler Türkçe."""
+    for prefix, english in TURKISH_ERRORS.items():
+        if hata.startswith(prefix):
+            return english
+    return hata[:300]  # simülatörün hata metni zaten İngilizce; uzunu kesiyoruz

@@ -91,11 +91,13 @@ def fault_source(state: dict) -> str:
                (5 µL, kuyuya sığmayan hacim) ya da talimat doğrudur ama sistem
                doğru planı kuramamıştır (seri dilüsyon hesabı). Hangisi olduğu
                gerekçede yazar; açıklamayı yapan LLM buna göre ayırır.
+               İlk plan geçerliydi ama reddedildi ve düzeltilmiş plan bozuk geldiyse
+               de buraya girer: talimat bir kez plana çevrilebilmişti.
     "sistem" : plan uygundu ama Yürütücü çalışan kod yazamadı; kullanıcının
                düzeltebileceği bir şey yok.
     """
     if state["plan"] is None:
-        return "talimat"
+        return "plan" if state.get("rag_reddi") else "talimat"
     if state["gorev_onaylandi"] is False:
         return "plan"
     return "sistem"
@@ -106,6 +108,13 @@ def failure_reason(state: dict) -> str:
     if state["onaylandi"] is False:
         return "İnsan kritik işlem için onay vermedi."
     if state["plan"] is None:
+        rejection = state.get("rag_reddi")
+        if rejection:
+            # İlk plan reddedildi, düzeltilmiş plan geçerli JSON gelmedi: ret nedeni kaybolmasın.
+            return (
+                f"RAG doğrulaması planı reddetti: {rejection['gerekce']} "
+                f"Düzeltilmiş plan da kurulamadı. {state['hata'] or ''}"
+            ).strip()
         return f"Talimat plana çevrilemedi. {state['hata'] or ''}".strip()
     if state["gorev_onaylandi"] is False:
         again = " (plan bir kez düzeltildi, yine reddedildi)" if state["yeniden_plan"] else ""
@@ -138,9 +147,11 @@ def report_node(state: dict) -> dict:
 
 def success_message(state: dict) -> str:
     result = state["run_result"]
+    # log satırlarını saymak yanlış olurdu: transfer() başlığı ve alt satırları ayrı sayılır.
+    count = len(result.operations) if result.operations is not None else len(result.log)
     lines = [
-        f"İşlem tamamlandı: robot simülatörde {len(result.log)} adımı hatasız yaptı "
-        f"({state['deneme_sayisi']}. denemede)."
+        f"İşlem tamamlandı: robot simülatörde {count} işlemi (uç alma, çekme, boşaltma ...) "
+        f"hatasız yaptı ({state['deneme_sayisi']}. denemede)."
     ]
     if state["rag_raporu"]["varsayimlar"]:
         lines.append("Talimatta belirtilmediği için şunlar varsayıldı:")
@@ -186,11 +197,17 @@ Anlatım:
    - sistem: sorun sistemin kendi yazdığı koddadır, kullanıcının hatası DEĞİLDİR.
      Bunu açıkça söyle. Kullanıcıdan kod, labware, pipet, uç ya da ayar düzeltmesini
      İSTEME; yalnızca tekrar denemesini ya da talimatı daha basit yazmasını öner.
+3. Kendin hacim ya da oran HESAPLAMA ve doğrulama raporundaki sayısal önerileri
+   tekrarlama: o sayılar hesaplanmadı, yanlış olabilir (değerlendirmede 1:2 seyreltme
+   için 1:3 karışım önerildi). Sayı yalnızca talimattan ya da yukarıdaki sınırlardan
+   geliyorsa yazılabilir.
 Yalnızca verilen bilgilere dayan; bilmediğin bir şeyi uydurma. Kod yazma."""
 
 
 def build_user_prompt(state: dict, reason: str) -> str:
-    plan = "\n".join(format_step(step) for step in state["plan"] or []) or "(plan yok)"
+    # Düzeltilmiş plan kurulamadıysa reddedilen ilk planı gösteriyoruz.
+    steps = state["plan"] or (state.get("rag_reddi") or {}).get("plan") or []
+    plan = "\n".join(format_step(step) for step in steps) or "(plan yok)"
     report = state["rag_raporu"]
     report_text = json.dumps(report, ensure_ascii=False) if report else "(doğrulama yapılmadı)"
     return (

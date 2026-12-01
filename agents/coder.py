@@ -15,6 +15,7 @@ import json
 import re
 
 import lab_config as lab
+from conditions import components
 from llm import ask
 from rag.retriever import build_query, search
 
@@ -65,8 +66,10 @@ def coder_node(state: dict) -> dict:
     if state["hata"] is not None:
         feedback = f"KOD:\n```python\n{state['kod']}```\nHATA:\n{state['hata']}"
         # İlk denemede RAG Doğrulayıcının bulduğu parçalar kullanılır. Hata varsa
-        # hata metniyle yeniden aranır: ilgili sayfa değişebilir.
-        state["baglam"] = search(build_query(state["plan"], state["hata"]))
+        # hata metniyle yeniden aranır: ilgili sayfa değişebilir. RAG kapalı
+        # koşulda (yalniz_llm) doküman hiç aranmaz.
+        if components(state["kosul"])["rag"]:
+            state["baglam"] = search(build_query(state["plan"], state["hata"]))
 
     state["kod"] = generate_code(task, feedback, state["baglam"])
     # Yeni kod henüz çalıştırılmadı: eski sonuçları sil.

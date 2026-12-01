@@ -27,26 +27,23 @@ class Bench:
             f"reservoir {well}": {well: lab.RESERVOIR_WELL_MAX_UL} for well in lab.REAGENTS
         }
         self.tip = {}
-        self.tips_used = 0
-        self.drawn_ul = 0.0   # rezervuardan çekilen toplam (karıştırma dahil değil)
         self.problems = []
 
     def apply(self, op: dict) -> None:
         if op["op"] == "uc_al":
-            self.tips_used += 1
             self.tip = {}
         elif op["op"] == "uc_birak":
             self.tip = {}  # uçta kalan sıvı uçla birlikte gider
         elif op["op"] == "hava":
             add(self.tip, AIR, op["ul"])
         elif op["op"] == "cek":
-            self.aspirate(op["yer"], op["ul"], op["karistirma"])
+            self.aspirate(op["yer"], op["ul"])
         elif op["op"] == "bosalt":
             self.dispense(op["yer"], op["ul"])
         elif op["op"] == "ufle":
             self.dispense(op["yer"], total(self.tip))
 
-    def aspirate(self, place: str, volume: float, mixing: bool) -> None:
+    def aspirate(self, place: str, volume: float) -> None:
         if volume < lab.PIPETTE["min_volume_ul"]:
             self.problems.append(f"{place}: {volume:g} µL pipet alt sınırının altında")
         content = self.wells.setdefault(place, {})
@@ -58,8 +55,6 @@ class Bench:
             part = amount * take / available if available else 0
             content[reagent] -= part
             add(self.tip, reagent, part)
-        if place.startswith("reservoir") and not mixing:
-            self.drawn_ul += volume
 
     def dispense(self, place: str, volume: float) -> None:
         in_tip = total(self.tip)
@@ -117,12 +112,21 @@ def check_physical(operations: list[dict]) -> list[str]:
 def plan_operations(plan: list[dict]) -> list[dict]:
     """Plan adımlarını robot adımlarına çevirir.
 
-    "karistir" atlanır: kuyudaki hacmi değiştirmez. Pipetin üst sınırı burada
-    denetlenmez: büyük hacmi birkaç seferde taşımak Yürütücünün işidir.
+    "karistir" kuyudaki hacmi değiştirmez ama kuyuda o kadar sıvı olmalıdır;
+    yoksa robot hava çeker. Bu yüzden çekip aynı kuyuya geri boşaltma olarak
+    eklenir: boş ya da az dolu kuyuyu karıştırmak plan aşamasında yakalanır.
+    Pipetin üst sınırı burada denetlenmez: büyük hacmi birkaç seferde taşımak
+    Yürütücünün işidir.
     """
     operations = []
     for step in plan:
         if step["islem"] == "karistir":
+            operations += [
+                {"op": "uc_al"},
+                {"op": "cek", "yer": step["kaynak"], "ul": step["hacim_ul"], "karistirma": True},
+                {"op": "bosalt", "yer": step["kaynak"], "ul": step["hacim_ul"]},
+                {"op": "uc_birak"},
+            ]
             continue
         target = TRASH if step["islem"] == "at" else step["hedef"]
         operations += [

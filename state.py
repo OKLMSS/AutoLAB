@@ -7,6 +7,7 @@ durur; bu yüzden hata ayıklamak ve sonucu raporlamak kolaydır.
 """
 
 import lab_config as lab
+from conditions import DEFAULT
 
 # Hangi düğüm hangi alanı yazar? (Diğer alanları yalnızca okur.)
 #   planner    -> plan, rag_istegi, hata            (Ana ajan: talimatı anlar, RAG'a görev verir)
@@ -22,10 +23,14 @@ import lab_config as lab
 #   coder + supervisor birlikte Yürütücü ajandır. gecmis'i yalnızca orkestratör yazar.
 
 
-def new_state(talimat: str) -> dict:
-    """Yeni bir deney için başlangıç durumu."""
+def new_state(talimat: str, kosul: str = DEFAULT) -> dict:
+    """Yeni bir deney için başlangıç durumu.
+
+    kosul: hangi bileşenlerin açık olduğu (conditions.py). Normal kullanımda tam sistem.
+    """
     return {
         "talimat": talimat,
+        "kosul": kosul,           # karşılaştırma koşulu; düğümler buna göre bileşen atlar
         "plan": None,             # Ana ajanın adım listesi
         "rag_istegi": None,       # Ana ajanın RAG'a görevi: {"soru", "sorgu", "dosyalar"}
         "rag_reddi": None,        # son reddedilen plan ve gerekçe: {"plan", "gerekce"}

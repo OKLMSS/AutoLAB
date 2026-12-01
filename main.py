@@ -4,12 +4,15 @@ main.py - Terminal kanalı: talimatı alır, birleşik ajan sistemini çalışt�
 Çalıştırma (venv açıkken):
     python main.py "Kaba 50 µL sıvı koy"
     python main.py            (talimatı sorar)
+    python main.py --kosul klasik_rag "Kaba 50 µL sıvı koy"
+                              (karşılaştırma koşuluyla; bkz. conditions.py)
 """
 
 import sys
 
 import llm
 import orchestrator
+from conditions import CONDITIONS, DEFAULT
 from rag.retriever import RagError
 from safety.nodes import format_step
 
@@ -81,6 +84,7 @@ def show(state: dict) -> None:
         print(line)
 
     print("\n=== ÖZET ===")
+    print("koşul        :", CONDITIONS[state["kosul"]]["ad"])
     print("durum        :", state["durum"])
     print("deneme sayısı:", state["deneme_sayisi"], "/", state["max_deneme"])
     print("son hata     :", state["hata"])
@@ -97,10 +101,16 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
 
     args = sys.argv[1:]
-    # "--yardim" gibi bir seçenek talimat sanılmasın: bu programın seçeneği yok.
+    kosul = DEFAULT
+    if args[:1] == ["--kosul"]:
+        if len(args) < 2 or args[1] not in CONDITIONS:
+            print(f"--kosul şunlardan biri olmalı: {', '.join(CONDITIONS)}")
+            return 1
+        kosul, args = args[1], args[2:]
+    # "--yardim" gibi bir seçenek talimat sanılmasın: --kosul dışında seçenek yok.
     unknown = [a for a in args if a.startswith("--")]
     if unknown:
-        print(f"Bilinmeyen seçenek: {unknown}. Kullanım: python main.py \"talimat\"")
+        print(f"Bilinmeyen seçenek: {unknown}. Kullanım: python main.py [--kosul ad] \"talimat\"")
         return 1
     try:
         talimat = " ".join(args) or input("Talimat: ")
@@ -111,7 +121,7 @@ def main() -> int:
         return 1
 
     try:
-        state = orchestrator.run(talimat)
+        state = orchestrator.run(talimat, kosul=kosul)
     except llm.LLMError as exc:
         show(exc.state)  # nereye kadar gelindiği görülsün
         print("\nModelden cevap alınamadı:", exc)

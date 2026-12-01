@@ -1,28 +1,24 @@
 """
 llm.py - Dil modeline (LLM) açılan TEK kapı.
 
-Ajanlar Gemini'yi ya da Groq'u tanımaz; sadece şunu bilir:
+Ajanlar Groq'u ya da Ollama'yı tanımaz; sadece şunu bilir:
     cevap = ask(system, user)
-Sağlayıcı .env'deki LLM_PROVIDER ile seçilir (groq / gemini / ollama). Tek bir
-komut için de seçilebilir (PowerShell):  $env:LLM_PROVIDER="ollama"; python main.py "..."
-Yeni bir
-sağlayıcı eklemek için yalnızca bu dosya değişir (en alttaki "Sağlayıcılar"
-bölümü). hal/base.py'nin cihazlar için yaptığını bu dosya dil modelleri için yapıyor.
+Sağlayıcı .env'deki LLM_PROVIDER ile seçilir (groq / ollama). Tek bir komut için
+de seçilebilir (PowerShell):  $env:LLM_PROVIDER="ollama"; python main.py "..."
+Yeni bir sağlayıcı eklemek için yalnızca bu dosya değişir (en alttaki
+"Sağlayıcılar" bölümü). hal/base.py'nin cihazlar için yaptığını bu dosya dil modelleri için yapıyor.
 
     system = modelin rolü ve kuralları ("sen bir Opentrons programcısısın...")
     user   = o anki istek ("A1'den B1'e 50 µL aktar")
 """
 
 import os
-import re
 import sys
 import time
 from pathlib import Path
 
 import httpx2
 from dotenv import load_dotenv
-from google import genai
-from google.genai import errors, types
 
 # .env'in yeri, komutun hangi klasörden verildiğine bağlı olmasın.
 load_dotenv(Path(__file__).parent / ".env")
@@ -31,8 +27,9 @@ load_dotenv(Path(__file__).parent / ".env")
 # Ayarlar: .env'e LLM_PROVIDER=... / GROQ_MODEL=... yazılarak değiştirilebilir.
 # os.getenv(ad, varsayılan): ad tanımlı değilse varsayılanı verir.
 # --------------------------------------------------------------------------
-PROVIDER = os.getenv("LLM_PROVIDER", "gemini")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+# Gemini desteği kaldırıldı: ücretsiz katmanı günde 20 istek veriyor, 60 koşuluk
+# değerlendirme (~150 istek) günlerce sürüyordu. Model bağımsızlığını Groq + Ollama gösterir.
+PROVIDER = os.getenv("LLM_PROVIDER", "groq")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 # Cevap sınırı açıkça verilir. Verilmezse Groq o dakikada kalan token bütçesini
@@ -44,6 +41,8 @@ GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "4500"))
 # gpt-oss gibi akıl yürüten modellerin düşünme miktarı: low / medium / high.
 # low düşünme token'larını yarıya indirir (1284 -> 615) ama değerlendirmede kurallara
 # uyumu düşürdü (15 koşuda 8 başarı; medium ile 10). Bu yüzden varsayılan medium.
+# .env'de low seçilirse sonuçlar "@low" adıyla ayrı tutulur (bkz. model_name);
+# raporda hangi ayarın neden seçildiği yazılmalı.
 GROQ_REASONING_EFFORT = os.getenv("GROQ_REASONING_EFFORT", "medium")
 # Yerel model (Ollama): hızlı deneme ve hata ayıklama için; kota ve bekleme yok.
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:9b")
@@ -52,10 +51,6 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_CONTEXT = int(os.getenv("OLLAMA_CONTEXT", "16384"))
 # Model ilk çağrıda ekran kartına yüklenir (~1,5 dk); bu yüzden süre sınırı uzun.
 OLLAMA_TIMEOUT_S = 600
-
-# Ücretsiz katmanın günlük istek sınırı. run_eval.py varsayılan olarak bu
-# kadarını harcar; sınırı bilinmeyen sağlayıcıda 0 = sınırsız.
-DAILY_REQUEST_LIMITS = {"gemini": 20}
 
 MAX_ATTEMPTS = 5          # ilk deneme dahil
 FIRST_WAIT_S = 5          # bekleme her denemede iki katına çıkar: 5, 10, 20, 40
@@ -86,7 +81,7 @@ def reset_stats() -> None:
 
 def model_name() -> str:
     """Sonuçlara yazılacak ad: hangi modelle ölçüldüğü karışmasın."""
-    models = {"gemini": GEMINI_MODEL, "groq": GROQ_MODEL, "ollama": OLLAMA_MODEL}
+    models = {"groq": GROQ_MODEL, "ollama": OLLAMA_MODEL}
     if PROVIDER not in models:
         return PROVIDER
     name = f"{PROVIDER}:{models[PROVIDER]}"
@@ -173,69 +168,6 @@ def ask(system: str, user: str) -> str:
 #   Yeni sağlayıcı eklemek için: (system, user) -> str biçiminde bir fonksiyon
 #   yaz, hatalarını LLMError / TemporaryLLMError'a çevir, PROVIDERS'a ekle.
 # --------------------------------------------------------------------------
-_gemini_client = None  # ilk kullanımda oluşturulur, sonra hep aynısı kullanılır
-
-
-def _ask_gemini(system: str, user: str) -> str:
-    global _gemini_client  # fonksiyonun dışındaki değişkeni değiştireceğiz
-    if _gemini_client is None:
-        key = os.getenv("GEMINI_API_KEY")
-        if not key:
-            raise LLMError("GEMINI_API_KEY bulunamadı. .env dosyasını kontrol et.")
-        _gemini_client = genai.Client(
-            api_key=key,
-            http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_S * 1000),  # ms
-        )
-
-    try:
-        response = _gemini_client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=user,
-            config=types.GenerateContentConfig(system_instruction=system),
-        )
-    except errors.APIError as exc:
-        raise _translate_gemini_error(exc) from exc
-    except httpx2.TransportError as exc:  # bağlantı koptu, zaman aşımı ...
-        raise TemporaryLLMError(f"Ağ hatası: {exc}") from exc
-    except errors.UnknownApiResponseError as exc:  # yarım ya da bozuk yanıt
-        raise TemporaryLLMError(f"Gemini yanıtı okunamadı: {exc}") from exc
-
-    if not response.text:
-        feedback = response.prompt_feedback
-        if feedback and feedback.block_reason:  # istem engellendi: tekrar denemek boşuna
-            raise LLMError(f"Gemini isteği engelledi (sebep: {feedback.block_reason}).")
-        reason = response.candidates[0].finish_reason if response.candidates else "?"
-        # Çoğu zaman tek seferlik olur; tekrar deneyelim.
-        raise TemporaryLLMError(f"Gemini boş cevap döndürdü (sebep: {reason}).")
-    return response.text
-
-
-def _translate_gemini_error(exc: errors.APIError) -> LLMError:
-    """Gemini hatasını "beklersek düzelir mi?" sorusuna göre sınıflandırır."""
-    message = f"Gemini {exc.code} ({GEMINI_MODEL}): {exc.message}"
-
-    if exc.code == 429:  # çok fazla istek
-        details = str(exc.details)
-        # Günlük kota dolduysa birkaç saniye beklemek işe yaramaz.
-        # Kota adı örneği: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
-        if "PerDay" in details:
-            return LLMError(
-                f"{message}\nGünlük ücretsiz kota doldu; yenilenmesini bekle. "
-                "(Değerlendirme sürerken model değiştirme: sonuçlar karşılaştırılamaz.)"
-            )
-        # Sunucunun önerdiği bekleme süresi, örnek: 'retryDelay': '23s'
-        match = re.search(r"retryDelay\W+(\d+(?:\.\d+)?)s", details)
-        wait_s = float(match.group(1)) if match else None
-        if wait_s is not None and wait_s > MAX_SERVER_WAIT_S:
-            return LLMError(f"{message}\nSunucu {wait_s:.0f} sn beklenmesini istiyor.")
-        return TemporaryLLMError(message, wait_s)
-
-    if exc.code == 408 or (exc.code or 0) >= 500:  # zaman aşımı / sunucu yoğun
-        return TemporaryLLMError(message)
-
-    return LLMError(message)  # 400, 403, 404 ...: istek ya da anahtar yanlış
-
-
 _groq_client = None
 
 
@@ -365,7 +297,6 @@ def _ask_ollama(system: str, user: str) -> str:
 
 
 PROVIDERS = {
-    "gemini": _ask_gemini,
     "groq": _ask_groq,
     "ollama": _ask_ollama,
 }

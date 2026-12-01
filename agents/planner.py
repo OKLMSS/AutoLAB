@@ -48,7 +48,11 @@ def planner_node(state: dict) -> dict:
             f"{rejection.get('kuyular') or '(hesaplanmadı)'}\n\n"
             f"RAG DOĞRULAYICI BU PLANI REDDETTİ:\n{rejection['gerekce']}\n\n"
             "Gerekçe haklıysa planı düzelt. Hesaplanan sayıları talimatın istediğiyle "
-            "karşılaştır; aynı hatayı tekrarlama. Talimatın istediğini değiştirme."
+            "karşılaştır; aynı hatayı tekrarlama. Talimatın istediğini değiştirme.\n"
+            # Değerlendirmede (T2) Doğrulayıcı yanlış bir düzeltme hacmi önerdi, Ana ajan
+            # da onu kopyaladı. Doğru sayılar talimattan ve kodla yapılan hesaptan gelir.
+            "Gerekçede yeni bir hacim ya da oran önerilmişse ona GÜVENME: o sayılar "
+            "hesaplanmadı, yanlış olabilir. Hacimleri talimattan ve kurallardan kendin hesapla."
         )
     user = task
     for _ in range(MAX_PLAN_ATTEMPTS):
@@ -97,11 +101,6 @@ def parse_answer(answer: str) -> tuple[list[dict], dict | None]:
     for number, step in enumerate(data, start=1):
         check_step(number, step)
     return data, request
-
-
-def parse_plan(answer: str) -> list[dict]:
-    """Yalnızca planı döndürür (bkz. parse_answer)."""
-    return parse_answer(answer)[0]
 
 
 def parse_rag_request(request) -> dict | None:
@@ -190,6 +189,8 @@ def build_system_prompt() -> str:
     reagents = "\n".join(
         f"- reservoir {well}: {reagent['name']}" for well, reagent in lab.REAGENTS.items()
     )
+    empty = [f"A{i}" for i in range(1, 13) if f"A{i}" not in lab.REAGENTS]
+    empty_reservoir = f"reservoir {empty[0]} ... reservoir {empty[-1]}"
     docs = "\n".join(f"- {name}: {about}" for name, about in DOCS.items())
     # f-string içinde gerçek { } yazmak için {{ }} kullanılır.
     return f"""Sen bir laboratuvar sisteminin ana ajanısın ve planlayıcısısın. Verilen
@@ -198,8 +199,10 @@ karışma. Planı robot çalıştırmadan önce bir RAG Doğrulayıcı, Opentron
 arama yaparak denetleyecek; ona neyi doğrulaması gerektiğini de sen söyle.
 
 KONUMLAR:
-- plate A1 ... plate H12 (96 kuyulu plaka, başlangıçta boş)
+- plate A1 ... plate H12 (96 kuyulu plaka, başlangıçta boş, kuyu başına en fazla
+  {lab.PLATE_WELL_MAX_UL} µL)
 {reagents}
+- {empty_reservoir} (boş rezervuar gözleri, göz başına en fazla {lab.RESERVOIR_WELL_MAX_UL} µL)
 
 DOKÜMAN DOSYALARI (RAG bunlarda arar):
 {docs}
@@ -214,7 +217,8 @@ DOKÜMAN DOSYALARI (RAG bunlarda arar):
 KURALLAR:
 1. islem yalnızca şunlardan biri: {", ".join(OPERATIONS)}
    - aktar: kaynaktan hedefe sıvı taşı
-   - karistir: kuyunun içini karıştır (kaynak ve hedef aynı kuyu)
+   - karistir: kuyunun içini karıştır (kaynak ve hedef aynı kuyu; hacim en az
+     {lab.PIPETTE['min_volume_ul']} µL ve kuyudaki sıvıdan fazla olamaz)
    - at: kaynaktan çekip çöpe at (hedef "{WASTE}")
 2. Her hedef kuyu için ayrı adım yaz. adim 1'den başlayıp birer artar.
 3. Kaynak rezervuarsa reaktif, yukarıdaki listedeki adla aynı olmalı. Kaynak
@@ -224,6 +228,14 @@ KURALLAR:
    hedefe taşı. Pipetin kaç seferde taşıyacağı Yürütücünün işidir.
    Talimat bir kuyunun SON hacmini istiyorsa, o kuyudan sonra çekilen hacmi de hesaba
    kat: son hacim = kuyuya eklenenler − kuyudan çekilenler.
+   "Tek seferde X µL" tek bir aktar adımı demektir (pipetin kaç harekette taşıdığı
+   önemsizdir). Hedef verilmemişse X µL'nin sığdığı boş bir kuyu seç: X plaka kuyusu
+   sınırını aşıyorsa boş bir rezervuar gözü seç.
+   Seri dilüsyon (1:n, her kuyunun son hacmi V, ilk kuyu da 1:n seyreltilmiş): aktarılan
+   hacim t = V/(n-1). Her kuyuya V µL seyreltici koy (V+t DEĞİL, yalnızca V); ilk kuyuya
+   t µL stok ekle; sırayla her kuyuyu karıştırıp t µL'sini bir sonrakine aktar; son
+   kuyuyu karıştırıp t µL'sini at. Örnek 1:4, V=150: t=50. Her kuyuya 150 µL seyreltici,
+   ilk kuyuya 50 µL stok; kuyu bir an 200 µL olur, 50 µL'si aktarılınca 150 µL kalır.
 5. Talimatta belirtilmeyen bir ayrıntı varsa makul bir değer seç.
 6. Talimatta bir sıcaklık geçiyorsa ilgili adıma "sicaklik_c" (sayı) alanını ekle;
    geçmiyorsa bu alanı yazma.

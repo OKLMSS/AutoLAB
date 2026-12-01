@@ -4,9 +4,13 @@ safety/rules.py - Kritik işlemleri yakalayan kurallar.
 Burada LLM YOKTUR: aynı plan her zaman aynı sonucu verir. Bütün eşikler
 lab_config'ten gelir. Sınırlar ">" ile karşılaştırılır: tam eşik onay istemez.
 
-check()      -> PLANI denetler (kod yazılmadan önce)
-check_run()  -> kodun simülasyonda GERÇEKTEN yaptıklarını denetler; plan "su"
-                deyip kod asit kullanırsa bunu yakalar
+check()              -> PLANI denetler (kod yazılmadan önce)
+check_run()          -> kodun simülasyonda GERÇEKTEN yaptıklarını denetler; plan "su"
+                        deyip kod asit kullanırsa bunu yakalar
+critical_operations() -> hangi işlemlerin "kritik" sayılıp insan onayına gittiğinin
+                        listesi (lab_config'ten üretilir, rapora aynen konabilir)
+
+Listeyi görmek için:  python -m safety.rules
 """
 
 import math
@@ -164,3 +168,51 @@ def check_run(operations: list[dict] | None, lab_config) -> list[dict]:
             violation("uc_sayisi", f"kod: {tips} uç kullanıyor (sınır {lab_config.MAX_TIPS})")
         )
     return violations
+
+
+# --------------------------------------------------------------------------
+# Kritik işlemler listesi: insan onayına ne gider, ne gitmez?
+# --------------------------------------------------------------------------
+def critical_operations(lab_config) -> list[tuple[str, str, str]]:
+    """(işlem, ne zaman denetlenir, ne olur) satırları. Eşikler lab_config'ten okunur;
+    bir eşik değişince liste de kendiliğinden değişir."""
+    def reagents(label: str) -> str:
+        found = [f"{r['name']} (reservoir {w})" for w, r in lab_config.REAGENTS.items()
+                 if label in r["labels"]]
+        return ", ".join(found) or "şu an yok"
+
+    rows = []
+    for label in lab_config.APPROVAL_LABELS:
+        rows.append((f'"{label}" etiketli reaktif kullanımı: {reagents(label)}',
+                     "plan + çalışan kod", "insan onayı"))
+    rows += [
+        (f"Rezervuardan çekilen toplam > {lab_config.MAX_TOTAL_REAGENT_UL} µL",
+         "plan + çalışan kod", "insan onayı"),
+        (f"Uç sayısı > {lab_config.MAX_TIPS} (planda tahmin, kodda gerçek sayı)",
+         "plan + çalışan kod", "insan onayı"),
+        (f"Sıcaklık > {lab_config.MAX_TEMPERATURE_C} °C (planda sicaklik_c ya da talimat metninde)",
+         "plan + talimat", "insan onayı"),
+        ("Kodun, planda onaylanmamış kritik bir işlem yapması (ör. plan su, kod asit)",
+         "çalışan kod", "ikinci insan onayı"),
+        ("Her nihai çalıştırma (FINAL_RUN_REQUIRES_APPROVAL = "
+         f"{lab_config.FINAL_RUN_REQUIRES_APPROVAL}; gerçek robotta True yapılmalı)",
+         "çalışan kod", "insan onayı" if lab_config.FINAL_RUN_REQUIRES_APPROVAL else "şu an kapalı"),
+        ("Dosya, ağ, işletim sistemi erişimi (import os, open, eval ...)",
+         "kod çalıştırılmadan önce", "sorulmaz, doğrudan reddedilir"),
+        ("Kuyu taşması, boş kuyudan çekme, pipet alt sınırının altı, kaynağın kirlenmesi",
+         "plan + çalışan kod", "sorulmaz, hata sayılır ve düzeltilir"),
+        ("Sıradan aktarma, karıştırma, atma (yukarıdakilerden biri değilse)",
+         "-", "sorulmaz, doğrudan çalışır"),
+    ]
+    return rows
+
+
+if __name__ == "__main__":
+    import sys
+
+    import lab_config
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    print("| İşlem | Ne zaman denetlenir | Sonuç |\n|---|---|---|")
+    for operation, when, result in critical_operations(lab_config):
+        print(f"| {operation} | {when} | {result} |")
