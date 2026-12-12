@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Lab</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="7" width="26" height="18" rx="3"></rect>
+        <circle cx="9" cy="13" r="2.4" class="dot-a"></circle>
+        <circle cx="16" cy="13" r="2.4" class="dot-b"></circle>
+        <circle cx="23" cy="13" r="2.4"></circle>
+        <circle cx="9" cy="19.5" r="2.4"></circle>
+        <circle cx="16" cy="19.5" r="2.4" class="dot-c"></circle>
+        <circle cx="23" cy="19.5" r="2.4"></circle>
+      </svg>
+      <div>
+        <h1>Agentic Lab</h1>
+        <p>Talimatı yaz; ajanlar planlar, doğrular ve OT-2 simülatöründe çalıştırır.</p>
+      </div>
+    </div>
+    <p class="model-chip" id="model-chip" role="status" aria-live="polite">Bağlanıyor…</p>
+  </header>
+
+  <div class="layout">
+    <aside class="rail">
+      <section class="rail-block" aria-labelledby="llm-title">
+        <h2 id="llm-title">Dil modeli</h2>
+        <fieldset id="llm-fieldset" class="llm">
+          <legend class="sr-only">Sağlayıcı</legend>
+          <div class="switch" id="provider-switch">
+            <label class="switch-option">
+              <input type="radio" name="saglayici" value="groq">
+              <span class="switch-face"><b>Groq</b><small>bulutta, API anahtarıyla</small></span>
+            </label>
+            <label class="switch-option">
+              <input type="radio" name="saglayici" value="ollama">
+              <span class="switch-face"><b>Ollama</b><small>bu bilgisayarda, kotasız</small></span>
+            </label>
+          </div>
+
+          <div id="groq-fields" class="fields" hidden>
+            <label class="field">
+              <span>Model</span>
+              <span class="combo">
+                <input id="groq-model" list="groq-model-list" autocomplete="off" spellcheck="false">
+                <button type="button" class="icon-btn" id="groq-refresh" title="Groq model listesini yenile" aria-label="Groq model listesini yenile">↻</button>
+              </span>
+              <datalist id="groq-model-list"></datalist>
+            </label>
+            <div class="field" id="effort-field">
+              <span id="effort-label">Düşünme miktarı</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="effort-label" id="effort-group"></div>
+              <small class="hint">Yalnızca gpt-oss modellerinde. Değerlendirme medium ile yapıldı.</small>
+            </div>
+            <div class="field">
+              <span>API anahtarı</span>
+              <p class="key-status" id="key-status"></p>
+              <button type="button" class="link-btn" id="key-toggle">Anahtar gir</button>
+              <form id="key-form" class="key-form" hidden>
+                <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_…" aria-label="Groq API anahtarı">
+                <button type="submit" class="small-btn">Kaydet</button>
+              </form>
+            </div>
+          </div>
+
+          <div id="ollama-fields" class="fields" hidden>
+            <label class="field">
+              <span>Adres</span>
+              <input id="ollama-url" spellcheck="false" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Model</span>
+              <span class="combo">
+                <select id="ollama-model"></select>
+                <button type="button" class="icon-btn" id="ollama-refresh" title="Ollama model listesini yenile" aria-label="Ollama model listesini yenile">↻</button>
+              </span>
+            </label>
+            <details class="advanced">
+              <summary>Gelişmiş</summary>
+              <label class="field">
+                <span>Bağlam boyu (num_ctx)</span>
+                <input id="ollama-context" type="number" min="2048" max="262144" step="1024">
+              </label>
+            </details>
+          </div>
+
+          <p class="list-status" id="model-list-status" role="status" aria-live="polite"></p>
+          <div class="check-row">
+            <button type="button" class="small-btn" id="check-btn">Bağlantıyı dene</button>
+            <p class="check-result" id="check-result" role="status" aria-live="polite"></p>
+          </div>
+          <p class="hint" id="llm-lock-note">Seçim arayüz açık kaldıkça geçerli. Kalıcı varsayılan .env içindeki LLM_PROVIDER.</p>
+        </fieldset>
+      </section>
+
+      <section class="rail-block" aria-labelledby="lab-title">
+        <h2 id="lab-title">Laboratuvar</h2>
+        <ul class="reagents" id="reagent-list"></ul>
+        <dl class="limits" id="limit-list"></dl>
+        <details class="critical">
+          <summary>İnsan onayı isteyen işlemler</summary>
+          <ul id="critical-list"></ul>
+        </details>
+      </section>
+
+      <section class="rail-block" aria-labelledby="runs-title">
+        <h2 id="runs-title">Çalıştırmalar</h2>
+        <ol class="runs" id="run-list"></ol>
+        <p class="hint" id="runs-empty">Henüz çalıştırma yok.</p>
+      </section>
+    </aside>
+
+    <main class="main">
+      <p class="banner" id="banner" role="alert" hidden></p>
+
+      <section class="composer" aria-labelledby="talimat-label">
+        <form id="run-form">
+          <label id="talimat-label" for="talimat">Talimat</label>
+          <textarea id="talimat" rows="2" maxlength="2000" spellcheck="false" placeholder="Örneğin: Kaba 50 µL sıvı koy"></textarea>
+          <div class="examples" id="examples" aria-label="Örnek talimatlar"></div>
+          <div class="composer-row">
+            <label class="inline-field">
+              <span>Koşul</span>
+              <select id="kosul"></select>
+            </label>
+            <span class="spacer"></span>
+            <span class="kbd-hint">Ctrl + Enter</span>
+            <button type="button" class="ghost-btn" id="stop-btn" hidden>Durdur</button>
+            <button type="submit" class="primary-btn" id="run-btn">Çalıştır</button>
+          </div>
+          <p class="composer-note" id="composer-note" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="pipeline" id="pipeline" aria-label="Ajanların akışı">
+        <ol class="stations" id="stations"></ol>
+        <p class="now" id="now" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="approval" id="approval" hidden aria-labelledby="approval-title">
+        <div class="approval-inner">
+          <h2 id="approval-title">İnsan onayı gerekiyor</h2>
+          <p class="approval-stage" id="approval-stage"></p>
+          <ul class="approval-reasons" id="approval-reasons"></ul>
+          <div class="approval-detail" id="approval-detail"></div>
+          <div class="approval-actions">
+            <button type="button" class="ghost-btn" id="reject-btn">Reddet</button>
+            <button type="button" class="approve-btn" id="approve-btn">Onayla</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="deck-area" aria-labelledby="deck-title">
+        <div class="deck-head">
+          <h2 id="deck-title">Masa</h2>
+          <div class="segmented" id="deck-mode" role="radiogroup" aria-label="Masada gösterilen">
+            <button type="button" role="radio" data-mode="plan" aria-checked="false">Plana göre</button>
+            <button type="button" role="radio" data-mode="simulasyon" aria-checked="false">Simülasyon sonucu</button>
+          </div>
+          <p class="deck-caption" id="deck-caption"></p>
+        </div>
+        <div class="deck" id="deck"></div>
+        <ul class="legend" id="legend" aria-label="Renkler"></ul>
+        <ul class="problems" id="deck-problems"></ul>
+      </section>
+
+      <section class="details" aria-label="Ayrıntılar">
+        <div class="tabs" role="tablist" id="tabs">
+          <button type="button" role="tab" data-tab="sonuc">Sonuç</button>
+          <button type="button" role="tab" data-tab="plan">Plan</button>
+          <button type="button" role="tab" data-tab="dogrulama">Doğrulama</button>
+          <button type="button" role="tab" data-tab="kod">Kod</button>
+          <button type="button" role="tab" data-tab="robot">Robot adımları</button>
+          <button type="button" role="tab" data-tab="akis">Akış</button>
+        </div>
+        <div class="tab-panel" id="tab-panel" role="tabpanel" tabindex="0"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

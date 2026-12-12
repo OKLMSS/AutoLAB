@@ -15,6 +15,8 @@ import math
 import os
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -38,6 +40,7 @@ from safety import nodes, rules
 from safety.code_check import check_code
 from safety.physical import check_plan
 from tests.grader import grade, plan_is_correct, scores
+from web import server as web_server
 
 ROOT = Path(__file__).parent.parent
 SIMULATOR = OpentronsSimulator()
@@ -187,6 +190,15 @@ pipette.return_tip()'''))
             parse_operations([line])
         with self.assertRaises(ValueError):
             parse_operations(["Dispensing 50.0 uL into A1 of Plaka on slot 2 yeni biçim"])
+
+    def test_liquid_while_moving(self):
+        """aspirate(..., end_location=...) satırı (değerlendirmede K2 T5'i puanlanamaz yapmıştı)."""
+        well = "A4 of NEST 12 Well Reservoir 15 mL on slot 3"
+        line = f"Aspirating 50.0 uL from {well} at 92.86 uL/sec while moving to {well}"
+        self.assertEqual(parse_operations([line]),
+                         [{"op": "cek", "yer": "reservoir A4", "ul": 50.0, "karistirma": False}])
+        with self.assertRaises(ValueError):   # başka kuyuya giderken çekmek: nereden alındığı belirsiz
+            parse_operations([line.replace("moving to A4", "moving to A5")])
 
     def test_secrets_are_hidden(self):
         spy = code('import os\nprotocol.comment("VAR" if "HERHANGI_API_KEY" in os.environ '
@@ -342,6 +354,12 @@ class TestGroq(OfflineCase):
                 self.groq(bad)
         with self.assertRaises(llm.TemporaryLLMError):
             self.groq(httpx2.ConnectError("ağ"))
+        # Düşünmesini <think> içinde yazan modeller: düşünme atılır, yalnızca düşünme varsa tekrar.
+        think = {"choices": [{"message": {"content": "<think>{x}</think>\n[1]"}}]}
+        self.assertEqual(self.groq(self.reply(200, think)), "[1]")
+        only = {"choices": [{"message": {"content": "<think>uzun</think>"}, "finish_reason": "length"}]}
+        with self.assertRaises(llm.TemporaryLLMError):
+            self.groq(self.reply(200, only))
 
     def test_error_classes(self):
         def error(status, text, headers=None):
@@ -414,6 +432,42 @@ class TestOllama(OfflineCase):
         self.assertNotIsInstance(caught.exception, llm.TemporaryLLMError)
         self.patch(llm, "PROVIDER", "ollama")
         self.assertEqual(llm.model_name(), f"ollama:{llm.OLLAMA_MODEL}")
+
+    def test_thinking_is_removed(self):
+        answer, _ = self.ollama(httpx2.Response(200, json={"message": {"content": "<think>a</think>b"}}))
+        self.assertEqual(answer, "b")
+
+
+class TestConfigure(OfflineCase):
+    """Web arayüzünün sağlayıcı/model değiştirmesi (llm.configure)."""
+
+    def setUp(self):
+        super().setUp()
+        for name in ("GROQ_MODEL", "GROQ_REASONING_EFFORT", "OLLAMA_MODEL", "OLLAMA_URL",
+                     "OLLAMA_CONTEXT", "_groq_client"):
+            self.patch(llm, name, getattr(llm, name))
+        self.patch(llm, "PROVIDERS", {"groq": self.no_llm, "ollama": self.no_llm})
+        env = mock.patch.dict(os.environ, {"GROQ_API_KEY": "eski"})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_switch_provider_and_model(self):
+        llm.configure(provider="ollama", ollama_model=" yerel:1b ", ollama_url="http://h:1/")
+        self.assertEqual((llm.PROVIDER, llm.model_name(), llm.OLLAMA_URL),
+                         ("ollama", "ollama:yerel:1b", "http://h:1"))
+        llm.configure(provider="groq", groq_model="openai/gpt-oss-20b", groq_reasoning_effort="low")
+        self.assertEqual(llm.model_name(), "groq:openai/gpt-oss-20b@low")
+        self.patch(llm, "_groq_client", mock.Mock())
+        llm.configure(groq_api_key=" yeni ")
+        self.assertEqual((os.environ["GROQ_API_KEY"], llm._groq_client), ("yeni", None))
+
+    def test_invalid_settings_change_nothing(self):
+        before = llm.OLLAMA_MODEL
+        for bad in ({"provider": "gemini"}, {"groq_model": " "}, {"groq_reasoning_effort": "max"},
+                    {"ollama_url": "127.0.0.1:11434"}, {"ollama_context": 10}):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                llm.configure(**{"provider": "ollama", "ollama_model": "m", **bad})
+        self.assertEqual((llm.PROVIDER, llm.OLLAMA_MODEL), ("sahte", before))
 
 
 class TestAgents(OfflineCase):
@@ -488,6 +542,10 @@ class TestAgents(OfflineCase):
             self.assertIsNone(planner.parse_answer(json.dumps({"plan": [step()], "rag_istegi": bad}))[1])
         self.assertEqual(planner.parse_answer(json.dumps({"plan": [step()], "rag_istegi": {
             "sorgu": "q", "dosyalar": "liquids.txt"}}))[1]["dosyalar"], [])
+        # Metin olmayan dosya öğesi (sözlük, liste) akışı çökertmez, atılır.
+        self.assertEqual(planner.parse_answer(json.dumps({"plan": [step()], "rag_istegi": {
+            "sorgu": "q", "dosyalar": [{"ad": "x"}, ["y"], "liquids.txt"]}}))[1]["dosyalar"],
+            ["liquids.txt"])
         for bad in ('{"rag_istegi": {}}', '{"plan": {}}', '{"plan": []}'):
             with self.subTest(bad), self.assertRaises(ValueError):
                 planner.parse_answer(bad)
@@ -1180,6 +1238,26 @@ class TestEvaluation(OfflineCase):
         with self.assertRaises(ValueError):
             orchestrator.run(talimat, kosul="yok")
 
+    def test_observer_sees_every_node_and_can_stop(self):
+        """Web arayüzü akışı observer ile izler; observer hata fırlatırsa akış durur."""
+        talimat = EXPERIMENTS["T1"]["talimat"]
+        seen = []
+        state = orchestrator.run(talimat, approver=nodes.auto_approver,
+                                 observer=lambda s, name: seen.append(name))
+        self.assertEqual(seen, [item["dugum"] for item in state["gecmis"]])
+
+        class Stop(Exception):
+            pass
+
+        def stop_at_coder(s, name):
+            if name == "coder":
+                raise Stop
+
+        before = self.calls
+        with self.assertRaises(Stop):
+            orchestrator.run(talimat, approver=nodes.auto_approver, observer=stop_at_coder)
+        self.assertEqual(self.calls - before, 2)   # plan + Doğrulayıcı; kod hiç istenmedi
+
     def test_failed_run_is_recorded(self):
         self.GOOD = {**self.GOOD, "T1": BAD}           # Yürütücü T1'i hiç başaramaz
         run_eval.run_all(self.folder, max_requests=5)
@@ -1259,6 +1337,148 @@ class TestEvaluation(OfflineCase):
         (self.folder / "results.csv").write_text("test,sistem\n", encoding="utf-8")
         eval_report.build(self.folder)
         self.assertFalse((self.folder / "ozet.md").exists())
+
+
+class TestWeb(OfflineCase):
+    """Web arayüzünün sunucusu (web/server.py): gerçek HTTP, sahte LLM, sahte cihaz."""
+
+    def setUp(self):
+        super().setUp()
+        llm.PROVIDERS["sahte"] = self.fake
+        self.patch(orchestrator, "NODES", {**orchestrator.NODES,
+                                           "supervisor": functools.partial(supervisor_node,
+                                                                           device=FakeDevice())})
+        self.patch(coder, "search", lambda q, k=4: ["[x.txt]\nDOC"])
+        self.patch(rag_checker, "search", lambda q, k=4, dosyalar=None: ["[x.txt]\nDOC"])
+        self.patch(web_server, "_jobs", {})
+        redirect = contextlib.redirect_stdout(io.StringIO())   # sunucunun "[arayüz] ..." satırları
+        redirect.__enter__()
+        self.addCleanup(redirect.__exit__, None, None, None)
+        httpd = web_server.make_server(0)   # 0: boş bir portu işletim sistemi seçer
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.server_close)
+        self.addCleanup(httpd.shutdown)
+        self.base = f"http://127.0.0.1:{httpd.server_address[1]}"
+
+    def fake(self, system, user):
+        acid = "asit" in user
+        if "planlayıcısısın" in system:
+            return json.dumps([ACID_STEP if acid else step()], ensure_ascii=False)
+        if "doğrulayıcısısın" in system:
+            return OK
+        if "ana ajanısın" in system:
+            return EXPLAIN
+        return moves(("reservoir A4" if acid else "reservoir A1", "plate B1", 50))
+
+    def get(self, path, **headers):
+        return httpx2.get(self.base + path, headers=headers, timeout=10)
+
+    def post(self, path, body, **headers):
+        return httpx2.post(self.base + path, json=body, headers=headers, timeout=10)
+
+    def wait(self, job_id, until=lambda job: job["bitti"]):
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            job = self.get(f"/api/is/{job_id}").json()
+            if until(job):
+                return job
+            time.sleep(0.05)
+        self.fail("çalıştırma zamanında bitmedi")
+
+    def test_page_and_guards(self):
+        page = self.get("/")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("script-src 'self'", page.headers["Content-Security-Policy"])
+        for path in ("/static/app.js", "/static/style.css", "/static/favicon.svg"):
+            self.assertEqual(self.get(path).status_code, 200, path)
+        for path in ("/static/yok.js", "/llm.py", "/static/..%5Cllm.py"):
+            self.assertEqual(self.get(path).status_code, 404, path)
+        # Başka bir site, tarayıcın üzerinden çalıştırma başlatıp kotanı harcayamasın.
+        self.assertEqual(self.get("/api/durum", Host="evil.example").status_code, 403)
+        plain = httpx2.post(self.base + "/api/calistir", content='{"talimat": "t"}',
+                            headers={"Content-Type": "text/plain"}, timeout=10)
+        self.assertEqual(plain.status_code, 403)
+        self.assertEqual(self.post("/api/calistir", {"talimat": "t"}, Origin="http://evil.example").status_code, 403)
+        for bad in ({"talimat": " "}, {"talimat": "t", "kosul": "yok"}, {"talimat": "x" * 2001}):
+            self.assertEqual(self.post("/api/calistir", bad).status_code, 400)
+        self.assertEqual(web_server._jobs, {})
+
+    def test_ordinary_run(self):
+        fresh = web_server.Job("t", "rag_dogrulayici").to_json()["ayrinti"]   # ilk düğümden önce de alanlar dolu
+        self.assertEqual((fresh["gecmis"], fresh["denemeler"], fresh["masa"]),
+                         ([], [], {"plan": None, "simulasyon": None}))
+        job = self.wait(self.post("/api/calistir", {"talimat": "su aktar"}).json()["id"])
+        self.assertEqual((job["durum"], job["onay"], job["llm"]["calls"]), ("bitti", None, 3))
+        detail = job["ayrinti"]
+        self.assertEqual([item["dugum"] for item in detail["gecmis"]], TestFlow.FULL)
+        self.assertNotIn("kod", detail["gecmis"][0])           # kod yalnızca denemelerde
+        self.assertTrue(detail["denemeler"][0]["calisti"])
+        self.assertIn("İşlem tamamlandı", detail["sonuc_mesaji"])
+        sim = detail["masa"]["simulasyon"]                      # plakada sonuç, kodla hesaplanmış
+        self.assertEqual((sim["kuyular"]["plate B1"]["icerik"], sim["cekilen"]["A1"], sim["uclar"]),
+                         ({"A1": 50.0}, 50.0, ["A1"]))
+        overview = self.get("/api/durum").json()
+        self.assertEqual((overview["aktif_is"], overview["isler"][0]["id"]), (None, job["id"]))
+        self.assertFalse(self.log.exists())                     # sıradan görev: insana sorulmadı
+
+    def test_approval_and_stop(self):
+        job = self.wait(self.post("/api/calistir", {"talimat": "asit aktar"}).json()["id"],
+                        lambda j: j["onay"] is not None)
+        self.assertEqual((job["durum"], job["onay"]["asama"]), ("onay_bekliyor", "plan"))
+        self.assertIn("asit", job["onay"]["nedenler"][0])
+        # Bir çalıştırma sürerken ikincisi başlamaz, dil modeli değişmez.
+        self.assertEqual(self.post("/api/calistir", {"talimat": "t"}).status_code, 409)
+        self.assertEqual(self.post("/api/ayarlar", {"saglayici": "sahte"}).status_code, 409)
+        self.assertEqual(self.post(f"/api/is/{job['id']}/onay", {"onay": "evet"}).status_code, 400)
+        self.assertEqual(self.post(f"/api/is/{job['id']}/onay", {"onay": True}).status_code, 200)
+        job = self.wait(job["id"])
+        self.assertEqual(job["durum"], "bitti")
+        self.assertEqual(job["ayrinti"]["masa"]["simulasyon"]["kuyular"]["plate B1"]["icerik"], {"A4": 50.0})
+        entry = json.loads(self.log.read_text(encoding="utf-8"))
+        self.assertEqual((entry["karar"], entry["onaylayan"]), ("onay", "web_approver"))
+        self.assertEqual(self.post(f"/api/is/{job['id']}/onay", {"onay": True}).status_code, 409)
+
+        # Onay beklerken "Durdur": ret sayılmaz, onay kaydına yazılmaz, akış durur.
+        job_id = self.post("/api/calistir", {"talimat": "asit aktar"}).json()["id"]
+        self.wait(job_id, lambda j: j["onay"] is not None)
+        self.post(f"/api/is/{job_id}/durdur", {})
+        job = self.wait(job_id)
+        self.assertEqual((job["durum"], job["son_dugum"]), ("durduruldu", "approval"))
+        self.assertEqual(len(self.log.read_text(encoding="utf-8").splitlines()), 1)
+
+    def test_llm_error_is_reported(self):
+        llm.PROVIDERS["sahte"] = mock.Mock(side_effect=llm.LLMError("kota bitti"))
+        job = self.wait(self.post("/api/calistir", {"talimat": "t"}).json()["id"])
+        self.assertEqual((job["durum"], job["son_dugum"]), ("hata", "planner"))
+        self.assertIn("kota bitti", job["hata_mesaji"])
+        again = self.post("/api/calistir", {"talimat": "t"})   # hata kilidi bırakır: yenisi başlar
+        self.assertEqual(again.status_code, 200)
+        self.wait(again.json()["id"])   # test bitmeden iş parçacığı da bitsin
+
+    def test_settings(self):
+        for name in ("GROQ_MODEL", "GROQ_REASONING_EFFORT", "OLLAMA_MODEL", "OLLAMA_URL",
+                     "OLLAMA_CONTEXT", "_groq_client"):
+            self.patch(llm, name, getattr(llm, name))
+        self.patch(llm, "PROVIDERS", {"sahte": self.fake, "groq": self.no_llm, "ollama": self.no_llm})
+        self.patch(web_server, "_key_from_ui", False)
+        env = mock.patch.dict(os.environ, {"GROQ_API_KEY": ""})
+        env.start()
+        self.addCleanup(env.stop)
+        answer = self.post("/api/ayarlar", {"saglayici": "ollama", "ollama_model": "yerel:1b",
+                                            "ollama_adres": "http://h:1/"})
+        self.assertEqual(answer.status_code, 200)
+        self.assertEqual((llm.PROVIDER, llm.model_name(), llm.OLLAMA_URL), ("ollama", "ollama:yerel:1b", "http://h:1"))
+        self.assertEqual(answer.json()["ayarlar"]["model"], "ollama:yerel:1b")
+        self.assertFalse(self.get("/api/durum").json()["ayarlar"]["groq_anahtar"])
+        self.assertEqual(self.post("/api/ayarlar", {"groq_anahtar": "gizli-123"}).status_code, 200)
+        overview = self.get("/api/durum")
+        self.assertTrue(overview.json()["ayarlar"]["groq_anahtar"])
+        self.assertNotIn("gizli-123", overview.text)            # anahtarın kendisi tarayıcıya gitmez
+        for bad in ({"saglayici": "gemini"}, {"ollama_baglam": "16384"}, {"bilinmeyen": 1},
+                    {"groq_anahtar": " "}, {"ollama_adres": "127.0.0.1:11434"}):
+            self.assertEqual(self.post("/api/ayarlar", bad).status_code, 400, bad)
+        self.assertEqual(llm.PROVIDER, "ollama")
+        self.assertEqual(self.get("/api/modeller?saglayici=yok").status_code, 400)
 
 
 class TestPrograms(OfflineCase):

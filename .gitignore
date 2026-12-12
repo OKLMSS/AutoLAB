@@ -4,3 +4,9 @@ __pycache__/
 rag/index/
 # Çalışırken üretilenler: onay kayıtları, değerlendirme sonuçları, kilit dosyası
 results/
+
+# Yerel çalıştırma betiği, depoya girmesin
+testleri_calistir.bat
+
+# Claude çıktıları (öneri raporu, tasarım raporu, mimari görsel, ekran görüntüleri): depoya girmesin
+Claude outputs/

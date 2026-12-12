@@ -114,7 +114,8 @@ def parse_rag_request(request) -> dict | None:
     if not isinstance(query, str) or not query.strip():
         return None
     files = request.get("dosyalar")
-    files = [f for f in files if f in DOCS] if isinstance(files, list) else []
+    # isinstance: {"ad": ...} gibi bir öğe "f in DOCS" denetiminde TypeError verip akışı çökertirdi.
+    files = [f for f in files if isinstance(f, str) and f in DOCS] if isinstance(files, list) else []
     return {
         "soru": str(request.get("soru") or ""),
         "sorgu": query.strip(),

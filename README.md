@@ -1,5 +1,7 @@
 # Agentic Lab
 
+> Bu bir okul projesidir.
+
 Doğal dildeki bir laboratuvar talimatını ("Kaba 50 µL sıvı koy") Opentrons OT-2 protokolüne
 çeviren ve simülatörde çalıştıran sistem. Dil modeli (LLM), doküman araması (RAG) ve ajanlar
 tek bir akışta birlikte çalışır:
@@ -13,7 +15,7 @@ Kullanıcı ─talimat─▶ Ana ajan ──plan + "şunu, şu dosyalarda ara"�
                                                                         ▼
 Kullanıcı ◀── "tamamlandı" ya da "olmadı, şu sebeple" ── Ana ajan ◀── Yürütücü
                                                                   (kodu yazar, simülatörde dener,
-                                                                   hatada en fazla 3 kez düzeltir)
+                                                                   hatada en fazla 2 kez düzeltir)
 ```
 
 - **Ana ajan:** Talimatı plana çevirir ve RAG'a ne arayacağını söyler: neyi doğrulasın, hangi
@@ -57,16 +59,17 @@ adımlar aynı.
 | Komut | Ne yapar | LLM isteği |
 |---|---|---|
 | `python main.py "talimat"` | Birleşik sistem | başarıda 3 |
+| `python arayuz.py` (Windows: `arayuzu_ac.bat`) | Aynı sistem, tarayıcıdan: talimat, Groq / Ollama seçimi, insan onayı, plakada sonuç | başarıda 3 |
 | `python main.py --kosul klasik_rag "talimat"` | Aynı sistem, bir karşılaştırma koşulunda | 2-3 |
 | `python run_eval.py` | 4 koşul × 5 test × 3 tekrar = 60 koşu; kaldığı yerden devam eder | koşu başına 2-3+ |
 | `python run_eval.py --kosul rag_dogrulayici` | Yalnızca seçilen koşul(lar) | |
 | `python -m safety.rules` | Kritik işlemler listesi (insan onayına giden işlemler) | yok |
 | `python eval_report.py` | `results/` içinde özet tablo (başarı, F1, nRMSE, hatalı plan engelleme) ve grafikler | yok |
 | `python -m unittest tests.test_offline` | Çevrimdışı testler (sahte LLM) | yok |
-| `testleri_calistir.bat` (Windows, çift tık) | Çevrimdışı testler; geçerse eski sonuçları `results/onceki_N`'ye taşır ve değerlendirmeyi başlatır | koşu başına 2-3+ |
 
 Dil modeli `.env`'deki `LLM_PROVIDER` ile seçilir: `groq` (varsayılan) ya da `ollama` (yerel
-model). Model adı `GROQ_MODEL` / `OLLAMA_MODEL` ile değiştirilebilir. Tek bir komut için PowerShell'de:
+model); web arayüzünde tek tıkla da değişir. Model adı `GROQ_MODEL` / `OLLAMA_MODEL` ile
+değiştirilebilir. Tek bir komut için PowerShell'de:
 
 ```
 $env:LLM_PROVIDER="ollama"; python main.py "Kaba 50 µL sıvı koy"
@@ -84,6 +87,27 @@ Onay kayıtları ve değerlendirme sonuçları `results/` klasörüne yazılır.
 `run_eval.py` eski `results.csv` ile devam etmez; eski sonuçları `results/onceki_N` gibi bir
 klasöre taşıyıp yeniden başlatın.
 
+## Web arayüzü
+
+`python arayuz.py` tarayıcıda `http://127.0.0.1:8000` adresini açar (port doluysa sonraki boş
+port; `--port 8080`, `--tarayici-acma` seçenekleri var). Yeni paket gerekmez: sunucu Python'un
+kendi kütüphanesiyle yazıldı (`web/server.py`), sayfa `web/static/` içinde.
+
+- **Dil modeli:** Groq ya da Ollama tek tıkla seçilir. Groq'ta model listesi Groq'tan, Ollama'da
+  bilgisayardaki indirilmiş modellerden gelir; "Bağlantıyı dene" kota harcamadan anahtarı,
+  sunucuyu ve modeli denetler. Groq anahtarı arayüzden de girilebilir. Seçim arayüz açık kaldıkça
+  geçerlidir; `.env`'e yazılmaz, kalıcı varsayılan yine `LLM_PROVIDER`'dır.
+- **Akış:** Plan, güvenlik, doğrulama, karar, onay, kod, simülasyon ve sonuç adımları çalışırken
+  izlenir; kaç kez tekrarlandıkları (yeniden plan, öz-düzeltme) görünür.
+- **İnsan onayı:** Kritik işlemde sarı-siyah bir onay kutusu açılır; Onayla / Reddet terminal
+  yerine buradan verilir ve `results/approvals.log`'a `web_approver` adıyla yazılır.
+- **Masa:** Uç kutusu, plaka ve rezervuar çizilir. Kuyuların içeriği plana göre (kod yazılmadan) ve
+  simülasyona göre (robotun gerçekten yaptığından) `safety/physical.py` ile hesaplanır; renkler
+  karışımı, halkalar fiziksel sorunu gösterir.
+- Aynı anda tek çalıştırma yapılır; çalışırken dil modeli değiştirilemez. "Durdur" o anki adım
+  bitince durdurur. Sunucu yalnızca bu bilgisayardan (127.0.0.1) erişilebilir.
+- Değerlendirme (`run_eval.py`) arayüzden çalıştırılmaz: orada bütün koşular aynı modelle yapılmalı.
+
 ## Karşılaştırma (değerlendirme)
 
 Sistem tektir; değerlendirmede bileşenleri sırayla eklenerek dört koşulda ölçülür
@@ -97,7 +121,7 @@ bileşenin katkısıdır:
 | K3 `rag_fiziksel` | + planın kodla fiziksel denetimi | Kuralla yapılan denetimin katkısı |
 | K4 `rag_dogrulayici` | + RAG Doğrulayıcı ajan (tam sistem) | Doğrulayıcı ajanın katkısı |
 
-Bütün koşullarda aynı kalanlar: model, Planlayıcı istemi, 5 test, 3 tekrar, güvenlik kuralları
+Bütün koşullarda aynı kalanlar: model, Ana ajanın plan istemi, 5 test, 3 tekrar, güvenlik kuralları
 ve insan onayı, Yürütücünün simülatörde öz-düzeltmesi. Ölçüler: başarı, F1 (prosedür doğruluğu),
 nRMSE (sayısal hata), hatalı plan engelleme (halüsinasyon engelleme), yanlış ret, LLM çağrısı ve
 süre. Hyper-RAG ya da MEGA-RAG ileride eklenirse yeni bir koşul olarak K4 ile karşılaştırılır.
@@ -131,8 +155,9 @@ süre. Hyper-RAG ya da MEGA-RAG ileride eklenirse yeni bir koşul olarak K4 ile 
 | `safety/` | Kod taraması, güvenlik kuralları, fiziksel denetim, insan onayı |
 | `hal/` | Cihaz soyutlama katmanı (Opentrons adaptörü) |
 | `rag/` | Opentrons dokümanları (kaynak ve lisans: `rag/docs/KAYNAK.md`), indeks kurucu ve arama |
-| `tests/` | Test seti (`experiments.json`), puanlayıcı, çevrimdışı testler |
+| `arayuz.py`, `web/` | Web arayüzü: sunucu (`web/server.py`) ve sayfa (`web/static/`) |
+| `tests/` | Test seti (`experiments.json`), puanlayıcı, çevrimdışı testler (web sunucusu dahil) |
 
 ---
 
-> **Not:** Bu proje tamamen yapay zeka ile yapılmıştır, insan kontrolünden henüz geçmemiştir.
+> **Not:** Projede yapay zekadan yardım alınmıştır.

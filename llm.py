@@ -5,6 +5,7 @@ Ajanlar Groq'u ya da Ollama'yı tanımaz; sadece şunu bilir:
     cevap = ask(system, user)
 Sağlayıcı .env'deki LLM_PROVIDER ile seçilir (groq / ollama). Tek bir komut için
 de seçilebilir (PowerShell):  $env:LLM_PROVIDER="ollama"; python main.py "..."
+Web arayüzü (python arayuz.py) çalışırken configure() ile değiştirir; .env'e yazmaz.
 Yeni bir sağlayıcı eklemek için yalnızca bu dosya değişir (en alttaki
 "Sağlayıcılar" bölümü). hal/base.py'nin cihazlar için yaptığını bu dosya dil modelleri için yapıyor.
 
@@ -13,6 +14,7 @@ Yeni bir sağlayıcı eklemek için yalnızca bu dosya değişir (en alttaki
 """
 
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -44,13 +46,21 @@ GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "4500"))
 # .env'de low seçilirse sonuçlar "@low" adıyla ayrı tutulur (bkz. model_name);
 # raporda hangi ayarın neden seçildiği yazılmalı.
 GROQ_REASONING_EFFORT = os.getenv("GROQ_REASONING_EFFORT", "medium")
+REASONING_EFFORTS = ("", "low", "medium", "high")  # "" = alan hiç gönderilmez
 # Yerel model (Ollama): hızlı deneme ve hata ayıklama için; kota ve bekleme yok.
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:9b")
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+# Sondaki "/" atılır: "http://127.0.0.1:11434/" + "/api/chat" çift eğik çizgiyle 404 verir,
+# 404 de yanlışlıkla "model indirilmemiş" diye bildirilirdi.
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 # Ollama'nın varsayılan bağlamı RAG parçalı istemlerimize yetmez; açıkça büyütüyoruz.
 OLLAMA_CONTEXT = int(os.getenv("OLLAMA_CONTEXT", "16384"))
 # Model ilk çağrıda ekran kartına yüklenir (~1,5 dk); bu yüzden süre sınırı uzun.
 OLLAMA_TIMEOUT_S = 600
+
+# Bazı akıl yürüten modeller (Groq'ta qwen3, deepseek-r1 gibi) düşünmesini cevabın içine
+# <think>...</think> diye yazar. Planlayıcının JSON'u ve Yürütücünün kodu bu metnin içinde
+# aranmasın diye atılır. gpt-oss ve düşünmesi kapalı Ollama modelleri bunu yazmaz.
+THINK_PATTERN = re.compile(r"<think>.*?</think>", re.DOTALL)
 
 MAX_ATTEMPTS = 5          # ilk deneme dahil
 FIRST_WAIT_S = 5          # bekleme her denemede iki katına çıkar: 5, 10, 20, 40
@@ -91,9 +101,64 @@ def model_name() -> str:
     return name
 
 
+def configure(
+    provider: str | None = None,
+    groq_model: str | None = None,
+    groq_api_key: str | None = None,
+    groq_reasoning_effort: str | None = None,
+    ollama_model: str | None = None,
+    ollama_url: str | None = None,
+    ollama_context: int | None = None,
+) -> None:
+    """Sağlayıcıyı ve modeli program çalışırken değiştirir (web arayüzü kullanır).
+
+    .env'e YAZMAZ; yalnızca bu çalışma boyunca geçerlidir. None verilen ayar değişmez.
+    Geçersiz değerde ValueError: ayarlar yarım değişmesin diye önce hepsi denetlenir.
+    Değerlendirmede (run_eval.py) kullanılmaz: orada bütün koşular aynı modelle yapılmalı.
+    """
+    global PROVIDER, GROQ_MODEL, GROQ_REASONING_EFFORT, OLLAMA_MODEL, OLLAMA_URL
+    global OLLAMA_CONTEXT, _groq_client
+    if provider is not None and provider not in PROVIDERS:
+        raise ValueError(f"Bilinmeyen sağlayıcı: {provider!r}. Seçenekler: {list(PROVIDERS)}")
+    for label, model in (("Groq modeli", groq_model), ("Ollama modeli", ollama_model)):
+        if model is not None and not model.strip():
+            raise ValueError(f"{label} boş olamaz.")
+    if groq_reasoning_effort is not None and groq_reasoning_effort not in REASONING_EFFORTS:
+        raise ValueError(f"Düşünme ayarı şunlardan biri olmalı: {REASONING_EFFORTS[1:]}")
+    if ollama_url is not None and not ollama_url.strip().startswith(("http://", "https://")):
+        raise ValueError("Ollama adresi http:// ya da https:// ile başlamalı.")
+    if ollama_context is not None and not 2048 <= ollama_context <= 262144:
+        raise ValueError("Ollama bağlam boyu 2048 ile 262144 arasında olmalı.")
+
+    if provider is not None:
+        PROVIDER = provider
+    if groq_model is not None:
+        GROQ_MODEL = groq_model.strip()
+    if groq_reasoning_effort is not None:
+        GROQ_REASONING_EFFORT = groq_reasoning_effort
+    if ollama_model is not None:
+        OLLAMA_MODEL = ollama_model.strip()
+    if ollama_url is not None:
+        OLLAMA_URL = ollama_url.strip().rstrip("/")
+    if ollama_context is not None:
+        OLLAMA_CONTEXT = ollama_context
+    if groq_api_key is not None:
+        # _ask_groq anahtarı ortamdan okur. Simülatöre verilen ortamdan adında KEY
+        # geçenler zaten çıkarılır (hal/opentrons_adapter.py), kod anahtarı göremez.
+        os.environ["GROQ_API_KEY"] = groq_api_key.strip()
+        _groq_client = None  # bir sonraki istekte yeni anahtarla kurulsun
+
+
 def _wait(seconds: float) -> None:
     stats["wait_s"] += seconds
     time.sleep(seconds)
+
+
+def _without_thinking(text: str | None) -> str:
+    """<think>...</think> bloklarını atar. Düşünme bloğu yoksa metin aynen döner."""
+    if not text or "<think>" not in text:
+        return text or ""
+    return THINK_PATTERN.sub("", text).strip()
 
 
 def _throttle() -> None:
@@ -201,7 +266,7 @@ def _ask_groq(system: str, user: str) -> str:
 
     try:
         choice = response.json()["choices"][0]
-        text = choice["message"]["content"]
+        text = _without_thinking(choice["message"]["content"])
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise TemporaryLLMError(f"Groq yanıtı okunamadı: {exc}") from exc
     if not text:
@@ -288,7 +353,7 @@ def _ask_ollama(system: str, user: str) -> str:
         raise LLMError(message)
 
     try:
-        text = response.json()["message"]["content"]
+        text = _without_thinking(response.json()["message"]["content"])
     except (ValueError, KeyError, TypeError) as exc:
         raise TemporaryLLMError(f"Ollama yanıtı okunamadı: {exc}") from exc
     if not text:

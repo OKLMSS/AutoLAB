@@ -33,11 +33,14 @@ ERROR_PATTERN = re.compile(r"^[\w.]+(?: \[line \d+\])?:(?: |$)")
 
 # Runlog satırı örneği:
 #   "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec"
+# aspirate(..., end_location=...) sıvıyı çekerken hareket eder; satırın sonuna
+# " while moving to A1 of NEST ... on slot 3" eklenir (değerlendirmede görüldü).
 # Kalıplar satırın TAMAMINI ister: protocol.comment("Dispensing acid into wells")
 # gibi bir yorum da aynı listeye düşer ve gerçek işlem sanılmamalıdır.
 # (\d+(?:\.\d+)?) -> tam ya da ondalıklı sayı; parantez içi "yakalanan" kısımdır.
 LIQUID_PATTERN = re.compile(
-    r"^(Aspirating|Dispensing) (\d+(?:\.\d+)?) uL (?:from|into) (.+) at [\d.]+ uL/sec$"
+    r"^(Aspirating|Dispensing) (\d+(?:\.\d+)?) uL (?:from|into) (.+) at [\d.]+ uL/sec"
+    r"(?: while moving to (.+))?$"
 )
 # Gerçek işleme çok benzeyen ama sonu farklı satır: sessizce atlamak yerine hata verelim.
 LIQUID_LIKE_PATTERN = re.compile(r"^(?:Aspirating|Dispensing) [\d.]+ uL (?:from|into) .+ on slot \d+")
@@ -154,6 +157,10 @@ def parse_operations(log: list[str]) -> list[dict]:
         blow_out = BLOW_OUT_PATTERN.match(text)
         if liquid:
             volume, place = float(liquid.group(2)), liquid.group(3)
+            # Aynı kuyunun içinde hareket ederek çekmek sıradan bir çekmedir. Başka bir
+            # yere giderken çekiyorsa sıvının nereden alındığı belirsizdir: okunamadı say.
+            if liquid.group(4) is not None and _place(liquid.group(4)) != _place(place):
+                raise ValueError(f"tanınmayan satır: {text}")
             if liquid.group(1) == "Dispensing":
                 operations.append({"op": "bosalt", "yer": _place(place), "ul": volume})
             elif is_air:

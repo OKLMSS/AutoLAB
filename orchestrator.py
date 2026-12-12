@@ -31,6 +31,7 @@ aynı state her zaman aynı yola gider.
 """
 
 from functools import partial
+from typing import Callable
 
 import lab_config as lab
 from conditions import DEFAULT, components
@@ -51,6 +52,9 @@ from safety.nodes import (
     terminal_approver,
 )
 from state import new_state
+
+# İzleyici: her düğümden ÖNCE izleyici(state, sıradaki düğümün adı) diye çağrılır.
+Observer = Callable[[dict, str], None]
 
 
 def end_node(state: dict) -> dict:
@@ -127,18 +131,28 @@ def unapproved_run_violations(state: dict) -> list[dict]:
     return [v for v in state["run_ihlalleri"] if (v["kural"], v["yer"]) not in approved]
 
 
-def run(talimat: str, approver: Approver = terminal_approver, kosul: str = DEFAULT) -> dict:
+def run(
+    talimat: str,
+    approver: Approver = terminal_approver,
+    kosul: str = DEFAULT,
+    observer: Observer | None = None,
+) -> dict:
     """Talimatı baştan sona işler, son state'i döndürür.
 
     approver: onay sorusunu cevaplayan fonksiyon (varsayılan: terminaldeki insan).
     kosul: karşılaştırma koşulu (conditions.py); varsayılan tam sistem. Akış (route)
            bütün koşullarda aynıdır; kapalı bileşeni düğümün kendisi atlar.
+    observer: verilirse her düğümden önce observer(state, düğüm adı) çağrılır. Web
+              arayüzü ilerlemeyi böyle gösterir; observer hata fırlatırsa akış o düğüm
+              başlamadan durur (arayüzdeki "Durdur"). Akışı DEĞİŞTİRMEZ, yalnızca izler.
     """
     components(kosul)  # bilinmeyen koşulda hiçbir şey yapmadan dur
     nodes = {**NODES, "approval": partial(approval_node, approver=approver)}
     state = new_state(talimat, kosul)
     while state["durum"] == "devam":
         name = route(state)
+        if observer is not None:
+            observer(state, name)
         try:
             state = nodes[name](state)
         except (LLMError, RagError) as exc:
