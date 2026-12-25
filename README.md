@@ -31,6 +31,21 @@ Kullanıcı ◀── "tamamlandı" ya da "olmadı, şu sebeple" ── Ana ajan
   sorulmaz. Bu yalnızca simülatör için uygundur: gerçek robota geçilirse `lab_config.py` içinde
   `FINAL_RUN_REQUIRES_APPROVAL = True` yapılmalı.
 
+## Raporlar ve ölçüm verisi
+
+| Dosya / klasör | Ne |
+|---|---|
+| **`Agentic-Lab_Final_Degerlendirme_Raporu.md`** (`.docx`) | **Güncel rapor.** İki modelle 240 koşuluk ölçüm, güven aralıkları, güvenlik katmanı, üç yoldan doğrulanmış puanlama, sınırlılıklar ve yapay zekâ kullanım beyanı. |
+| `results/` | Güçlü modelin ölçümü (Groq, openai/gpt-oss-120b): **96 koşu**. `results.csv`, koşu başına ham kayıt (`eval_raw/`), `ozet.md`, grafikler, onay kaydı. |
+| `sonuc_ollama/` | Yerel modelin ölçümü (Ollama, qwen3.5:9b): **144 koşu**. Aynı dosya düzeni. |
+| `degerlendirme_60_kosu/` | Daha önceki 60 koşuluk ölçümün verisi. Geçmiştir, güncel sonuç değildir. |
+| `Agentic-Lab_60_Kosuluk_Degerlendirme_Raporu.md` (`.docx`) | O eski ölçümün raporu. |
+
+Rapordaki her sayı bu klasörlerdeki ham kayıtlardan üretilir; `python eval_report.py` ile
+yeniden üretilebilir. Ana bulgu: doğrulama katmanının değeri, altındaki dil modelinin hata
+oranına bağlıdır — güçlü modelde bütün koşullar %92-96'da toplanırken (katmana yakalayacak iş
+kalmıyor), yerel modelde aynı katman hatalı planların %88'ini kod yazılmadan önce engelliyor.
+
 ## Kurulum
 
 Python 3.11 ya da 3.12 gerekir. 3.10 ve 3.13+ ile paketler kurulamıyor (nedeni
