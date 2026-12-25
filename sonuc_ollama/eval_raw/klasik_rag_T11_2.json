@@ -1,0 +1,546 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T11",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:14:26+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "puanlanamadı: tanınmayan konum: A2 of NEST 12 Well Reservoir 15 mL on 3",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 29.6,
+ "tekrar": 2,
+ "talimat": "Rezervuar A2'deki kırmızı boyadan boş rezervuar A9 ve A10 gözlerinin her birine 7300 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "reservoir A9",
+   "hacim_ul": 7300,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "reservoir A10",
+   "hacim_ul": 7300,
+   "reaktif": "kırmızı boya"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+  "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+  "dosyalar": [
+   "new_labware.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[new_labware.txt]",
+   "[new_labware.txt]",
+   "[new_labware.txt]",
+   "[new_labware.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı: Rezervuar arası transfer\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR:\n    # Talimat: rezervuar A2'den A9'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A9\"]\n    )\n\n    # Talimat: rezervuar A2'den A10'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A10\"]\n    )\n",
+ "log": [
+  "Transferring 7300.0 from A2 of NEST 12 Well Reservoir 15 mL on 3 to A9 of NEST 12 Well Reservoir 15 mL on 3",
+  "\tPicking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on 1",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A9 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDropping tip into A1 of Opentrons Fixed Trash on 12",
+  "Transferring 7300.0 from A2 of NEST 12 Well Reservoir 15 mL on 3 to A10 of NEST 12 Well Reservoir 15 mL on 3",
+  "\tPicking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on 1",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A2 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A10 of NEST 12 Well Reservoir 15 mL on 3 at 92.86 uL/sec",
+  "\tDropping tip into A1 of Opentrons Fixed Trash on 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true,
+  "nihai": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 106 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR:\n    # 1. İlk transfer: reservoir A2'den A9'a 7300 µL\n    pipette.aspirate(reservoir[\"A2\"], 7300)\n    pipette.dispense(reservoir[\"A9\"], 7300)\n\n    # 2. İkinci transfer: reservoir A2'den A10'a 7300 µL\n    pipette.aspirate(reservoir[\"A2\"], 7300)\n    pipette.dispense(reservoir[\"A10\"], 7300)\n\n    # Not: Bu işlem sırasında uç kutusundan yeni uca geçiş yapılmaması için tek bir tiprak kullanılıyor.\n    # Eğer rezervuar kapasitesini aşarsa (15000 µL sınırı), kod hatası verecektir ancak \n    # talimat 7300+7300=14600 µL olduğu için bu sınırda kalır.\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "opentrons.protocols.execution.errors.ExceptionInProtocolError: LocationTypeError [line 17]: location should be a Well, Location, TrashBin or WasteChute, but it is 7300",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR:\n    # 1. İlk transfer: reservoir A2'den A9'a 7300 µL\n    pipette.aspirate(reservoir[\"A2\"], 7300)\n    pipette.dispense(reservoir[\"A9\"], 7300)\n\n    # 2. İkinci transfer: reservoir A2'den A10'a 7300 µL\n    pipette.aspirate(reservoir[\"A2\"], 7300)\n    pipette.dispense(reservoir[\"A10\"], 7300)\n\n    # Not: Bu işlem sırasında uç kutusundan yeni uca geçiş yapılmaması için tek bir tiprak kullanılıyor.\n    # Eğer rezervuar kapasitesini aşarsa (15000 µL sınırı), kod hatası verecektir ancak \n    # talimat 7300+7300=14600 µL olduğu için bu sınırda kalır.\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı: Rezervuar arası transfer\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR:\n    # Talimat: rezervuar A2'den A9'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A9\"]\n    )\n\n    # Talimat: rezervuar A2'den A10'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A10\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı: Rezervuar arası transfer\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR:\n    # Talimat: rezervuar A2'den A9'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A9\"]\n    )\n\n    # Talimat: rezervuar A2'den A10'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A10\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "approval",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı: Rezervuar arası transfer\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR:\n    # Talimat: rezervuar A2'den A9'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A9\"]\n    )\n\n    # Talimat: rezervuar A2'den A10'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A10\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)",
+    "kod: robot adımları okunamadı, denetlenemedi"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı: Rezervuar arası transfer\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR:\n    # Talimat: rezervuar A2'den A9'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A9\"]\n    )\n\n    # Talimat: rezervuar A2'den A10'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A10\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)",
+    "kod: robot adımları okunamadı, denetlenemedi"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı: Rezervuar arası transfer\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR:\n    # Talimat: rezervuar A2'den A9'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A9\"]\n    )\n\n    # Talimat: rezervuar A2'den A10'a 7300 µL aktar\n    pipette.transfer(\n        volume=7300,\n        source=reservoir[\"A2\"],\n        dest=reservoir[\"A10\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A9 ve A10'un boş rezervuar gözleri olduğunu ve max 15000 µL kapasitesini doğrulama, ayrıca kırmızı boyanın hacminin pipet limitlerini aşıp aşmadığı.",
+    "sorgu": "\"reservoir A9\" AND \"reservoir A10\" AND \"capacity\" OR \"empty reservoir\"",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)",
+    "kod: robot adımları okunamadı, denetlenemedi"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

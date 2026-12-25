@@ -1,0 +1,588 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T2",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-08T23:53:20+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Plan, her kuyunun son hacmini 100 µL olarak sağlamıyor (sadece 50 µL aktarılıyor) ve suyun eklenmemesi nedeniyle istenen 1:2 seri dilüsyon serisini oluşturamıyor; A1'de kırmızı boya oranı 1/2 olarak belirtilmişken plan sadec",
+ "rag_ret": true,
+ "yeniden_plan": 1,
+ "hatali_plan": 1,
+ "engellenen": 1,
+ "yanlis_ret": 1,
+ "duzeltme_turu": 0,
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 6,
+ "llm_istek": 15,
+ "sure_s": 60.5,
+ "tekrar": 2,
+ "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 adım olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "su ve kırmızı boya karışımı"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "plate A2",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "su ve kırmızı boya karışımı"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "plate A3",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "su ve kırmızı boya karışımı"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "plate A4",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "su ve kırmızı boya karışımı"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "plate A5",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "su ve kırmızı boya karışımı"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "plate A6",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "su ve kırmızı boya karışımı"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "plate A7",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "su ve kırmızı boya karışımı"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu plan için 50 µL hacim pipet kapasitesine sığıyor mu ve hangi Opentrons komutu kullanılmalı?",
+  "sorgu": "maximum pipette volume 50 µL transfer command Opentrons",
+  "dosyalar": [
+   "liquids.txt",
+   "parameters.txt",
+   "order_operations.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A1",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A2",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 3,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A3",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 4,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A4",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 5,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A5",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 6,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A6",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 7,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A7",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 8,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A8",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 9,
+    "islem": "aktar",
+    "kaynak": "reservoir A2",
+    "hedef": "plate A1",
+    "hacim_ul": 100,
+    "reaktif": "kırmızı boya"
+   },
+   {
+    "adim": 10,
+    "islem": "karistir",
+    "kaynak": "plate A1",
+    "hedef": "plate A1",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 11,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate A2",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 12,
+    "islem": "karistir",
+    "kaynak": "plate A2",
+    "hedef": "plate A2",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 13,
+    "islem": "aktar",
+    "kaynak": "plate A2",
+    "hedef": "plate A3",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 14,
+    "islem": "karistir",
+    "kaynak": "plate A3",
+    "hedef": "plate A3",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 15,
+    "islem": "aktar",
+    "kaynak": "plate A3",
+    "hedef": "plate A4",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 16,
+    "islem": "karistir",
+    "kaynak": "plate A4",
+    "hedef": "plate A4",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 17,
+    "islem": "aktar",
+    "kaynak": "plate A4",
+    "hedef": "plate A5",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 18,
+    "islem": "karistir",
+    "kaynak": "plate A5",
+    "hedef": "plate A5",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 19,
+    "islem": "aktar",
+    "kaynak": "plate A5",
+    "hedef": "plate A6",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 20,
+    "islem": "karistir",
+    "kaynak": "plate A6",
+    "hedef": "plate A6",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 21,
+    "islem": "aktar",
+    "kaynak": "plate A6",
+    "hedef": "plate A7",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 22,
+    "islem": "karistir",
+    "kaynak": "plate A7",
+    "hedef": "plate A7",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 23,
+    "islem": "aktar",
+    "kaynak": "plate A7",
+    "hedef": "plate A8",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 24,
+    "islem": "karistir",
+    "kaynak": "plate A8",
+    "hedef": "plate A8",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 25,
+    "islem": "at",
+    "kaynak": "plate A8",
+    "hedef": "atik",
+    "hacim_ul": 100,
+    "reaktif": "su ve kırmızı boya karışımı"
+   }
+  ],
+  "gerekce": "Plan talimatta belirtilen 8 adımlı seri dilüzyonla çelişiyor; plan 25 adım içeriyor ve gereksiz su ekleme, karıştırma ve sadece A8'den atık atma adımları var. Bu nedenle talimatın adım sayısı ve prosedürü tutmuyor.",
+  "kuyular": "plate A1: 100 µL (su 50, kırmızı boya 50)\nplate A2: 100 µL (su 75, kırmızı boya 25)\nplate A3: 100 µL (su 87.5, kırmızı boya 12.5)\nplate A4: 100 µL (su 93.75, kırmızı boya 6.25)\nplate A5: 100 µL (su 96.875, kırmızı boya 3.125)\nplate A6: 100 µL (su 98.4375, kırmızı boya 1.5625)\nplate A7: 100 µL (su 99.2188, kırmızı boya 0.78125)\nplate A8: 100 µL (su 99.6094, kırmızı boya 0.390625)"
+ },
+ "rag_raporu": {
+  "uygun": false,
+  "gerekce": "Plan, her kuyunun son hacmini 100 µL olarak sağlamıyor (sadece 50 µL aktarılıyor) ve suyun eklenmemesi nedeniyle istenen 1:2 seri dilüsyon serisini oluşturamıyor; A1'de kırmızı boya oranı 1/2 olarak belirtilmişken plan sadece kırmızı boya ekliyor, A2‑A8'de ise su eklenmediği için oranlar değişmiyor. Dolayısıyla talimatla çelişen iki temel sayısal hedef bulunuyor.",
+  "varsayimlar": [
+   "ilk kuyunun hacmi 50 µL (talimatta yok)",
+   "her aktarımda su eklenmedi (talimatta var)",
+   "her hedef kuyunun sonunda toplam hacim 50 µL (talimatta yok)",
+   "reaktif alanı \"su ve kırmızı boya karışımı\" olarak belirtilmiş fakat su aslında eklenmemiş (talimatta yok)"
+  ],
+  "kaynaklar": [
+   "[order_operations.txt]",
+   "[parameters.txt]",
+   "[order_operations.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, plan su eklemediği ve her kuyunun sonunda 100 µL elde edemediği için istenen 1:2 seri dilüsyon sağlanamıyor. Her adımda önce 50 µL su (A1) ekleyip ardından önceki kuyudan 50 µL karışımı aktararak toplamda 100 µL elde etmelisin. Böylece A1’de %50, A2’de %25, … A8’de %0.4 oranları oluşur ve 1:256 seyreltme elde edilir. Pipetimiz 20‑300 µL aralığını kapsadığından bu hacimler sorunsuz çalışır.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Pipet 100 µL hacmindeki transferi yapabilecek mi?",
+    "sorgu": "maximum volume of pipette tip for 100 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Pipet 100 µL hacmindeki transferi yapabilecek mi?",
+    "sorgu": "maximum volume of pipette tip for 100 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet 100 µL hacmindeki transferi yapabilecek mi?",
+    "sorgu": "maximum volume of pipette tip for 100 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan talimatta belirtilen 8 adımlı seri dilüzyonla çelişiyor; plan 25 adım içeriyor ve gereksiz su ekleme, karıştırma ve sadece A8'den atık atma adımları var. Bu nedenle talimatın adım sayısı ve prosedürü tutmuyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu plan için 50 µL hacim pipet kapasitesine sığıyor mu ve hangi Opentrons komutu kullanılmalı?",
+    "sorgu": "maximum pipette volume 50 µL transfer command Opentrons",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu plan için 50 µL hacim pipet kapasitesine sığıyor mu ve hangi Opentrons komutu kullanılmalı?",
+    "sorgu": "maximum pipette volume 50 µL transfer command Opentrons",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu plan için 50 µL hacim pipet kapasitesine sığıyor mu ve hangi Opentrons komutu kullanılmalı?",
+    "sorgu": "maximum pipette volume 50 µL transfer command Opentrons",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan, her kuyunun son hacmini 100 µL olarak sağlamıyor (sadece 50 µL aktarılıyor) ve suyun eklenmemesi nedeniyle istenen 1:2 seri dilüsyon serisini oluşturamıyor; A1'de kırmızı boya oranı 1/2 olarak belirtilmişken plan sadece kırmızı boya ekliyor, A2‑A8'de ise su eklenmediği için oranlar değişmiyor. Dolayısıyla talimatla çelişen iki temel sayısal hedef bulunuyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu plan için 50 µL hacim pipet kapasitesine sığıyor mu ve hangi Opentrons komutu kullanılmalı?",
+    "sorgu": "maximum pipette volume 50 µL transfer command Opentrons",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan, her kuyunun son hacmini 100 µL olarak sağlamıyor (sadece 50 µL aktarılıyor) ve suyun eklenmemesi nedeniyle istenen 1:2 seri dilüsyon serisini oluşturamıyor; A1'de kırmızı boya oranı 1/2 olarak belirtilmişken plan sadece kırmızı boya ekliyor, A2‑A8'de ise su eklenmediği için oranlar değişmiyor. Dolayısıyla talimatla çelişen iki temel sayısal hedef bulunuyor.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu plan için 50 µL hacim pipet kapasitesine sığıyor mu ve hangi Opentrons komutu kullanılmalı?",
+    "sorgu": "maximum pipette volume 50 µL transfer command Opentrons",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan, her kuyunun son hacmini 100 µL olarak sağlamıyor (sadece 50 µL aktarılıyor) ve suyun eklenmemesi nedeniyle istenen 1:2 seri dilüsyon serisini oluşturamıyor; A1'de kırmızı boya oranı 1/2 olarak belirtilmişken plan sadece kırmızı boya ekliyor, A2‑A8'de ise su eklenmediği için oranlar değişmiyor. Dolayısıyla talimatla çelişen iki temel sayısal hedef bulunuyor.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu plan için 50 µL hacim pipet kapasitesine sığıyor mu ve hangi Opentrons komutu kullanılmalı?",
+    "sorgu": "maximum pipette volume 50 µL transfer command Opentrons",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan, her kuyunun son hacmini 100 µL olarak sağlamıyor (sadece 50 µL aktarılıyor) ve suyun eklenmemesi nedeniyle istenen 1:2 seri dilüsyon serisini oluşturamıyor; A1'de kırmızı boya oranı 1/2 olarak belirtilmişken plan sadece kırmızı boya ekliyor, A2‑A8'de ise su eklenmediği için oranlar değişmiyor. Dolayısıyla talimatla çelişen iki temel sayısal hedef bulunuyor.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

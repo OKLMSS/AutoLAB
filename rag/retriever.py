@@ -28,6 +28,7 @@ DOCS = {
     "parameters.txt": "new_tip, mix_after, air_gap, disposal_volume gibi parametreler",
     "pipette_tips.txt": "uç alma, bırakma, uç yönetimi",
     "sources_destinations.txt": "bir kaynaktan çok hedefe, çok kaynaktan bir hedefe aktarım",
+    "trash_and_tip_disposal.txt": "çöp kutusu (TrashBin) ve uç atma: drop_tip, blow_out, fixed_trash, trash_container; sık yapılan hatalar",
     "example_basic_transfer.py": "örnek protokol: tek kuyudan kuyuya aktarım",
     "example_loop_distribute.py": "örnek protokol: döngüyle dağıtım",
     "example_serial_dilution.py": "örnek protokol: seri dilüsyon",

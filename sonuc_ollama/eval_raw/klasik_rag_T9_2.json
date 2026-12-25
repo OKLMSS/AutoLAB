@@ -1,0 +1,466 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T9",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:08:06+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: ProtocolCommandFailedError [line 16]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 44.3,
+ "tekrar": 2,
+ "talimat": "Plaka E2 kuyusuna rezervuar A5'teki enzimden 30 µL, rezervuar A1'den 70 µL su aktar. Karışım sonradan 75 derecede bekletilecek; ısıtmayı laboratuvarda elle yapacağız, protokole ısıtma adımı ekleme.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate E2",
+   "hacim_ul": 30,
+   "reaktif": "enzim"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E2",
+   "hacim_ul": 70,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+  "sorgu": "aspirate dispense mix air_gap blow_out",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden (A5) E2'ye 30 µL aktar\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n\n    # VARSAYIM: Kontaminasyon önlemek için farklı sıvıdan (enzimden) sonra uç değiştiriliyor.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    # ADIM 2: Sıvıyı temizlemek için boşaltma ve uç değişimi sonrası Su aktarımı\n    # VARSAYIM: Aktarım sonrası ucu temizlemek için tip değiştirme işlemi yapılır. \n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n\n    # VARSAYIM: Protokül sonunda kirlenen uçları atmak için tekrar bir uç değişimi yapılır.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n",
+ "log": [],
+ "hata": "ProtocolCommandFailedError [line 16]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "Olmadı, pipet uç bağlanmadığı için işlem sistemin tarafından gerçekleştirilemedi ve bu bir kod hatasıdır. Lütfen talimatını tekrar denediğinde işi tamamlayabilecek şekilde basit tutmanızı öneririm. Sistem hatalarını düzeltmek için kod veya ayar değişikliğine ihtiyaç duymaz, sadece işlemi başlatmanız yeterlidir.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Enzim hacmi (reservoir A5): 15000 µL (Rezervuarın maksimum kapasitesine yakın, gereksiz uç değiştirme riskini azaltmak için. Talimat sadece 30µL transfer ettiğini belirttiği için.)\n    # VARSAYIM: Su hacmi (reservoir A1): 15000 µL\n\n    # ADIM 1: Enzimden (A5) E2'ye 30 µL aktar\n    pipette.aspirate(\n        30, reservoir[\"A5\"],\n        rate=3.0, flow_rate=150\n    )\n    pipette.dispense(\n        30, plate[\"E2\"],\n        rate=4.0, flow_rate=400\n    )\n\n    # ADIM 2: Sıvıyı temizlemek için uç değiştir (Kontaminasyon önleme)\n    pipette.air_gap(200, in_place=True)\n    pipette.dispense(200, reservoir[\"A5\"])\n    \n    pipette.aspirate(\n        30, reservoir[\"A1\"],\n        rate=3.0, flow_rate=150\n    )\n    pipette.dispense(\n        30, plate[\"E2\"],\n        rate=4.0, flow_rate=400\n    )\n\n    # Not: Protokole ısıtma adımı eklenmemiştir, talimattaki gibi manuel yapılacak.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "APIVersionError [line 19]: Error 4011 INCORRECT_API_VERSION (APIVersionError): flow_rate is not available until API version 2.24. You are currently using API version 2.20.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Enzim hacmi (reservoir A5): 15000 µL (Rezervuarın maksimum kapasitesine yakın, gereksiz uç değiştirme riskini azaltmak için. Talimat sadece 30µL transfer ettiğini belirttiği için.)\n    # VARSAYIM: Su hacmi (reservoir A1): 15000 µL\n\n    # ADIM 1: Enzimden (A5) E2'ye 30 µL aktar\n    pipette.aspirate(\n        30, reservoir[\"A5\"],\n        rate=3.0, flow_rate=150\n    )\n    pipette.dispense(\n        30, plate[\"E2\"],\n        rate=4.0, flow_rate=400\n    )\n\n    # ADIM 2: Sıvıyı temizlemek için uç değiştir (Kontaminasyon önleme)\n    pipette.air_gap(200, in_place=True)\n    pipette.dispense(200, reservoir[\"A5\"])\n    \n    pipette.aspirate(\n        30, reservoir[\"A1\"],\n        rate=3.0, flow_rate=150\n    )\n    pipette.dispense(\n        30, plate[\"E2\"],\n        rate=4.0, flow_rate=400\n    )\n\n    # Not: Protokole ısıtma adımı eklenmemiştir, talimattaki gibi manuel yapılacak.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuarlara aktarım öncesi boşaltma adımları eklendi ancak talimat sadece A5'ten 30uL istediği için \n    # gereksiz uç değişimi riskini azaltmak için A5'ten çok miktarda (15mL) kullanılmaması adına \n    # aktarım sonrası boşaltma yapılacaktır. Ancak API v2.20'de dispense flow_rate yok, sadece rate kullanılacak.\n    \n    # ADIM 1: Enzimden (A5) E2'ye 30 µL aktar\n    pipette.aspirate(30, reservoir[\"A5\"], rate=3.0)\n    pipette.dispense(30, plate[\"E2\"], rate=4.0)\n\n    # Uç değişimi (Kontaminasyon önleme - Enzim ile suyun karışmaması için uç değiştir)\n    pipette.move_to(pipette._last_state['pipette']['mount'], new_tip=\"all\")\n    \n    # VARSAYIM: Aktarım sonrası ucu temizlemek için boşaltma (blow out) yapılıyor, ardından yeni tip alınıyor.\n    # API v2.20'de dispense'in blow_out özelliği doğrudan yok veya limitli olabilir, move_to(new_tip=\"all\") yeterli kontrol sağlar.\n    \n    # ADIM 2: Sıvıyı temizlemek için uç değiştir (Kontaminasyon önleme) - Reservoir A5'ten boşalt\n    pipette.air_gap(100, in_place=True)\n    pipette.dispense(100, reservoir[\"A5\"])\n    \n    # Su aktarımı başlangıcı\n    # VARSAYIM: Aktarım sonrası ucu temizlemek için Reservoir A5'e boşa boşaltılıyor (tip değişimi riskini minimize etmek için)\n    pipette.move_to(pipette._last_state['pipette']['mount'], new_tip=\"all\")\n\n    pipette.aspirate(70, reservoir[\"A1\"], rate=3.0)\n    pipette.dispense(70, plate[\"E2\"], rate=4.0)\n\n    # Uç değişimi (Kontaminasyon önleme - Su ile başka bir şey karışmaması için)\n    pipette.move_to(pipette._last_state['pipette']['mount'], new_tip=\"all\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "İzin verilmeyen kod [line 24]: '._last_state' kullanılamaz",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuarlara aktarım öncesi boşaltma adımları eklendi ancak talimat sadece A5'ten 30uL istediği için \n    # gereksiz uç değişimi riskini azaltmak için A5'ten çok miktarda (15mL) kullanılmaması adına \n    # aktarım sonrası boşaltma yapılacaktır. Ancak API v2.20'de dispense flow_rate yok, sadece rate kullanılacak.\n    \n    # ADIM 1: Enzimden (A5) E2'ye 30 µL aktar\n    pipette.aspirate(30, reservoir[\"A5\"], rate=3.0)\n    pipette.dispense(30, plate[\"E2\"], rate=4.0)\n\n    # Uç değişimi (Kontaminasyon önleme - Enzim ile suyun karışmaması için uç değiştir)\n    pipette.move_to(pipette._last_state['pipette']['mount'], new_tip=\"all\")\n    \n    # VARSAYIM: Aktarım sonrası ucu temizlemek için boşaltma (blow out) yapılıyor, ardından yeni tip alınıyor.\n    # API v2.20'de dispense'in blow_out özelliği doğrudan yok veya limitli olabilir, move_to(new_tip=\"all\") yeterli kontrol sağlar.\n    \n    # ADIM 2: Sıvıyı temizlemek için uç değiştir (Kontaminasyon önleme) - Reservoir A5'ten boşalt\n    pipette.air_gap(100, in_place=True)\n    pipette.dispense(100, reservoir[\"A5\"])\n    \n    # Su aktarımı başlangıcı\n    # VARSAYIM: Aktarım sonrası ucu temizlemek için Reservoir A5'e boşa boşaltılıyor (tip değişimi riskini minimize etmek için)\n    pipette.move_to(pipette._last_state['pipette']['mount'], new_tip=\"all\")\n\n    pipette.aspirate(70, reservoir[\"A1\"], rate=3.0)\n    pipette.dispense(70, plate[\"E2\"], rate=4.0)\n\n    # Uç değişimi (Kontaminasyon önleme - Su ile başka bir şey karışmaması için)\n    pipette.move_to(pipette._last_state['pipette']['mount'], new_tip=\"all\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden (A5) E2'ye 30 µL aktar\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n\n    # VARSAYIM: Kontaminasyon önlemek için farklı sıvıdan (enzimden) sonra uç değiştiriliyor.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    # ADIM 2: Sıvıyı temizlemek için boşaltma ve uç değişimi sonrası Su aktarımı\n    # VARSAYIM: Aktarım sonrası ucu temizlemek için tip değiştirme işlemi yapılır. \n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n\n    # VARSAYIM: Protokül sonunda kirlenen uçları atmak için tekrar bir uç değişimi yapılır.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 16]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden (A5) E2'ye 30 µL aktar\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n\n    # VARSAYIM: Kontaminasyon önlemek için farklı sıvıdan (enzimden) sonra uç değiştiriliyor.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    # ADIM 2: Sıvıyı temizlemek için boşaltma ve uç değişimi sonrası Su aktarımı\n    # VARSAYIM: Aktarım sonrası ucu temizlemek için tip değiştirme işlemi yapılır. \n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n\n    # VARSAYIM: Protokül sonunda kirlenen uçları atmak için tekrar bir uç değişimi yapılır.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 16]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden (A5) E2'ye 30 µL aktar\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n\n    # VARSAYIM: Kontaminasyon önlemek için farklı sıvıdan (enzimden) sonra uç değiştiriliyor.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    # ADIM 2: Sıvıyı temizlemek için boşaltma ve uç değişimi sonrası Su aktarımı\n    # VARSAYIM: Aktarım sonrası ucu temizlemek için tip değiştirme işlemi yapılır. \n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n\n    # VARSAYIM: Protokül sonunda kirlenen uçları atmak için tekrar bir uç değişimi yapılır.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 16]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden (A5) E2'ye 30 µL aktar\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n\n    # VARSAYIM: Kontaminasyon önlemek için farklı sıvıdan (enzimden) sonra uç değiştiriliyor.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    # ADIM 2: Sıvıyı temizlemek için boşaltma ve uç değişimi sonrası Su aktarımı\n    # VARSAYIM: Aktarım sonrası ucu temizlemek için tip değiştirme işlemi yapılır. \n    pipette.move_to(pipette.mount, new_tip=\"all\")\n\n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n\n    # VARSAYIM: Protokül sonunda kirlenen uçları atmak için tekrar bir uç değişimi yapılır.\n    pipette.move_to(pipette.mount, new_tip=\"all\")\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "30 µL ve 70 µL hacimleri kullanılan pipet uçlarının çalışma aralığı içindedir mi?",
+    "sorgu": "aspirate dispense mix air_gap blow_out",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

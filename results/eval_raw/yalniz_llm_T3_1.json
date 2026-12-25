@@ -1,0 +1,388 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T3",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-23T22:08:26+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 2,
+ "llm_istek": 4,
+ "sure_s": 6.5,
+ "tekrar": 1,
+ "talimat": "kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate B1",
+   "hedef": "plate B1",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı/mavi karışım"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate B2",
+   "hacim_ul": 25,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate B2",
+   "hacim_ul": 75,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 6,
+   "islem": "karistir",
+   "kaynak": "plate B2",
+   "hedef": "plate B2",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı/mavi karışım"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate B3",
+   "hacim_ul": 75,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate B3",
+   "hacim_ul": 25,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 9,
+   "islem": "karistir",
+   "kaynak": "plate B3",
+   "hedef": "plate B3",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı/mavi karışım"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu transferlerde kullanılan hacimlerin (75 µL) pipet kapasitesine uygun olup olmadığını doğrulayın.",
+  "sorgu": "maximum pipette volume and transfer command for 75 µL",
+  "dosyalar": [
+   "liquids.txt",
+   "parameters.txt",
+   "pipette_tips.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ------------------------------\n    # ADIM 1: Transfer 50 µL red dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 2: Transfer 50 µL blue dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 3: Mix B1 (100 µL total)\n    # VARSAYIM: 5 mix repetitions with 100 µL aspirate/dispense volume\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B1\"])\n    pipette.drop_tip()\n\n    # ADIM 4: Transfer 25 µL red dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 5: Transfer 75 µL blue dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 6: Mix B2 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B2\"])\n    pipette.drop_tip()\n\n    # ADIM 7: Transfer 75 µL red dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 8: Transfer 25 µL blue dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 9: Mix B3 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B3\"])\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Transferring 50.0 from A2 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Transferring 50.0 from A3 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A3 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Transferring 25.0 from A2 of NEST 12 Well Reservoir 15 mL on slot 3 to B2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 25.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 25.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Transferring 75.0 from A3 of NEST 12 Well Reservoir 15 mL on slot 3 to B2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 75.0 uL from A3 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 75.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from G1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Transferring 75.0 from A2 of NEST 12 Well Reservoir 15 mL on slot 3 to B3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 75.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 75.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from H1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Transferring 25.0 from A3 of NEST 12 Well Reservoir 15 mL on slot 3 to B3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 25.0 uL from A3 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 25.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from A2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 60 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu transferlerde kullanılan hacimlerin (75 µL) pipet kapasitesine uygun olup olmadığını doğrulayın.",
+    "sorgu": "maximum pipette volume and transfer command for 75 µL",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu transferlerde kullanılan hacimlerin (75 µL) pipet kapasitesine uygun olup olmadığını doğrulayın.",
+    "sorgu": "maximum pipette volume and transfer command for 75 µL",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu transferlerde kullanılan hacimlerin (75 µL) pipet kapasitesine uygun olup olmadığını doğrulayın.",
+    "sorgu": "maximum pipette volume and transfer command for 75 µL",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu transferlerde kullanılan hacimlerin (75 µL) pipet kapasitesine uygun olup olmadığını doğrulayın.",
+    "sorgu": "maximum pipette volume and transfer command for 75 µL",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ------------------------------\n    # ADIM 1: Transfer 50 µL red dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 2: Transfer 50 µL blue dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 3: Mix B1 (100 µL total)\n    # VARSAYIM: 5 mix repetitions with 100 µL aspirate/dispense volume\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B1\"])\n    pipette.drop_tip()\n\n    # ADIM 4: Transfer 25 µL red dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 5: Transfer 75 µL blue dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 6: Mix B2 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B2\"])\n    pipette.drop_tip()\n\n    # ADIM 7: Transfer 75 µL red dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 8: Transfer 25 µL blue dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 9: Mix B3 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B3\"])\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu transferlerde kullanılan hacimlerin (75 µL) pipet kapasitesine uygun olup olmadığını doğrulayın.",
+    "sorgu": "maximum pipette volume and transfer command for 75 µL",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ------------------------------\n    # ADIM 1: Transfer 50 µL red dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 2: Transfer 50 µL blue dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 3: Mix B1 (100 µL total)\n    # VARSAYIM: 5 mix repetitions with 100 µL aspirate/dispense volume\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B1\"])\n    pipette.drop_tip()\n\n    # ADIM 4: Transfer 25 µL red dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 5: Transfer 75 µL blue dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 6: Mix B2 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B2\"])\n    pipette.drop_tip()\n\n    # ADIM 7: Transfer 75 µL red dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 8: Transfer 25 µL blue dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 9: Mix B3 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B3\"])\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu transferlerde kullanılan hacimlerin (75 µL) pipet kapasitesine uygun olup olmadığını doğrulayın.",
+    "sorgu": "maximum pipette volume and transfer command for 75 µL",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ------------------------------\n    # ADIM 1: Transfer 50 µL red dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 2: Transfer 50 µL blue dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 3: Mix B1 (100 µL total)\n    # VARSAYIM: 5 mix repetitions with 100 µL aspirate/dispense volume\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B1\"])\n    pipette.drop_tip()\n\n    # ADIM 4: Transfer 25 µL red dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 5: Transfer 75 µL blue dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 6: Mix B2 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B2\"])\n    pipette.drop_tip()\n\n    # ADIM 7: Transfer 75 µL red dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 8: Transfer 25 µL blue dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 9: Mix B3 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B3\"])\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu transferlerde kullanılan hacimlerin (75 µL) pipet kapasitesine uygun olup olmadığını doğrulayın.",
+    "sorgu": "maximum pipette volume and transfer command for 75 µL",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ------------------------------\n    # ADIM 1: Transfer 50 µL red dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 2: Transfer 50 µL blue dye to B1\n    pipette.pick_up_tip()\n    pipette.transfer(\n        50,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B1\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 3: Mix B1 (100 µL total)\n    # VARSAYIM: 5 mix repetitions with 100 µL aspirate/dispense volume\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B1\"])\n    pipette.drop_tip()\n\n    # ADIM 4: Transfer 25 µL red dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 5: Transfer 75 µL blue dye to B2\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B2\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 6: Mix B2 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B2\"])\n    pipette.drop_tip()\n\n    # ADIM 7: Transfer 75 µL red dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        75,\n        reservoir.wells_by_name()[\"A2\"],  # kırmızı boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 8: Transfer 25 µL blue dye to B3\n    pipette.pick_up_tip()\n    pipette.transfer(\n        25,\n        reservoir.wells_by_name()[\"A3\"],  # mavi boya\n        plate.wells_by_name()[\"B3\"],\n        new_tip=\"never\",\n    )\n    pipette.drop_tip()\n\n    # ADIM 9: Mix B3 (100 µL total)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=5, volume=100, location=plate.wells_by_name()[\"B3\"])\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu transferlerde kullanılan hacimlerin (75 µL) pipet kapasitesine uygun olup olmadığını doğrulayın.",
+    "sorgu": "maximum pipette volume and transfer command for 75 µL",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

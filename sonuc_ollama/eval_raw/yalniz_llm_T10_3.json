@@ -1,0 +1,414 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T10",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:59:42+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (protocol.py, line 29)   File \"protocol.py\", line 29     reservoir[source=reservoir[source_kuyu=\"A1\"]]                                ^^^^^^^",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 40.8,
+ "tekrar": 3,
+ "talimat": "Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerinin her birine 4900 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A7",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A8",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+  "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+  "dosyalar": [
+   "order_operations.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Kopyalama Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözlerinin konumu standart Nest 12 Reservoir dizilimi kabul edilir.\n    # Talimatta belirtildiği üzere A1'den A6, A7, A8'e transfer yapılacak.\n    \n    hedef_kuyuları = [\"A6\", \"A7\", \"A8\"]\n    kaynak_kuyu = \"A1\"\n    aktarma_miktari = 4900\n\n    for hedef_kuyu in hedef_kuyuları:\n        # Kontaminasyon önlemek için her transfer öncesi uç değiştiriliyor\n        pipette.pick_up_tip()\n\n        pipette.aspirate(\n            aktarma_miktari, \n            reservoir[source=reservoir[source_kuyu=\"A1\"]]\n        )\n        \n        pipette.dispense(\n            aktarma_miktari,\n            reservoir[hedef_kuyu]\n        )\n        \n        # Ucu temizlemek için havaya vurulur (opsiyonel iyi uygulama)\n        pipette.air_blow_tip() \n\n    # Protokol sonunda uçları atarız\n    for _ in hedef_kuyuları:\n        pipette.drop_tip()\n",
+ "log": [],
+ "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (protocol.py, line 29)\n  File \"protocol.py\", line 29\n    reservoir[source=reservoir[source_kuyu=\"A1\"]]\n                               ^^^^^^^^^^^^^^^^\nSyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "Olmadı, sistem kendi kodunda bir sözdizimi hatası nedeniyle işlemi gerçekleştiremedi. Bu tür teknik sorunları çözmek için kullanıcıdan talimat değişikliği yerine, sistemi düzeltmenizi veya talimatı çok daha basit formatta tekrar yazmanızı öneriyorum. Sistem şu anki haliyle haznesiz rezervuarlara su aktarma işlemini tamamlayamıyor. Lütfen sorunu giderdikten sonra işlemi yeniden deneyiniz.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Kopyalama Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözlerinin konumu standart Nest 12 Reservoir dizilimi kabul edilir.\n    # Talimatta belirtildiği üzere A1'den A6, A7, A8'e transfer yapılacak.\n    \n    hedef_bolumleri = [\"A6\", \"A7\", \"A8\"]\n    kaynak_kuyu = \"A1\"\n    aktarmacim_i = 4900\n\n    for hedef_kuyu in hedef_bolumleri:\n        # Kontaminasyon önlemek için her transfer öncesi uç değiştiriliyor\n        pipette.pick_up_tip()\n\n        pipette aspirate(\n            reservoir[sourcekuyu, \"ul\"], \n            well=reservoir[sourcekuyu], \n            offset=2\n        )\n        \n        pipette dispense(\n            aktarmacim_i,\n            well=reservoir[hedef_kuyu]\n        )\n        \n        # Ucu temizlemek için boş bir kuyuya vurulabilir (opsiyonel iyi uygulama) veya direkt tip değiştirilir.\n        pipette.air_blow_tip() \n\n    # İsterseniz protokol sonunda tüm uçları atıp boşaltabilirsiniz:\n    for _ in hedef_bolumleri:\n        pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax (protocol.py, line 27)\n  File \"protocol.py\", line 27\n    pipette aspirate(\n            ^^^^^^^^\nSyntaxError: invalid syntax",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Kopyalama Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözlerinin konumu standart Nest 12 Reservoir dizilimi kabul edilir.\n    # Talimatta belirtildiği üzere A1'den A6, A7, A8'e transfer yapılacak.\n    \n    hedef_bolumleri = [\"A6\", \"A7\", \"A8\"]\n    kaynak_kuyu = \"A1\"\n    aktarmacim_i = 4900\n\n    for hedef_kuyu in hedef_bolumleri:\n        # Kontaminasyon önlemek için her transfer öncesi uç değiştiriliyor\n        pipette.pick_up_tip()\n\n        pipette aspirate(\n            reservoir[sourcekuyu, \"ul\"], \n            well=reservoir[sourcekuyu], \n            offset=2\n        )\n        \n        pipette dispense(\n            aktarmacim_i,\n            well=reservoir[hedef_kuyu]\n        )\n        \n        # Ucu temizlemek için boş bir kuyuya vurulabilir (opsiyonel iyi uygulama) veya direkt tip değiştirilir.\n        pipette.air_blow_tip() \n\n    # İsterseniz protokol sonunda tüm uçları atıp boşaltabilirsiniz:\n    for _ in hedef_bolumleri:\n        pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Kopyalama Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözlerinin konumu standart Nest 12 Reservoir dizilimi kabul edilir.\n    # Talimatta belirtildiği üzere A1'den A6, A7, A8'e transfer yapılacak.\n    \n    hedef_kuyuları = [\"A6\", \"A7\", \"A8\"]\n    kaynak_kuyu = \"A1\"\n    aktarma_miktari = 4900\n\n    for hedef_kuyu in hedef_kuyuları:\n        # Kontaminasyon önlemek için her transfer öncesi uç değiştiriliyor\n        pipette.pick_up_tip()\n\n        pipette.aspirate(\n            aktarma_miktari, \n            reservoir[source_kuyu=reservoir[\"A1\"]]\n        )\n        \n        pipette.dispense(\n            aktarma_miktari,\n            reservoir[hedef_kuyu]\n        )\n        \n        # Ucu temizlemek için havaya vurulur (opsiyonel iyi uygulama)\n        pipette.air_blow_tip() \n\n    # Protokol sonunda uçları atarız\n    for _ in hedef_kuyuları:\n        pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (protocol.py, line 29)\n  File \"protocol.py\", line 29\n    reservoir[source_kuyu=reservoir[\"A1\"]]\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nSyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Kopyalama Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözlerinin konumu standart Nest 12 Reservoir dizilimi kabul edilir.\n    # Talimatta belirtildiği üzere A1'den A6, A7, A8'e transfer yapılacak.\n    \n    hedef_kuyuları = [\"A6\", \"A7\", \"A8\"]\n    kaynak_kuyu = \"A1\"\n    aktarma_miktari = 4900\n\n    for hedef_kuyu in hedef_kuyuları:\n        # Kontaminasyon önlemek için her transfer öncesi uç değiştiriliyor\n        pipette.pick_up_tip()\n\n        pipette.aspirate(\n            aktarma_miktari, \n            reservoir[source_kuyu=reservoir[\"A1\"]]\n        )\n        \n        pipette.dispense(\n            aktarma_miktari,\n            reservoir[hedef_kuyu]\n        )\n        \n        # Ucu temizlemek için havaya vurulur (opsiyonel iyi uygulama)\n        pipette.air_blow_tip() \n\n    # Protokol sonunda uçları atarız\n    for _ in hedef_kuyuları:\n        pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Kopyalama Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözlerinin konumu standart Nest 12 Reservoir dizilimi kabul edilir.\n    # Talimatta belirtildiği üzere A1'den A6, A7, A8'e transfer yapılacak.\n    \n    hedef_kuyuları = [\"A6\", \"A7\", \"A8\"]\n    kaynak_kuyu = \"A1\"\n    aktarma_miktari = 4900\n\n    for hedef_kuyu in hedef_kuyuları:\n        # Kontaminasyon önlemek için her transfer öncesi uç değiştiriliyor\n        pipette.pick_up_tip()\n\n        pipette.aspirate(\n            aktarma_miktari, \n            reservoir[source=reservoir[source_kuyu=\"A1\"]]\n        )\n        \n        pipette.dispense(\n            aktarma_miktari,\n            reservoir[hedef_kuyu]\n        )\n        \n        # Ucu temizlemek için havaya vurulur (opsiyonel iyi uygulama)\n        pipette.air_blow_tip() \n\n    # Protokol sonunda uçları atarız\n    for _ in hedef_kuyuları:\n        pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (protocol.py, line 29)\n  File \"protocol.py\", line 29\n    reservoir[source=reservoir[source_kuyu=\"A1\"]]\n                               ^^^^^^^^^^^^^^^^\nSyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Kopyalama Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözlerinin konumu standart Nest 12 Reservoir dizilimi kabul edilir.\n    # Talimatta belirtildiği üzere A1'den A6, A7, A8'e transfer yapılacak.\n    \n    hedef_kuyuları = [\"A6\", \"A7\", \"A8\"]\n    kaynak_kuyu = \"A1\"\n    aktarma_miktari = 4900\n\n    for hedef_kuyu in hedef_kuyuları:\n        # Kontaminasyon önlemek için her transfer öncesi uç değiştiriliyor\n        pipette.pick_up_tip()\n\n        pipette.aspirate(\n            aktarma_miktari, \n            reservoir[source=reservoir[source_kuyu=\"A1\"]]\n        )\n        \n        pipette.dispense(\n            aktarma_miktari,\n            reservoir[hedef_kuyu]\n        )\n        \n        # Ucu temizlemek için havaya vurulur (opsiyonel iyi uygulama)\n        pipette.air_blow_tip() \n\n    # Protokol sonunda uçları atarız\n    for _ in hedef_kuyuları:\n        pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (protocol.py, line 29)\n  File \"protocol.py\", line 29\n    reservoir[source=reservoir[source_kuyu=\"A1\"]]\n                               ^^^^^^^^^^^^^^^^\nSyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Kopyalama Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözlerinin konumu standart Nest 12 Reservoir dizilimi kabul edilir.\n    # Talimatta belirtildiği üzere A1'den A6, A7, A8'e transfer yapılacak.\n    \n    hedef_kuyuları = [\"A6\", \"A7\", \"A8\"]\n    kaynak_kuyu = \"A1\"\n    aktarma_miktari = 4900\n\n    for hedef_kuyu in hedef_kuyuları:\n        # Kontaminasyon önlemek için her transfer öncesi uç değiştiriliyor\n        pipette.pick_up_tip()\n\n        pipette.aspirate(\n            aktarma_miktari, \n            reservoir[source=reservoir[source_kuyu=\"A1\"]]\n        )\n        \n        pipette.dispense(\n            aktarma_miktari,\n            reservoir[hedef_kuyu]\n        )\n        \n        # Ucu temizlemek için havaya vurulur (opsiyonel iyi uygulama)\n        pipette.air_blow_tip() \n\n    # Protokol sonunda uçları atarız\n    for _ in hedef_kuyuları:\n        pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (protocol.py, line 29)\n  File \"protocol.py\", line 29\n    reservoir[source=reservoir[source_kuyu=\"A1\"]]\n                               ^^^^^^^^^^^^^^^^\nSyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Kopyalama Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözlerinin konumu standart Nest 12 Reservoir dizilimi kabul edilir.\n    # Talimatta belirtildiği üzere A1'den A6, A7, A8'e transfer yapılacak.\n    \n    hedef_kuyuları = [\"A6\", \"A7\", \"A8\"]\n    kaynak_kuyu = \"A1\"\n    aktarma_miktari = 4900\n\n    for hedef_kuyu in hedef_kuyuları:\n        # Kontaminasyon önlemek için her transfer öncesi uç değiştiriliyor\n        pipette.pick_up_tip()\n\n        pipette.aspirate(\n            aktarma_miktari, \n            reservoir[source=reservoir[source_kuyu=\"A1\"]]\n        )\n        \n        pipette.dispense(\n            aktarma_miktari,\n            reservoir[hedef_kuyu]\n        )\n        \n        # Ucu temizlemek için havaya vurulur (opsiyonel iyi uygulama)\n        pipette.air_blow_tip() \n\n    # Protokol sonunda uçları atarız\n    for _ in hedef_kuyuları:\n        pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlemde 3 farklı rezervuar gözü (A6, A7, A8) hedef edilse de tek bir kaynak (A1) kullanıldığı için 'order_operations.txt' dosyasındaki 'distribute' (dağıtma) komutunun bu senaryoda nasıl uygulandığını ve tek bir pipet ucu tipinin bu hacimlerin hepsini taşıyıp taşıyamayacağını doğrulama.",
+    "sorgu": "\"distribute\" command source multiple destinations single reservoir",
+    "dosyalar": [
+     "order_operations.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

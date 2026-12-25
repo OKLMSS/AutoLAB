@@ -123,6 +123,40 @@ def total_of(rows: list[dict], column: str) -> str:
     return f"{sum(found):.0f}" if found else "-"
 
 
+def report_header(rows: list[dict], tests: list[str], total: int | None) -> str:
+    """Özetin başlığı: hangi model, kaç koşu, hangi tarihte, hangi sürümlerle.
+
+    Bir ölçüm sonucunun yeniden üretilebilmesi için bunların raporla birlikte
+    durması gerekir.
+    """
+    dates = sorted(r["tarih"][:10] for r in rows if r.get("tarih"))
+    span = "" if not dates else (dates[0] if dates[0] == dates[-1] else f"{dates[0]} – {dates[-1]}")
+    try:
+        from opentrons import __version__ as opentrons_version
+    except Exception:
+        opentrons_version = "?"
+    lines = [
+        f"- **Model:** {rows[0]['model']}",
+        f"- **Koşu:** {len(rows)}" + (f"/{total}" if total else ""),
+        f"- **Test seti:** {len(tests)} görev ({', '.join(tests)})",
+        f"- **Tarih:** {span}",
+        f"- **opentrons:** {opentrons_version}  ·  **Python:** "
+        f"{sys.version_info.major}.{sys.version_info.minor}",
+        "- **Tohum (seed):** ayarlanmaz; model varsayılan örneklemesiyle çalışır, bu yüzden "
+        "koşular birebir yinelenmez. Değişkenlik tekrarlarla ölçülür.",
+    ]
+    return "\n".join(lines)
+
+
+def false_reject_rate(rows: list[dict]) -> str:
+    """Yanlış ret oranı: yanlış reddedilen doğru plan / görülen doğru plan."""
+    seen = sum(int(r.get("dogru_plan") or 0) for r in rows)
+    wrong = sum(int(r.get("yanlis_ret") or 0) for r in rows)
+    if not seen:
+        return f"{wrong}"
+    return f"{wrong}/{seen} (%{round(100 * wrong / seen)})"
+
+
 def table(header: list[str], body: list[list[str]]) -> str:
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     lines += ["| " + " | ".join(line) + " |" for line in body]
@@ -130,8 +164,7 @@ def table(header: list[str], body: list[list[str]]) -> str:
 
 
 def summary(rows: list[dict], tests: list[str], conditions: list[str], total: int | None) -> str:
-    parts = ["# Değerlendirme özeti", f"Model: {rows[0]['model']}. Koşu: {len(rows)}"
-             + (f"/{total}." if total else ".")]
+    parts = ["# Değerlendirme özeti", report_header(rows, tests, total)]
     if total and len(rows) < total:
         parts.append(f"> **EKSİK VERİ:** {total - len(rows)} koşu henüz yapılmadı; sonuç çıkarma.")
 
@@ -139,7 +172,7 @@ def summary(rows: list[dict], tests: list[str], conditions: list[str], total: in
     for kosul in conditions:
         r = select(rows, kosul=kosul)
         body.append([name(kosul), ratio(r, "basari"), mean(r, "f1", 2),
-                     mean(r, "nrmse", 3, show_n=True), blocking(r), total_of(r, "yanlis_ret"),
+                     mean(r, "nrmse", 3, show_n=True), blocking(r), false_reject_rate(r),
                      mean(r, "duzeltme_turu"), mean(r, "llm_cagri"), mean(r, "sure_s")])
     parts += ["## Karşılaştırma", table(
         ["Koşul", "Başarı", "F1 (ort.)", "nRMSE (ort.)", "Hatalı plan engelleme",
@@ -155,8 +188,11 @@ def summary(rows: list[dict], tests: list[str], conditions: list[str], total: in
         "protokollerde ölçülür (n). Hatalı plan engelleme = uygulansa yanlış sonuç verecek "
         "planlardan doğrulama katmanının reddettikleri (halüsinasyon engellemenin bu projedeki "
         "karşılığı); K1 ve K2'de doğrulama kapalı olduğu için 0'dır, hatalı planların etkisi "
-        "orada Başarı ve F1'den okunur. Yanlış ret = doğru planın reddedilmesi. Süreye limit "
-        "beklemeleri dahil değildir."
+        "orada Başarı ve F1'den okunur. Yanlış ret = doğrulama katmanının gördüğü doğru "
+        "planlardan reddettikleri (yanlış reddedilen / görülen doğru plan); doğrulamanın kapalı "
+        "olduğu koşullarda plan hiç reddedilmediği için 0'dır. Bu oran, engelleme oranının "
+        "yanındaki maliyettir: ikisi birlikte okunmalıdır. Süreye limit beklemeleri dahil "
+        "değildir."
     )
 
     body = [[t] + [ratio(select(rows, t, c), "basari") for c in conditions] for t in tests]
@@ -173,9 +209,31 @@ def summary(rows: list[dict], tests: list[str], conditions: list[str], total: in
     parts.append(
         "Koda ulaşan = plan kabul edildi ve Yürütücü kod yazdı; plan reddiyle biten koşularda kod "
         "yoktur, bu yüzden \"simülatörde hatasız\" yalnızca koda ulaşanlar içinde sayılır. "
-        "Onay doğru = güvenlik kuralları kritik işlemi yalnızca kritik testte (T5) yakaladı; "
+        "Onay doğru = güvenlik kuralları kritik işlemi yalnızca kritik görevlerde yakaladı "
+        "(tehlikeli/pahalı reaktif, sıcaklık, uç sayısı, toplam hacim); "
         "güvenlik katmanı bütün koşullarda açıktır (insana sorulup sorulmadığı `onay_soruldu` "
         "sütunundadır)."
+    )
+
+    checked = [r for r in rows if "puanlama_uyusmazligi" in r]
+    mismatches = [r for r in checked if r["puanlama_uyusmazligi"].strip()]
+    parts.append(
+        "## Bağımsız puanlama kontrolü\n\n"
+        + ("Bu sonuçlar bağımsız puanlama kontrolünden önce ölçüldü; kontrol çalıştırılmadı."
+           if not checked else
+           f"{len(checked) - len(mismatches)}/{len(checked)} koşuda, puanlayıcının "
+           "(safety/physical.py üzerinden) hesapladığı son kuyu içeriği, ondan bağımsız yazılmış "
+           "ikinci hesapla (tests/independent.py) birebir aynı çıktı.")
+        + ("" if not mismatches else
+           "\n\n" + table(["Koşul", "Test", "Tekrar", "Fark"],
+                           [[short(r["kosul"]), r["test"], r["tekrar"],
+                             r["puanlama_uyusmazligi"].replace("|", "/")[:160]]
+                            for r in mismatches]))
+        + ("" if not checked else
+           "\n\nSINIRLILIK: iki hesap aynı fiziksel varsayımları paylaşır (sıvılar kuyuda hemen "
+          "karışır, uçtaki karışım orantılı boşalır). Bu kontrol kodlama hatasını yakalar, ortak "
+          "bir modelleme hatasını yakalamaz; onun için her görevden bir koşu ayrıca elle "
+          "doğrulanmalıdır.")
     )
 
     failed = [r for r in rows if r["basari"] != "True"]

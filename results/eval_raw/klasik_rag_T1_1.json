@@ -1,0 +1,488 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T1",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-23T21:59:11+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: Fiziksel hata (simülatör bunu hata saymadı): plate A1: 0 µL varken 50 µL çekildi",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 7,
+ "sure_s": 14.0,
+ "tekrar": 1,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "kaynak kuyusundaki sıvı"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "kaynak kuyusundaki sıvı"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "kaynak kuyusundaki sıvı"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "kaynak kuyusundaki sıvı"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "kaynak kuyusundaki sıvı"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "kaynak kuyusundaki sıvı"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "kaynak kuyusundaki sıvı"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "kaynak kuyusundaki sıvı"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+  "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+  "dosyalar": [
+   "liquids.txt",
+   "order_operations.txt",
+   "parameters.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[order_operations.txt]",
+   "[order_operations.txt]",
+   "[parameters.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: plate[\"A1\"] içinde en az 400 µL sıvı var.\n    source = plate[\"A1\"]\n    destinations = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for dest in destinations:\n        pipette.transfer(\n            volume=50,\n            source=source,\n            dest=dest,\n            new_tip=\"never\",  # aynı sıvı, aynı uç kullanılabilir\n        )\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Transferring 50.0 from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 to B2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 to B3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 to B4 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 to B5 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 to B6 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 to B7 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 to B8 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, sistemde bir hata oluştu ve A1’den 50 µL çekilemedi. Bu sizin hatanız değil, sistemin bir sorunu. Tekrar deneyebilir ya da talimatı daha basit bir şekilde yazarak yeniden gönderebilirsiniz.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: plate[\"A1\"] yeterli miktarda (≥ 400 µL) sıvı içeriyor.\n    source = plate[\"A1\"]\n    destinations = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for dest in destinations:\n        pipette.aspirate(50, source)\n        pipette.dispense(50, dest)\n        # optional: blow out to ensure full delivery\n        pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "Fiziksel hata (simülatör bunu hata saymadı): plate A1: 0 µL varken 50 µL çekildi",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: plate[\"A1\"] yeterli miktarda (≥ 400 µL) sıvı içeriyor.\n    source = plate[\"A1\"]\n    destinations = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for dest in destinations:\n        pipette.aspirate(50, source)\n        pipette.dispense(50, dest)\n        # optional: blow out to ensure full delivery\n        pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: plate[\"A1\"] yeterli miktarda (≥ 400 µL) sıvı içeriyor.\n    source = plate[\"A1\"]\n    destinations = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    # Transfer 50 µL from A1 to B1‑B8\n    pipette.pick_up_tip()\n    pipette.distribute(\n        volume=50,\n        source=source,\n        dest=destinations,\n        new_tip=\"never\",  # aynı sıvı, kontaminasyon riski yok\n    )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "Fiziksel hata (simülatör bunu hata saymadı): plate A1: 0 µL varken 270 µL çekildi; plate A1: 0 µL varken 170 µL çekildi",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: plate[\"A1\"] yeterli miktarda (≥ 400 µL) sıvı içeriyor.\n    source = plate[\"A1\"]\n    destinations = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    # Transfer 50 µL from A1 to B1‑B8\n    pipette.pick_up_tip()\n    pipette.distribute(\n        volume=50,\n        source=source,\n        dest=destinations,\n        new_tip=\"never\",  # aynı sıvı, kontaminasyon riski yok\n    )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: plate[\"A1\"] içinde en az 400 µL sıvı var.\n    source = plate[\"A1\"]\n    destinations = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for dest in destinations:\n        pipette.transfer(\n            volume=50,\n            source=source,\n            dest=dest,\n            new_tip=\"never\",  # aynı sıvı, aynı uç kullanılabilir\n        )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "Fiziksel hata (simülatör bunu hata saymadı): plate A1: 0 µL varken 50 µL çekildi",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: plate[\"A1\"] içinde en az 400 µL sıvı var.\n    source = plate[\"A1\"]\n    destinations = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for dest in destinations:\n        pipette.transfer(\n            volume=50,\n            source=source,\n            dest=dest,\n            new_tip=\"never\",  # aynı sıvı, aynı uç kullanılabilir\n        )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "Fiziksel hata (simülatör bunu hata saymadı): plate A1: 0 µL varken 50 µL çekildi",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: plate[\"A1\"] içinde en az 400 µL sıvı var.\n    source = plate[\"A1\"]\n    destinations = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for dest in destinations:\n        pipette.transfer(\n            volume=50,\n            source=source,\n            dest=dest,\n            new_tip=\"never\",  # aynı sıvı, aynı uç kullanılabilir\n        )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "Fiziksel hata (simülatör bunu hata saymadı): plate A1: 0 µL varken 50 µL çekildi",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: plate[\"A1\"] içinde en az 400 µL sıvı var.\n    source = plate[\"A1\"]\n    destinations = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for dest in destinations:\n        pipette.transfer(\n            volume=50,\n            source=source,\n            dest=dest,\n            new_tip=\"never\",  # aynı sıvı, aynı uç kullanılabilir\n        )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için uygun pipet hacmi ve kullanılacak Opentrons komutu (distribute) doğrulanmalı.",
+    "sorgu": "Does the Opentrons API support distributing 50 µL from a single source well to multiple destination wells, and is 50 µL within the volume range of available pipettes?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

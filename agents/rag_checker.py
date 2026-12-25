@@ -30,7 +30,7 @@ import lab_config as lab
 from conditions import components
 from llm import ask
 from rag.retriever import build_query, search
-from safety.physical import check_plan, describe_contents
+from safety.physical import check_plan, describe_contents_detailed
 
 PHYSICAL_SOURCE = "[fiziksel denetim]"
 OFF = "doğrulama kapalı"
@@ -60,7 +60,7 @@ def rag_check_node(state: dict) -> dict:
         }
         return state
     if contents is not None:
-        state["plan_icerigi"] = describe_contents(contents)
+        state["plan_icerigi"] = describe_contents_detailed(contents)
 
     request = state["rag_istegi"]
     if not parts["rag"]:
@@ -177,13 +177,27 @@ REDDETME:
   Yürütücü bunları transfer/mix gibi komutlara çevirir. Komut adı yüzünden reddetme
   (değerlendirmede doğru bir plan "karistir diye komut yok" denerek reddedildi).
 
-KONTROLLER (önce bunu yap): Kuyuların plan sonundaki içeriği sana HESAPLANMIŞ olarak
-verilir ("PLAN SONUNDA KUYULAR"); bu sayılar doğrudur, kendin yeniden toplama.
-Talimattaki HER sayısal hedefi (son hacim, oran, aktarılacak hacim, kuyu sayısı, hangi
-kuyular) ayrı bir madde olarak "kontroller" listesine yaz ve hesaplanan değerle
-karşılaştır. Kuyu kuyu bak: hedef "her kuyu" diyorsa tek bir kuyunun tutmaması yeter.
+KONTROLLER (önce bunu yap): Kuyuların plan sonundaki içeriği, her reaktifin ORANI ve
+genel TOPLAM sana HESAPLANMIŞ olarak verilir ("PLAN SONUNDA KUYULAR"). Talimattaki HER
+sayısal hedefi (son hacim, oran, aktarılacak hacim, kuyu sayısı, hangi kuyular) ayrı bir
+madde olarak "kontroller" listesine yaz ve verilen değerle karşılaştır. Kuyu kuyu bak:
+hedef "her kuyu" diyorsa tek bir kuyunun tutmaması yeter.
 Örnek: {{"istenen": "her kuyunun son hacmi 100 µL", "planda": "A1-A7: 50 µL, A8: 100 µL",
 "tutuyor": false}}. Talimatta sayısal hedef yoksa boş liste ver.
+
+HESAP YAPMA: Bölme, çarpma, yüzde ve toplama işlemlerini SEN yapma; hepsi yukarıdaki
+listede hazır verilir ("oranlar:" ve "TOPLAM:" satırları). Yalnızca verilen sayıyla
+talimattaki hedefi karşılaştır. Bir hedefi denetlemek için gereken sayı listede YOKSA,
+kendin hesaplamaya çalışma: o maddeyi "tutuyor": true bırak ve gerekçende hesaplanmadığını
+yaz. (Elle yapılan hesaplar değerlendirmede yanlış çıktı ve doğru planlar reddedildi.)
+
+TALİMATTAKİ SAYILAR DENEYİ ANLATIR, PLANIN ADIM SAYISINI DEĞİL. "8 adımlı seri dilüsyon"
+demek, plakada sırayla 8 kuyunun seyreltilmesi demektir; planın kaç satır olduğuyla ilgisi
+yoktur. Bir kuyuyu doldurmak için plan birden çok "aktar" adımı yazabilir, bu normaldir.
+Planın adım sayısını talimattaki sayıyla KARŞILAŞTIRMA ve adım sayısı yüzünden REDDETME
+(değerlendirmede doğru bir plan "8 adım istendi, planda 15 adım var" denerek reddedildi).
+Aynı şekilde "8 kuyu" bir kuyu sayısıdır, "100 µL son hacim" kuyudaki hacimdir: bunları
+yukarıdaki hesaplanmış listeden oku.
 
 VARSAYIMLAR: Talimatı planla karşılaştır. Kullanıcının YAZMADIĞI halde planın seçtiği
 kaynak, hedef, reaktif, hacim ya da kuyu sayısını yaz; her biri tek kısa madde olsun.
@@ -215,6 +229,7 @@ def build_user_prompt(state: dict) -> str:
     contents = state.get("plan_icerigi") or "(hesaplanmadı)"
     return (
         f"TALİMAT:\n{state['talimat']}\n\nPLAN:\n{plan}\n\n"
-        f"PLAN SONUNDA KUYULAR (kodla hesaplandı, reaktif gözleri hariç):\n{contents}"
+        f"PLAN SONUNDA KUYULAR (oranlar ve toplamlar dahil, hepsi kodla hesaplandı; "
+        f"reaktif gözleri hariç):\n{contents}"
         f"{question}\n\nDOKÜMAN PARÇALARI:\n{docs}"
     )

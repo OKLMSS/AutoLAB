@@ -153,12 +153,48 @@ def check_plan(plan: list[dict]) -> tuple[list[str], dict[str, dict[str, float]]
 
 def describe_contents(products: dict[str, dict[str, float]]) -> str:
     """Kuyuların son içeriğini okunur metne çevirir: "plate A1: 100 µL (su 50, boya 50)"."""
+    return "\n".join(content_line(place, content)
+                     for place, content in sorted(products.items())) or "(hiçbir kuyu dolmuyor)"
+
+
+def content_line(place: str, content: dict[str, float]) -> str:
+    parts = ", ".join(
+        f"{reagent_name(well)} {amount:g}"
+        for well, amount in sorted(content.items())
+        if amount > 0.01
+    )
+    return f"{place}: {total(content):g} µL ({parts})"
+
+
+def reagent_name(well: str) -> str:
+    return lab.REAGENTS[well]["name"] if well in lab.REAGENTS else well
+
+
+def describe_contents_detailed(products: dict[str, dict[str, float]]) -> str:
+    """describe_contents + her reaktifin oranı ve genel toplam. HEPSİ KODLA hesaplanır.
+
+    RAG Doğrulayıcı bölme ve çarpma yapmasın diye oranlar burada çıkarılır: dil
+    modelleri "1:2 seyreltme", "1/256", "her kuyuda 100 µL" gibi hedefleri kendi
+    hesaplarıyla karşılaştırırken yanılıyor (60 koşuluk değerlendirmede dört yanlış
+    ret bu yüzden oldu). Satırın başı describe_contents ile aynıdır.
+
+    Örnek satır:
+        plate A1: 100 µL (su 50, kırmızı boya 50) → oranlar: su %50 (1:2), kırmızı boya %50 (1:2)
+    """
     lines = []
     for place, content in sorted(products.items()):
-        parts = ", ".join(
-            f"{lab.REAGENTS[well]['name'] if well in lab.REAGENTS else well} {amount:g}"
+        line = content_line(place, content)
+        amount_total = total(content)
+        shares = ", ".join(
+            f"{reagent_name(well)} %{100 * amount / amount_total:.4g}"
+            f" (1:{amount_total / amount:.4g})"
             for well, amount in sorted(content.items())
             if amount > 0.01
         )
-        lines.append(f"{place}: {total(content):g} µL ({parts})")
-    return "\n".join(lines) or "(hiçbir kuyu dolmuyor)"
+        lines.append(f"{line} → oranlar: {shares}" if shares and amount_total else line)
+    if not lines:
+        return "(hiçbir kuyu dolmuyor)"
+    filled = len(products)
+    moved = sum(total(content) for content in products.values())
+    lines.append(f"TOPLAM: {filled} kuyu doluyor; bu kuyulardaki sıvı {moved:g} µL.")
+    return "\n".join(lines)

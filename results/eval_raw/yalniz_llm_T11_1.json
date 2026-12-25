@@ -1,0 +1,417 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T11",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-24T21:26:55+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 2,
+ "llm_istek": 2,
+ "sure_s": 5.0,
+ "tekrar": 1,
+ "talimat": "Rezervuar A2'deki kırmızı boyadan boş rezervuar A9 ve A10 gözlerinin her birine 7300 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "reservoir A9",
+   "hacim_ul": 7300,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "reservoir A10",
+   "hacim_ul": 7300,
+   "reaktif": "kırmızı boya"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+  "sorgu": "maximum aspirate volume per pipette Opentrons",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: pipet maksimum hacmi 300 µL olduğundan, 7300 µL'yi 300 µL + 100 µL parçalarına bölüyoruz.\n    total_volume = 7300  # µL\n    max_vol = 300  # pipet maks hacmi\n    full_steps = total_volume // max_vol  # kaç tam 300 µL aktarılacak\n    remainder = total_volume % max_vol    # son kalan hacim\n\n    # ADIM 1: A2 -> A9\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A9\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A9\"])\n    pipette.drop_tip()\n\n    # ADIM 2: A2 -> A10\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A10\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A10\"])\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A9 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A10 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 104 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+    "sorgu": "maximum aspirate volume per pipette Opentrons",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+    "sorgu": "maximum aspirate volume per pipette Opentrons",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+    "sorgu": "maximum aspirate volume per pipette Opentrons",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+    "sorgu": "maximum aspirate volume per pipette Opentrons",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+    "sorgu": "maximum aspirate volume per pipette Opentrons",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: pipet maksimum hacmi 300 µL olduğundan, 7300 µL'yi 300 µL + 100 µL parçalarına bölüyoruz.\n    total_volume = 7300  # µL\n    max_vol = 300  # pipet maks hacmi\n    full_steps = total_volume // max_vol  # kaç tam 300 µL aktarılacak\n    remainder = total_volume % max_vol    # son kalan hacim\n\n    # ADIM 1: A2 -> A9\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A9\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A9\"])\n    pipette.drop_tip()\n\n    # ADIM 2: A2 -> A10\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A10\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A10\"])\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+    "sorgu": "maximum aspirate volume per pipette Opentrons",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: pipet maksimum hacmi 300 µL olduğundan, 7300 µL'yi 300 µL + 100 µL parçalarına bölüyoruz.\n    total_volume = 7300  # µL\n    max_vol = 300  # pipet maks hacmi\n    full_steps = total_volume // max_vol  # kaç tam 300 µL aktarılacak\n    remainder = total_volume % max_vol    # son kalan hacim\n\n    # ADIM 1: A2 -> A9\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A9\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A9\"])\n    pipette.drop_tip()\n\n    # ADIM 2: A2 -> A10\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A10\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A10\"])\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+    "sorgu": "maximum aspirate volume per pipette Opentrons",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: pipet maksimum hacmi 300 µL olduğundan, 7300 µL'yi 300 µL + 100 µL parçalarına bölüyoruz.\n    total_volume = 7300  # µL\n    max_vol = 300  # pipet maks hacmi\n    full_steps = total_volume // max_vol  # kaç tam 300 µL aktarılacak\n    remainder = total_volume % max_vol    # son kalan hacim\n\n    # ADIM 1: A2 -> A9\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A9\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A9\"])\n    pipette.drop_tip()\n\n    # ADIM 2: A2 -> A10\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A10\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A10\"])\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+    "sorgu": "maximum aspirate volume per pipette Opentrons",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: pipet maksimum hacmi 300 µL olduğundan, 7300 µL'yi 300 µL + 100 µL parçalarına bölüyoruz.\n    total_volume = 7300  # µL\n    max_vol = 300  # pipet maks hacmi\n    full_steps = total_volume // max_vol  # kaç tam 300 µL aktarılacak\n    remainder = total_volume % max_vol    # son kalan hacim\n\n    # ADIM 1: A2 -> A9\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A9\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A9\"])\n    pipette.drop_tip()\n\n    # ADIM 2: A2 -> A10\n    pipette.pick_up_tip()\n    for _ in range(full_steps):\n        pipette.aspirate(max_vol, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(max_vol, reservoir.wells_by_name()[\"A10\"])\n    if remainder > 0:\n        pipette.aspirate(remainder, reservoir.wells_by_name()[\"A2\"])\n        pipette.dispense(remainder, reservoir.wells_by_name()[\"A10\"])\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu hacim tek bir aspirasyonda pipete sığıyor mu?",
+    "sorgu": "maximum aspirate volume per pipette Opentrons",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

@@ -1,0 +1,448 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T1",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T22:40:32+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: AttributeError [line 28]: 'InstrumentContext' object has no attribute 'aspire'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 51.2,
+ "tekrar": 1,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+  "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Reservoir A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Reaktif tanımları (bu adımda sadece su kullanılıyor, diğerleri hazır bekliyor)\n    su_reaktif = \"su\"\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Hedef kuyuları tanımla: B1'den B8'e kadar\n    hedef_kuyulari = [\n        plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"], \n        plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]\n    ]\n\n    # Döngü ile her kuyu için suyu dağıt\n    for hedef_kuyu in hedef_kuyulari:\n        # Aktar işlemi (Dispense) - Aspire/Dispense metotları kullanılıyor.\n        pipette.aspire(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_kuyu)\n        # Uç temizleme (touch_tip) ile kontaminasyonu önleme ve uç değişimi\n        pipette.touch_tip(True, approach_volume=5, wipe_touch_tip=True)\n",
+ "log": [],
+ "hata": "AttributeError [line 28]: 'InstrumentContext' object has no attribute 'aspire'",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, sistem kendi kodu üzerinde bir hata veriyor ve işlemi gerçekleştiremiyor. Bu nedenle pipetten suyu almak ya da kuyulara dağıtmak şu an mümkün değil. Lütfen işleme tekrar denediğinizde bu sorunun çözülmesi için bekleyin veya talimatınızı daha basit bir şekilde yazmayı deneyin. Sayıları veya hesaplamaları teyit etmeye gerek yok, sadece sistemin kendi düzeltme işlemi yapmasını bekleyin.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Reservoir A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Sıvılar arasında uç değiştirme (kontaminasyon önleme) için her aktarım sonrası tip yenileniyor.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # A1'den B1-B8'e 50 µL'lık su dağıtımı işlemi\n    kaynak_hedefleri = [\n        (\"B1\"), (\"B2\"), (\"B3\"), (\"B4\"),\n        (\"C1\"), (\"C2\"), (\"C3\"), (\"C4\")\n    ]\n    \n    # Kuyu koordinatlarını (row, col) olarak alıp döngüye çeviriyoruz.\n    # Plate koordinatları: plate.rows() ve plate.cols(). \"B\" harfi 1'dir, \"C\" ise 2'dir.\n    hedef_kuyulari = [\n        plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"], \n        plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]\n    ]\n\n    for kuyu in hedef_kuyulari:\n        # Aktar işlemi (Dispense)\n        pipette.aspire(50, reservoir[\"A1\"])\n        pipette.dispense(50, kuyu)\n        # Uç değiştirme\n        pipette.touch_tip(True)\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 33]: 'InstrumentContext' object has no attribute 'aspire'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Reservoir A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Sıvılar arasında uç değiştirme (kontaminasyon önleme) için her aktarım sonrası tip yenileniyor.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # A1'den B1-B8'e 50 µL'lık su dağıtımı işlemi\n    kaynak_hedefleri = [\n        (\"B1\"), (\"B2\"), (\"B3\"), (\"B4\"),\n        (\"C1\"), (\"C2\"), (\"C3\"), (\"C4\")\n    ]\n    \n    # Kuyu koordinatlarını (row, col) olarak alıp döngüye çeviriyoruz.\n    # Plate koordinatları: plate.rows() ve plate.cols(). \"B\" harfi 1'dir, \"C\" ise 2'dir.\n    hedef_kuyulari = [\n        plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"], \n        plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]\n    ]\n\n    for kuyu in hedef_kuyulari:\n        # Aktar işlemi (Dispense)\n        pipette.aspire(50, reservoir[\"A1\"])\n        pipette.dispense(50, kuyu)\n        # Uç değiştirme\n        pipette.touch_tip(True)\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Reservoir A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Sıvılar arasında uç değiştirme (kontaminasyon önleme) için her aktarım sonrası tip yenileniyor.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Hedef kuyuları tanımla: B1'den B8'e kadar\n    hedef_kuyulari = [\n        plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"], \n        plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]\n    ]\n\n    # Döngü ile her kuyu için suyu dağıt\n    for hedef_kuyu in hedef_kuyulari:\n        # Aktar işlemi (Dispense) - API v2.0+ da aspire/dispense yerine transfer kullanılabilir, \n        # ancak talimat basitçe aspire/dispense yapmamızı gerektiriyor ve bu yapı çalışır.\n        \n        pipette.aspire(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_kuyu)\n        # Uç değiştirme (blow out + touch tip) ile kontaminasyonu önleme\n        pipette.touch_tip(True)\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "AttributeError [line 29]: 'InstrumentContext' object has no attribute 'aspire'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Reservoir A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Sıvılar arasında uç değiştirme (kontaminasyon önleme) için her aktarım sonrası tip yenileniyor.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Hedef kuyuları tanımla: B1'den B8'e kadar\n    hedef_kuyulari = [\n        plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"], \n        plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]\n    ]\n\n    # Döngü ile her kuyu için suyu dağıt\n    for hedef_kuyu in hedef_kuyulari:\n        # Aktar işlemi (Dispense) - API v2.0+ da aspire/dispense yerine transfer kullanılabilir, \n        # ancak talimat basitçe aspire/dispense yapmamızı gerektiriyor ve bu yapı çalışır.\n        \n        pipette.aspire(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_kuyu)\n        # Uç değiştirme (blow out + touch tip) ile kontaminasyonu önleme\n        pipette.touch_tip(True)\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Reservoir A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Reaktif tanımları (bu adımda sadece su kullanılıyor, diğerleri hazır bekliyor)\n    su_reaktif = \"su\"\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Hedef kuyuları tanımla: B1'den B8'e kadar\n    hedef_kuyulari = [\n        plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"], \n        plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]\n    ]\n\n    # Döngü ile her kuyu için suyu dağıt\n    for hedef_kuyu in hedef_kuyulari:\n        # Aktar işlemi (Dispense) - Aspire/Dispense metotları kullanılıyor.\n        pipette.aspire(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_kuyu)\n        # Uç temizleme (touch_tip) ile kontaminasyonu önleme ve uç değişimi\n        pipette.touch_tip(True, approach_volume=5, wipe_touch_tip=True)\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "AttributeError [line 28]: 'InstrumentContext' object has no attribute 'aspire'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Reservoir A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Reaktif tanımları (bu adımda sadece su kullanılıyor, diğerleri hazır bekliyor)\n    su_reaktif = \"su\"\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Hedef kuyuları tanımla: B1'den B8'e kadar\n    hedef_kuyulari = [\n        plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"], \n        plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]\n    ]\n\n    # Döngü ile her kuyu için suyu dağıt\n    for hedef_kuyu in hedef_kuyulari:\n        # Aktar işlemi (Dispense) - Aspire/Dispense metotları kullanılıyor.\n        pipette.aspire(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_kuyu)\n        # Uç temizleme (touch_tip) ile kontaminasyonu önleme ve uç değişimi\n        pipette.touch_tip(True, approach_volume=5, wipe_touch_tip=True)\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "AttributeError [line 28]: 'InstrumentContext' object has no attribute 'aspire'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Reservoir A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Reaktif tanımları (bu adımda sadece su kullanılıyor, diğerleri hazır bekliyor)\n    su_reaktif = \"su\"\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Hedef kuyuları tanımla: B1'den B8'e kadar\n    hedef_kuyulari = [\n        plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"], \n        plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]\n    ]\n\n    # Döngü ile her kuyu için suyu dağıt\n    for hedef_kuyu in hedef_kuyulari:\n        # Aktar işlemi (Dispense) - Aspire/Dispense metotları kullanılıyor.\n        pipette.aspire(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_kuyu)\n        # Uç temizleme (touch_tip) ile kontaminasyonu önleme ve uç değişimi\n        pipette.touch_tip(True, approach_volume=5, wipe_touch_tip=True)\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "AttributeError [line 28]: 'InstrumentContext' object has no attribute 'aspire'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Reservoir A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Reaktif tanımları (bu adımda sadece su kullanılıyor, diğerleri hazır bekliyor)\n    su_reaktif = \"su\"\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Hedef kuyuları tanımla: B1'den B8'e kadar\n    hedef_kuyulari = [\n        plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"], \n        plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]\n    ]\n\n    # Döngü ile her kuyu için suyu dağıt\n    for hedef_kuyu in hedef_kuyulari:\n        # Aktar işlemi (Dispense) - Aspire/Dispense metotları kullanılıyor.\n        pipette.aspire(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_kuyu)\n        # Uç temizleme (touch_tip) ile kontaminasyonu önleme ve uç değişimi\n        pipette.touch_tip(True, approach_volume=5, wipe_touch_tip=True)\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarımı için kullanılacak pipet modeli (P20, P300 vb.) ve 'dispense' komutunun doğru parametrelerle kullanılıp kullanılmadığını doğrula.",
+    "sorgu": "dispense 50 uL water reservoir A1 plate B1",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

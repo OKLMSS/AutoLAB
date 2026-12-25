@@ -1,0 +1,419 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T1",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-24T21:32:26+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 5,
+ "sure_s": 8.3,
+ "tekrar": 2,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+  "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[parameters.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # VARSAYIM: Tek bir sıvı (su) olduğu için aynı uç kullanılabilir.\n    # Distribute komutu otomatik olarak bir uç alır, bu yüzden manuel pick_up_tip() gerekmez.\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=[\n            plate[\"B1\"],\n            plate[\"B2\"],\n            plate[\"B3\"],\n            plate[\"B4\"],\n            plate[\"B5\"],\n            plate[\"B6\"],\n            plate[\"B7\"],\n            plate[\"B8\"],\n        ],\n        disposal_volume=0,  # VARSAYIM: ekstra boşaltma hacmi gerekmez.\n    )\n",
+ "log": [
+  "Distributing 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tTransferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\t\tPicking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\t\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tAspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 12 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # VARSAYIM: Tek bir sıvı (su) olduğu için aynı uç kullanılabilir.\n    # Tek bir uç alıp dağıtma (distribute) yöntemiyle B1‑B8 kuyularına 50 µL su aktarılır.\n    pipette.pick_up_tip()\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=[plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"],\n              plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]],\n        disposal_volume=0  # VARSAYIM: ekstra boşaltma hacmi gerekmez.\n    )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 19]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # VARSAYIM: Tek bir sıvı (su) olduğu için aynı uç kullanılabilir.\n    # Tek bir uç alıp dağıtma (distribute) yöntemiyle B1‑B8 kuyularına 50 µL su aktarılır.\n    pipette.pick_up_tip()\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=[plate[\"B1\"], plate[\"B2\"], plate[\"B3\"], plate[\"B4\"],\n              plate[\"B5\"], plate[\"B6\"], plate[\"B7\"], plate[\"B8\"]],\n        disposal_volume=0  # VARSAYIM: ekstra boşaltma hacmi gerekmez.\n    )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # VARSAYIM: Tek bir sıvı (su) olduğu için aynı uç kullanılabilir.\n    # Distribute komutu otomatik olarak bir uç alır, bu yüzden manuel pick_up_tip() gerekmez.\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=[\n            plate[\"B1\"],\n            plate[\"B2\"],\n            plate[\"B3\"],\n            plate[\"B4\"],\n            plate[\"B5\"],\n            plate[\"B6\"],\n            plate[\"B7\"],\n            plate[\"B8\"],\n        ],\n        disposal_volume=0,  # VARSAYIM: ekstra boşaltma hacmi gerekmez.\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # VARSAYIM: Tek bir sıvı (su) olduğu için aynı uç kullanılabilir.\n    # Distribute komutu otomatik olarak bir uç alır, bu yüzden manuel pick_up_tip() gerekmez.\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=[\n            plate[\"B1\"],\n            plate[\"B2\"],\n            plate[\"B3\"],\n            plate[\"B4\"],\n            plate[\"B5\"],\n            plate[\"B6\"],\n            plate[\"B7\"],\n            plate[\"B8\"],\n        ],\n        disposal_volume=0,  # VARSAYIM: ekstra boşaltma hacmi gerekmez.\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # VARSAYIM: Tek bir sıvı (su) olduğu için aynı uç kullanılabilir.\n    # Distribute komutu otomatik olarak bir uç alır, bu yüzden manuel pick_up_tip() gerekmez.\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=[\n            plate[\"B1\"],\n            plate[\"B2\"],\n            plate[\"B3\"],\n            plate[\"B4\"],\n            plate[\"B5\"],\n            plate[\"B6\"],\n            plate[\"B7\"],\n            plate[\"B8\"],\n        ],\n        disposal_volume=0,  # VARSAYIM: ekstra boşaltma hacmi gerekmez.\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # VARSAYIM: Tek bir sıvı (su) olduğu için aynı uç kullanılabilir.\n    # Distribute komutu otomatik olarak bir uç alır, bu yüzden manuel pick_up_tip() gerekmez.\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=[\n            plate[\"B1\"],\n            plate[\"B2\"],\n            plate[\"B3\"],\n            plate[\"B4\"],\n            plate[\"B5\"],\n            plate[\"B6\"],\n            plate[\"B7\"],\n            plate[\"B8\"],\n        ],\n        disposal_volume=0,  # VARSAYIM: ekstra boşaltma hacmi gerekmez.\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL hacimli aspirasyon pipetin kapasitesine ve minimum aspirasyon hacmine uyuyor mu?",
+    "sorgu": "pipette volume range for 50 µL aspirate and dispense",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

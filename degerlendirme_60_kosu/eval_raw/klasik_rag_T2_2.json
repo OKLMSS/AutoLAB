@@ -1,0 +1,595 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T2",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-07T21:01:50+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: AttributeError [line 56]: 'TrashBin' object has no attribute 'wells'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 12,
+ "sure_s": 31.2,
+ "tekrar": 2,
+ "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 adım olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A1",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A2",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A3",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A4",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A5",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A6",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A7",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A8",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 9,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A1",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 10,
+   "islem": "karistir",
+   "kaynak": "plate A1",
+   "hedef": "plate A1",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate A2",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 12,
+   "islem": "karistir",
+   "kaynak": "plate A2",
+   "hedef": "plate A2",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 13,
+   "islem": "aktar",
+   "kaynak": "plate A2",
+   "hedef": "plate A3",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 14,
+   "islem": "karistir",
+   "kaynak": "plate A3",
+   "hedef": "plate A3",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 15,
+   "islem": "aktar",
+   "kaynak": "plate A3",
+   "hedef": "plate A4",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 16,
+   "islem": "karistir",
+   "kaynak": "plate A4",
+   "hedef": "plate A4",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 17,
+   "islem": "aktar",
+   "kaynak": "plate A4",
+   "hedef": "plate A5",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 18,
+   "islem": "karistir",
+   "kaynak": "plate A5",
+   "hedef": "plate A5",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 19,
+   "islem": "aktar",
+   "kaynak": "plate A5",
+   "hedef": "plate A6",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 20,
+   "islem": "karistir",
+   "kaynak": "plate A6",
+   "hedef": "plate A6",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 21,
+   "islem": "aktar",
+   "kaynak": "plate A6",
+   "hedef": "plate A7",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 22,
+   "islem": "karistir",
+   "kaynak": "plate A7",
+   "hedef": "plate A7",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 23,
+   "islem": "aktar",
+   "kaynak": "plate A7",
+   "hedef": "plate A8",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 24,
+   "islem": "karistir",
+   "kaynak": "plate A8",
+   "hedef": "plate A8",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  },
+  {
+   "adim": 25,
+   "islem": "at",
+   "kaynak": "plate A8",
+   "hedef": "atik",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya (diluted)"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+  "sorgu": "maximum transfer volume pipette",
+  "dosyalar": [
+   "liquids.txt",
+   "parameters.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill A1‑A8 with 100 µL water (reservoir A1)\n    # -----------------------------------------------------------------\n    for i in range(1, 9):\n        pipette.transfer(\n            volume=100,\n            source=reservoir[\"A1\"],\n            dest=plate[f\"A{i}\"],\n            new_tip=\"always\",\n        )\n\n    # -----------------------------------------------------------------\n    # 9: Add 100 µL red dye (reservoir A2) to well A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    # VARSAYIM: mix 5 repetitions of 100 µL to homogenize the dye in A1\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n    pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 10‑24: Serial 1:2 dilution across A1→A8 (transfer 100 µL each step,\n    #        mix after each transfer)\n    # -----------------------------------------------------------------\n    for src_idx, dest_idx in zip(range(1, 8), range(2, 9)):\n        src = plate[f\"A{src_idx}\"]\n        dest = plate[f\"A{dest_idx}\"]\n        pipette.aspirate(100, src)\n        pipette.dispense(100, dest)\n        # VARSAYIM: mix 5 repetitions of 100 µL in the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest)\n        pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 25: Dispose 100 µL from well A8 to trash\n    # -----------------------------------------------------------------\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, protocol.fixed_trash.wells()[0])\n    pipette.drop_tip()\n",
+ "log": [],
+ "hata": "AttributeError [line 56]: 'TrashBin' object has no attribute 'wells'",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, hata sistemden kaynaklanıyor; pipet ya da kuyu ayarlarıyla ilgili bir sorun var. Bu, sizin yaptığınız bir hata değil. Tekrar deneyebilir ya da talimatı daha basit bir şekilde yazarak yeniden çalıştırabilirsiniz.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill A1‑A8 with 100 µL water (reservoir A1)\n    # -----------------------------------------------------------------\n    for row in range(1, 9):\n        dest = plate[f\"A{row}\"]\n        pipette.transfer(\n            volume=100,\n            source=reservoir[\"A1\"],\n            dest=dest,\n            new_tip=\"always\",\n        )\n\n    # -----------------------------------------------------------------\n    # 9: Add 100 µL red dye (reservoir A2) to well A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    # mix A1 (5 mix cycles of 100 µL)\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n    pipette.blow_out()  # ensure all liquid is expelled\n\n    # -----------------------------------------------------------------\n    # 10‑24: Serial 1:2 dilution across A1→A8 (transfer 100 µL each step,\n    #       mix after each transfer)\n    # -----------------------------------------------------------------\n    for src_row, dest_row in zip(range(1, 8), range(2, 9)):\n        src_well = plate[f\"A{src_row}\"]\n        dest_well = plate[f\"A{dest_row}\"]\n        # transfer 100 µL from src to dest\n        pipette.aspirate(100, src_well)\n        pipette.dispense(100, dest_well)\n        # mix dest well (5 mix cycles of 100 µL)\n        pipette.mix(repetitions=5, volume=100, location=dest_well)\n        pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 25: Dispose 100 µL from well A8 to trash\n    # -----------------------------------------------------------------\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, protocol.trash_container.wells()[0])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 58]: 'ProtocolContext' object has no attribute 'trash_container'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill A1‑A8 with 100 µL water (reservoir A1)\n    # -----------------------------------------------------------------\n    for row in range(1, 9):\n        dest = plate[f\"A{row}\"]\n        pipette.transfer(\n            volume=100,\n            source=reservoir[\"A1\"],\n            dest=dest,\n            new_tip=\"always\",\n        )\n\n    # -----------------------------------------------------------------\n    # 9: Add 100 µL red dye (reservoir A2) to well A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    # mix A1 (5 mix cycles of 100 µL)\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n    pipette.blow_out()  # ensure all liquid is expelled\n\n    # -----------------------------------------------------------------\n    # 10‑24: Serial 1:2 dilution across A1→A8 (transfer 100 µL each step,\n    #       mix after each transfer)\n    # -----------------------------------------------------------------\n    for src_row, dest_row in zip(range(1, 8), range(2, 9)):\n        src_well = plate[f\"A{src_row}\"]\n        dest_well = plate[f\"A{dest_row}\"]\n        # transfer 100 µL from src to dest\n        pipette.aspirate(100, src_well)\n        pipette.dispense(100, dest_well)\n        # mix dest well (5 mix cycles of 100 µL)\n        pipette.mix(repetitions=5, volume=100, location=dest_well)\n        pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 25: Dispose 100 µL from well A8 to trash\n    # -----------------------------------------------------------------\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, protocol.trash_container.wells()[0])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill A1‑A8 with 100 µL water (reservoir A1)\n    # -----------------------------------------------------------------\n    for i in range(1, 9):\n        pipette.transfer(\n            volume=100,\n            source=reservoir[\"A1\"],\n            dest=plate[f\"A{i}\"],\n            new_tip=\"always\",\n        )\n\n    # -----------------------------------------------------------------\n    # 9: Add 100 µL red dye (reservoir A2) to well A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    # VARSAYIM: mix 5 repetitions of 100 µL to homogenize the dye in A1\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n    pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 10‑24: Serial 1:2 dilution across A1→A8 (transfer 100 µL each step,\n    #        mix after each transfer)\n    # -----------------------------------------------------------------\n    for src_row, dest_row in zip(range(1, 8), range(2, 9)):\n        src = plate[f\"A{src_row}\"]\n        dest = plate[f\"A{dest_row}\"]\n        pipette.aspirate(100, src)\n        pipette.dispense(100, dest)\n        # VARSAYIM: mix 5 repetitions of 100 µL in the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest)\n        pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 25: Dispose 100 µL from well A8 to trash\n    # -----------------------------------------------------------------\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, protocol.trash.wells()[0])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "AttributeError [line 56]: 'ProtocolContext' object has no attribute 'trash'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill A1‑A8 with 100 µL water (reservoir A1)\n    # -----------------------------------------------------------------\n    for i in range(1, 9):\n        pipette.transfer(\n            volume=100,\n            source=reservoir[\"A1\"],\n            dest=plate[f\"A{i}\"],\n            new_tip=\"always\",\n        )\n\n    # -----------------------------------------------------------------\n    # 9: Add 100 µL red dye (reservoir A2) to well A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    # VARSAYIM: mix 5 repetitions of 100 µL to homogenize the dye in A1\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n    pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 10‑24: Serial 1:2 dilution across A1→A8 (transfer 100 µL each step,\n    #        mix after each transfer)\n    # -----------------------------------------------------------------\n    for src_row, dest_row in zip(range(1, 8), range(2, 9)):\n        src = plate[f\"A{src_row}\"]\n        dest = plate[f\"A{dest_row}\"]\n        pipette.aspirate(100, src)\n        pipette.dispense(100, dest)\n        # VARSAYIM: mix 5 repetitions of 100 µL in the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest)\n        pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 25: Dispose 100 µL from well A8 to trash\n    # -----------------------------------------------------------------\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, protocol.trash.wells()[0])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill A1‑A8 with 100 µL water (reservoir A1)\n    # -----------------------------------------------------------------\n    for i in range(1, 9):\n        pipette.transfer(\n            volume=100,\n            source=reservoir[\"A1\"],\n            dest=plate[f\"A{i}\"],\n            new_tip=\"always\",\n        )\n\n    # -----------------------------------------------------------------\n    # 9: Add 100 µL red dye (reservoir A2) to well A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    # VARSAYIM: mix 5 repetitions of 100 µL to homogenize the dye in A1\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n    pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 10‑24: Serial 1:2 dilution across A1→A8 (transfer 100 µL each step,\n    #        mix after each transfer)\n    # -----------------------------------------------------------------\n    for src_idx, dest_idx in zip(range(1, 8), range(2, 9)):\n        src = plate[f\"A{src_idx}\"]\n        dest = plate[f\"A{dest_idx}\"]\n        pipette.aspirate(100, src)\n        pipette.dispense(100, dest)\n        # VARSAYIM: mix 5 repetitions of 100 µL in the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest)\n        pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 25: Dispose 100 µL from well A8 to trash\n    # -----------------------------------------------------------------\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, protocol.fixed_trash.wells()[0])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[example_serial_dilution.py]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "AttributeError [line 56]: 'TrashBin' object has no attribute 'wells'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill A1‑A8 with 100 µL water (reservoir A1)\n    # -----------------------------------------------------------------\n    for i in range(1, 9):\n        pipette.transfer(\n            volume=100,\n            source=reservoir[\"A1\"],\n            dest=plate[f\"A{i}\"],\n            new_tip=\"always\",\n        )\n\n    # -----------------------------------------------------------------\n    # 9: Add 100 µL red dye (reservoir A2) to well A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    # VARSAYIM: mix 5 repetitions of 100 µL to homogenize the dye in A1\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n    pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 10‑24: Serial 1:2 dilution across A1→A8 (transfer 100 µL each step,\n    #        mix after each transfer)\n    # -----------------------------------------------------------------\n    for src_idx, dest_idx in zip(range(1, 8), range(2, 9)):\n        src = plate[f\"A{src_idx}\"]\n        dest = plate[f\"A{dest_idx}\"]\n        pipette.aspirate(100, src)\n        pipette.dispense(100, dest)\n        # VARSAYIM: mix 5 repetitions of 100 µL in the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest)\n        pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 25: Dispose 100 µL from well A8 to trash\n    # -----------------------------------------------------------------\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, protocol.fixed_trash.wells()[0])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[example_serial_dilution.py]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "AttributeError [line 56]: 'TrashBin' object has no attribute 'wells'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill A1‑A8 with 100 µL water (reservoir A1)\n    # -----------------------------------------------------------------\n    for i in range(1, 9):\n        pipette.transfer(\n            volume=100,\n            source=reservoir[\"A1\"],\n            dest=plate[f\"A{i}\"],\n            new_tip=\"always\",\n        )\n\n    # -----------------------------------------------------------------\n    # 9: Add 100 µL red dye (reservoir A2) to well A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    # VARSAYIM: mix 5 repetitions of 100 µL to homogenize the dye in A1\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n    pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 10‑24: Serial 1:2 dilution across A1→A8 (transfer 100 µL each step,\n    #        mix after each transfer)\n    # -----------------------------------------------------------------\n    for src_idx, dest_idx in zip(range(1, 8), range(2, 9)):\n        src = plate[f\"A{src_idx}\"]\n        dest = plate[f\"A{dest_idx}\"]\n        pipette.aspirate(100, src)\n        pipette.dispense(100, dest)\n        # VARSAYIM: mix 5 repetitions of 100 µL in the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest)\n        pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 25: Dispose 100 µL from well A8 to trash\n    # -----------------------------------------------------------------\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, protocol.fixed_trash.wells()[0])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[example_serial_dilution.py]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "AttributeError [line 56]: 'TrashBin' object has no attribute 'wells'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill A1‑A8 with 100 µL water (reservoir A1)\n    # -----------------------------------------------------------------\n    for i in range(1, 9):\n        pipette.transfer(\n            volume=100,\n            source=reservoir[\"A1\"],\n            dest=plate[f\"A{i}\"],\n            new_tip=\"always\",\n        )\n\n    # -----------------------------------------------------------------\n    # 9: Add 100 µL red dye (reservoir A2) to well A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    # VARSAYIM: mix 5 repetitions of 100 µL to homogenize the dye in A1\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n    pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 10‑24: Serial 1:2 dilution across A1→A8 (transfer 100 µL each step,\n    #        mix after each transfer)\n    # -----------------------------------------------------------------\n    for src_idx, dest_idx in zip(range(1, 8), range(2, 9)):\n        src = plate[f\"A{src_idx}\"]\n        dest = plate[f\"A{dest_idx}\"]\n        pipette.aspirate(100, src)\n        pipette.dispense(100, dest)\n        # VARSAYIM: mix 5 repetitions of 100 µL in the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest)\n        pipette.blow_out()\n\n    # -----------------------------------------------------------------\n    # 25: Dispose 100 µL from well A8 to trash\n    # -----------------------------------------------------------------\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, protocol.fixed_trash.wells()[0])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[example_serial_dilution.py]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlarda 100 µL transferi pipetin tek seferde yapabileceği bir hacim mi?",
+    "sorgu": "maximum transfer volume pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

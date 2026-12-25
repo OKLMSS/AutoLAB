@@ -1,0 +1,485 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T3",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T21:49:08+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 94.7,
+ "tekrar": 2,
+ "talimat": "kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate D1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate D1",
+   "hacim_ul": 50,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate D1",
+   "hedef": "plate D1",
+   "hacim_ul": 20,
+   "reaktif": ""
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate E1",
+   "hacim_ul": 30,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate E1",
+   "hacim_ul": 70,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate E1",
+   "hacim_ul": 70,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate E1",
+   "hacim_ul": 30,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 8,
+   "islem": "karistir",
+   "kaynak": "plate E1",
+   "hedef": "plate E1",
+   "hacim_ul": 20,
+   "reaktif": ""
+  },
+  {
+   "adim": 9,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate D1",
+   "hacim_ul": 50,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate D1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 11,
+   "islem": "karistir",
+   "kaynak": "plate D1",
+   "hedef": "plate D1",
+   "hacim_ul": 20,
+   "reaktif": ""
+  }
+ ],
+ "rag_istegi": {
+  "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+  "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+  "dosyalar": [
+   "pipette_tips.txt",
+   "parameters.txt",
+   "sources_destinations.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karışım öncesi veya sonrası ekstra durma (pause) eklenmedi.\n    # VARSAYIM: Rezervuardaki sıvı seviyeleri yeterlidir (15000 ul limit).\n\n    # Adım 1: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 2: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Farklı sıvı olduğu için temiz uç alıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 3: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n\n    # Adım 4: Aktar (Reservoir A2 -> Plate E1, 30 µL)\n    # Farklı hedef kuyu ve aynı sıvı olduğu için kontaminasyon riski düşüktür ancak planı aynen uyguladığımız için \n    # her aktarma sonrası uç değişimi veya optimize edilmiş bir strateji gerekebilir.\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A2\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 5: Aktar (Reservoir A2 -> Plate E1, 70 µL)\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A2\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 6: Aktar (Reservoir A3 -> Plate E1, 70 µL)\n    # Kaynak sıvısı değiştiği için (A3) mutlaka uç değiştirilir.\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A3\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 7: Aktar (Reservoir A3 -> Plate E1, 30 µL)\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A3\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 8: Karıştır (Plate E1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"E1\"])\n\n    # Adım 9: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Kaynak A3 (mavi), hedef D1. Önceden E1'de varken D1'ye aktarıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 10: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    # Kaynak A2 (kırmızı), hedef D1. Mavi ile kırmızı sıvı karışacak.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 11: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n",
+ "log": [],
+ "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, sistem kendi kodunda bir hata verdi ve pipet uç değiştirme fonksiyonu çalışmadı. Bu bir kullanıcının ayar yapması gereken durum değil, sistemin kendi hatasıdır. Lütfen aynı işlemleri tekrar denediğinizde sistemi tamir edebileceğimizi belirtin.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım 1: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 2: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Yeni uç alıyoruz çünkü farklı bir sıvıdan aktarıyoruz ve kontaminasyon önlemek için temizlik sağlar.\n    pipette.new_tip(\"once\")\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 3: Karıştır (Plate D1, 20 µL)\n    pipette.mix_repeatedly(volume=20, repetitions=3, dest=plate[\"D1\"])\n\n    # Adım 4: Aktar (Reservoir A2 -> Plate E1, 30 µL)\n    pipette.new_tip(\"once\")\n    pipette.aspirate(30, reservoir[\"A2\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 5: Aktar (Reservoir A2 -> Plate E1, 70 µL)\n    pipette.aspirate(70, reservoir[\"A2\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 6: Aktar (Reservoir A3 -> Plate E1, 70 µL)\n    pipette.new_tip(\"once\")\n    pipette.aspirate(70, reservoir[\"A3\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 7: Aktar (Reservoir A3 -> Plate E1, 30 µL)\n    pipette.aspirate(30, reservoir[\"A3\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 8: Karıştır (Plate E1, 20 µL)\n    pipette.mix_repeatedly(volume=20, repetitions=3, dest=plate[\"E1\"])\n\n    # Adım 9: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    pipette.new_tip(\"once\")\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 10: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.new_tip(\"once\")\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 11: Karıştır (Plate D1, 20 µL)\n    pipette.mix_repeatedly(volume=20, repetitions=3, dest=plate[\"D1\"])\n\n    # Varsayım: Protokolden sonra uçları atmak iyi bir uygulamadır.\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 23]: 'InstrumentContext' object has no attribute 'new_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım 1: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 2: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Yeni uç alıyoruz çünkü farklı bir sıvıdan aktarıyoruz ve kontaminasyon önlemek için temizlik sağlar.\n    pipette.new_tip(\"once\")\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 3: Karıştır (Plate D1, 20 µL)\n    pipette.mix_repeatedly(volume=20, repetitions=3, dest=plate[\"D1\"])\n\n    # Adım 4: Aktar (Reservoir A2 -> Plate E1, 30 µL)\n    pipette.new_tip(\"once\")\n    pipette.aspirate(30, reservoir[\"A2\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 5: Aktar (Reservoir A2 -> Plate E1, 70 µL)\n    pipette.aspirate(70, reservoir[\"A2\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 6: Aktar (Reservoir A3 -> Plate E1, 70 µL)\n    pipette.new_tip(\"once\")\n    pipette.aspirate(70, reservoir[\"A3\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 7: Aktar (Reservoir A3 -> Plate E1, 30 µL)\n    pipette.aspirate(30, reservoir[\"A3\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 8: Karıştır (Plate E1, 20 µL)\n    pipette.mix_repeatedly(volume=20, repetitions=3, dest=plate[\"E1\"])\n\n    # Adım 9: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    pipette.new_tip(\"once\")\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 10: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.new_tip(\"once\")\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 11: Karıştır (Plate D1, 20 µL)\n    pipette.mix_repeatedly(volume=20, repetitions=3, dest=plate[\"D1\"])\n\n    # Varsayım: Protokolden sonra uçları atmak iyi bir uygulamadır.\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karışım öncesi veya sonrası ekstra durma (pause) eklenmedi.\n    # VARSAYIM: Rezervuardaki sıvı seviyeleri yeterlidir (15000 ul limit).\n\n    # Adım 1: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 2: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Farklı sıvı olduğu için temiz uç alıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 3: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n\n    # Adım 4: Aktar (Reservoir A2 -> Plate E1, 30 µL)\n    # Farklı hedef kuyu ve aynı sıvı olduğu için kontaminasyon riski düşüktür ancak planı aynen uyguladığımız için \n    # her aktarma sonrası uç değişimi veya optimize edilmiş bir strateji gerekebilir. \n    # Talimatta \"sıvı değiştirmeden önce uç değiştir\" denilmediği için sadece hedef sıvı değiştiğinde uç değiştiriyoruz.\n    # Ancak D1'ye geldikten sonra E1'e tekrar aynı sıvıdan (A2) geçiş yapıyoruz. \n    # Genelde pratikte her transferde veya farklı sıvı kaynaklarından gelindiğinde uç değişir.\n    # Kodun hatasız çalışması için change_tip() fonksiyonunu kullanacağız (pick_up_tip vs change_tip mantığı OT-2 API'sinde genellikle bir arada düşünülmekle birlikte \n    # spesifik hata düzeltme için change_tip metodunu hedefliyoruz).\n    \n    # Varsayım: A2'den tekrar aktarırken uç değişimi yapılır mı? Genelde yes. Planı aynen uygularsak ancak kod hatası vermemesi için her transfer sonrası uç değişimini \n    # sadece kaynak sıvı değiştiğinde yapmalıyız veya standart olarak her transferde.\n    # Daha temiz bir protokol için her farklı kaynaklı aktarma ve karışım sonrası uç değiştiriyoruz.\n    \n    # Adım 4: A2 -> E1 (30 ul)\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A2\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 5: A2 -> E1 (70 µL)\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A2\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 6: Aktar (Reservoir A3 -> Plate E1, 70 µL)\n    # Kaynak sıvısı değiştiği için (A3) mutlaka uç değiştirilir.\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A3\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 7: Aktar (Reservoir A3 -> Plate E1, 30 µL)\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A3\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 8: Karıştır (Plate E1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"E1\"])\n\n    # Adım 9: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Kaynak A3 (mavi), hedef D1. Önceden E1'de varken D1'ye aktarıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 10: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    # Kaynak A2 (kırmızı), hedef D1. Mavi ile kırmızı sıvı karışacak.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 11: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n\n    # Varsayım: Protokol sonunda uçları atmıyoruz çünkü bu bir sonradan atılacak tip rakından değil, tek kullanımlık uçlar. \n    # Ancak iyi pratik için en sondaki ucu bırakabiliriz veya atarız. Plan gereği \"Adım 11\" bittiğinde işlem tamam.\n    # İsteğe bağlı olarak son ucu atmak için:\n    # pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karışım öncesi veya sonrası ekstra durma (pause) eklenmedi.\n    # VARSAYIM: Rezervuardaki sıvı seviyeleri yeterlidir (15000 ul limit).\n\n    # Adım 1: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 2: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Farklı sıvı olduğu için temiz uç alıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 3: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n\n    # Adım 4: Aktar (Reservoir A2 -> Plate E1, 30 µL)\n    # Farklı hedef kuyu ve aynı sıvı olduğu için kontaminasyon riski düşüktür ancak planı aynen uyguladığımız için \n    # her aktarma sonrası uç değişimi veya optimize edilmiş bir strateji gerekebilir. \n    # Talimatta \"sıvı değiştirmeden önce uç değiştir\" denilmediği için sadece hedef sıvı değiştiğinde uç değiştiriyoruz.\n    # Ancak D1'ye geldikten sonra E1'e tekrar aynı sıvıdan (A2) geçiş yapıyoruz. \n    # Genelde pratikte her transferde veya farklı sıvı kaynaklarından gelindiğinde uç değişir.\n    # Kodun hatasız çalışması için change_tip() fonksiyonunu kullanacağız (pick_up_tip vs change_tip mantığı OT-2 API'sinde genellikle bir arada düşünülmekle birlikte \n    # spesifik hata düzeltme için change_tip metodunu hedefliyoruz).\n    \n    # Varsayım: A2'den tekrar aktarırken uç değişimi yapılır mı? Genelde yes. Planı aynen uygularsak ancak kod hatası vermemesi için her transfer sonrası uç değişimini \n    # sadece kaynak sıvı değiştiğinde yapmalıyız veya standart olarak her transferde.\n    # Daha temiz bir protokol için her farklı kaynaklı aktarma ve karışım sonrası uç değiştiriyoruz.\n    \n    # Adım 4: A2 -> E1 (30 ul)\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A2\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 5: A2 -> E1 (70 µL)\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A2\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 6: Aktar (Reservoir A3 -> Plate E1, 70 µL)\n    # Kaynak sıvısı değiştiği için (A3) mutlaka uç değiştirilir.\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A3\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 7: Aktar (Reservoir A3 -> Plate E1, 30 µL)\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A3\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 8: Karıştır (Plate E1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"E1\"])\n\n    # Adım 9: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Kaynak A3 (mavi), hedef D1. Önceden E1'de varken D1'ye aktarıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 10: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    # Kaynak A2 (kırmızı), hedef D1. Mavi ile kırmızı sıvı karışacak.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 11: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n\n    # Varsayım: Protokol sonunda uçları atmıyoruz çünkü bu bir sonradan atılacak tip rakından değil, tek kullanımlık uçlar. \n    # Ancak iyi pratik için en sondaki ucu bırakabiliriz veya atarız. Plan gereği \"Adım 11\" bittiğinde işlem tamam.\n    # İsteğe bağlı olarak son ucu atmak için:\n    # pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karışım öncesi veya sonrası ekstra durma (pause) eklenmedi.\n    # VARSAYIM: Rezervuardaki sıvı seviyeleri yeterlidir (15000 ul limit).\n\n    # Adım 1: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 2: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Farklı sıvı olduğu için temiz uç alıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 3: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n\n    # Adım 4: Aktar (Reservoir A2 -> Plate E1, 30 µL)\n    # Farklı hedef kuyu ve aynı sıvı olduğu için kontaminasyon riski düşüktür ancak planı aynen uyguladığımız için \n    # her aktarma sonrası uç değişimi veya optimize edilmiş bir strateji gerekebilir.\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A2\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 5: Aktar (Reservoir A2 -> Plate E1, 70 µL)\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A2\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 6: Aktar (Reservoir A3 -> Plate E1, 70 µL)\n    # Kaynak sıvısı değiştiği için (A3) mutlaka uç değiştirilir.\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A3\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 7: Aktar (Reservoir A3 -> Plate E1, 30 µL)\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A3\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 8: Karıştır (Plate E1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"E1\"])\n\n    # Adım 9: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Kaynak A3 (mavi), hedef D1. Önceden E1'de varken D1'ye aktarıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 10: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    # Kaynak A2 (kırmızı), hedef D1. Mavi ile kırmızı sıvı karışacak.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 11: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karışım öncesi veya sonrası ekstra durma (pause) eklenmedi.\n    # VARSAYIM: Rezervuardaki sıvı seviyeleri yeterlidir (15000 ul limit).\n\n    # Adım 1: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 2: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Farklı sıvı olduğu için temiz uç alıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 3: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n\n    # Adım 4: Aktar (Reservoir A2 -> Plate E1, 30 µL)\n    # Farklı hedef kuyu ve aynı sıvı olduğu için kontaminasyon riski düşüktür ancak planı aynen uyguladığımız için \n    # her aktarma sonrası uç değişimi veya optimize edilmiş bir strateji gerekebilir.\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A2\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 5: Aktar (Reservoir A2 -> Plate E1, 70 µL)\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A2\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 6: Aktar (Reservoir A3 -> Plate E1, 70 µL)\n    # Kaynak sıvısı değiştiği için (A3) mutlaka uç değiştirilir.\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A3\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 7: Aktar (Reservoir A3 -> Plate E1, 30 µL)\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A3\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 8: Karıştır (Plate E1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"E1\"])\n\n    # Adım 9: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Kaynak A3 (mavi), hedef D1. Önceden E1'de varken D1'ye aktarıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 10: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    # Kaynak A2 (kırmızı), hedef D1. Mavi ile kırmızı sıvı karışacak.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 11: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karışım öncesi veya sonrası ekstra durma (pause) eklenmedi.\n    # VARSAYIM: Rezervuardaki sıvı seviyeleri yeterlidir (15000 ul limit).\n\n    # Adım 1: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 2: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Farklı sıvı olduğu için temiz uç alıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 3: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n\n    # Adım 4: Aktar (Reservoir A2 -> Plate E1, 30 µL)\n    # Farklı hedef kuyu ve aynı sıvı olduğu için kontaminasyon riski düşüktür ancak planı aynen uyguladığımız için \n    # her aktarma sonrası uç değişimi veya optimize edilmiş bir strateji gerekebilir.\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A2\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 5: Aktar (Reservoir A2 -> Plate E1, 70 µL)\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A2\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 6: Aktar (Reservoir A3 -> Plate E1, 70 µL)\n    # Kaynak sıvısı değiştiği için (A3) mutlaka uç değiştirilir.\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A3\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 7: Aktar (Reservoir A3 -> Plate E1, 30 µL)\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A3\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 8: Karıştır (Plate E1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"E1\"])\n\n    # Adım 9: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Kaynak A3 (mavi), hedef D1. Önceden E1'de varken D1'ye aktarıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 10: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    # Kaynak A2 (kırmızı), hedef D1. Mavi ile kırmızı sıvı karışacak.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 11: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karışım öncesi veya sonrası ekstra durma (pause) eklenmedi.\n    # VARSAYIM: Rezervuardaki sıvı seviyeleri yeterlidir (15000 ul limit).\n\n    # Adım 1: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 2: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Farklı sıvı olduğu için temiz uç alıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 3: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n\n    # Adım 4: Aktar (Reservoir A2 -> Plate E1, 30 µL)\n    # Farklı hedef kuyu ve aynı sıvı olduğu için kontaminasyon riski düşüktür ancak planı aynen uyguladığımız için \n    # her aktarma sonrası uç değişimi veya optimize edilmiş bir strateji gerekebilir.\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A2\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 5: Aktar (Reservoir A2 -> Plate E1, 70 µL)\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A2\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 6: Aktar (Reservoir A3 -> Plate E1, 70 µL)\n    # Kaynak sıvısı değiştiği için (A3) mutlaka uç değiştirilir.\n    pipette.change_tip()\n    pipette.aspirate(70, reservoir[\"A3\"])\n    pipette.dispense(70, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 7: Aktar (Reservoir A3 -> Plate E1, 30 µL)\n    pipette.change_tip()\n    pipette.aspirate(30, reservoir[\"A3\"])\n    pipette.dispense(30, plate[\"E1\"])\n    pipette.blow_out()\n\n    # Adım 8: Karıştır (Plate E1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"E1\"])\n\n    # Adım 9: Aktar (Reservoir A3 -> Plate D1, 50 µL)\n    # Kaynak A3 (mavi), hedef D1. Önceden E1'de varken D1'ye aktarıyoruz.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 10: Aktar (Reservoir A2 -> Plate D1, 50 µL)\n    # Kaynak A2 (kırmızı), hedef D1. Mavi ile kırmızı sıvı karışacak.\n    pipette.change_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"D1\"])\n    pipette.blow_out()\n\n    # Adım 11: Karıştır (Plate D1, 20 µL)\n    pipette.mix(repetitions=3, volume=20, dest=plate[\"D1\"])\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "İstenen karışım hacimleri (50/30 µL) laboratuvar plakalarının kapasitesini aşmıyor mu ve sıvı transfer komutları için gerekli parametreler belirlendi mi?",
+    "sorgu": "pipette_tips.txt: volume range validation, sources_destinations.txt: multi-well transfer limits, parameters.txt: new_tip and mix_after settings for liquid handling.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "parameters.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

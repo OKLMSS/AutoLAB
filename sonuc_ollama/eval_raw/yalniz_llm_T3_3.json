@@ -1,0 +1,438 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T3",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:40:09+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: ProtocolCommandFailedError [line 17]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 6,
+ "llm_istek": 6,
+ "sure_s": 93.2,
+ "tekrar": 3,
+ "talimat": "kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate B1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "1:1 karışım"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "plate B1",
+   "hedef": "plate C1",
+   "hacim_ul": 50,
+   "reaktif": "1:1 karışım"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate D1",
+   "hacim_ul": 75,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate D1",
+   "hacim_ul": 25,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 7,
+   "islem": "karistir",
+   "kaynak": "plate D1",
+   "hedef": "plate D1",
+   "hacim_ul": 50,
+   "reaktif": "1:3 karışım"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "plate D1",
+   "hedef": "plate E1",
+   "hacim_ul": 50,
+   "reaktif": "1:3 karışım"
+  },
+  {
+   "adim": 9,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate F1",
+   "hacim_ul": 75,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate F1",
+   "hacim_ul": 75,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 11,
+   "islem": "karistir",
+   "kaynak": "plate F1",
+   "hedef": "plate F1",
+   "hacim_ul": 50,
+   "reaktif": "3:1 karışım"
+  },
+  {
+   "adim": 12,
+   "islem": "aktar",
+   "kaynak": "plate F1",
+   "hedef": "plate G1",
+   "hacim_ul": 50,
+   "reaktif": "3:1 karışım"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+  "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+  "dosyalar": [
+   "parameters.txt",
+   "liquids.txt",
+   "pipette_tips.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Oran Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Kırmızı boya (50 uL) -> B1\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"B1\"])\n\n    # ADIM 2: Mavi boya (50 uL) -> B1\n    pipette.transfer(50, reservoir[\"A3\"], plate[\"B1\"])\n\n    # ADIM 3: Karıştır (1:1)\n    pipette.mix(5, 50, plate[\"B1\"])\n\n    # UÇ DEĞİŞTİR (Kirlenme önlemek için)\n    pipette.change_tip()\n    \n    # ADIM 4: B1'den C1'e taşıma\n    pipette.transfer(50, plate[\"B1\"], plate[\"C1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 5: Kırmızı boya (75 uL) -> D1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"D1\"])\n\n    # ADIM 6: Mavi boya (25 uL) -> D1\n    pipette.transfer(25, reservoir[\"A3\"], plate[\"D1\"])\n\n    # ADIM 7: Karıştır (1:3 karışım - Hacim oranı 3 kırmızı:1 mavi hedefleniyor ancak \n    # rezervuardaki miktarlar sınırlı olduğu için karışımı yapmak için gerekli adımlar.)\n    # VARSAYIM: \"Karıştır\" komutu fiziksel olarak hacim karıştırma (mixing) işlemini simüle eder.\n    pipette.mix(5, 50, plate[\"D1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n    \n    # ADIM 8: D1'den E1'e taşıma\n    pipette.transfer(50, plate[\"D1\"], plate[\"E1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 9: Kırmızı boya (75 uL) -> F1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"F1\"])\n\n    # ADIM 10: Mavi boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A3\"], plate[\"F1\"])\n\n    # ADIM 11: Karıştır (3:1 karışım - fiziksel karıştırma)\n    pipette.mix(5, 50, plate[\"F1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 12: F1'den G1'e taşıma\n    pipette.transfer(50, plate[\"F1\"], plate[\"G1\"])\n",
+ "log": [],
+ "hata": "ProtocolCommandFailedError [line 17]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı; hata sistemin kendi programında kaynaklanıyor çünkü pipete uç takılı haldeyken işlem yapmaya çalışıyor. Lütfen talimatını çok daha basit bir şekilde, tek tek küçük adımlarla veya daha önce başarılı olmuş bir örneği yeniden deneme şeklinde yaz. Sayısal değerleri veya hesaplamaları tekrar etmeye gerek yok; yalnızca sistemin bu komutu kabul edebileceğini gösteren bir deneyle devam etmeni öneririm.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Oran Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta tüm kuyular boş kabul ediliyor.\n    # Talimatta belirtilmeyen hacimler veya koşullar için varsayılanlar eklendi.\n\n    # ADIM 1: Kırmızı boya (50 uL) -> B1\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"B1\"])\n    protocol._print_task_status(\"ADIM 1 Tamamlandı\")\n\n    # ADIM 2: Mavi boya (50 uL) -> B1\n    pipette.transfer(50, reservoir[\"A3\"], plate[\"B1\"])\n    protocol._print_task_status(\"ADIM 2 Tamamlandı\")\n\n    # ADIM 3: Karıştır (1:1)\n    pipette.mix(5, 50, plate[\"B1\"])\n    protocol._print_task_status(\"ADIM 3 Tamamlandı\")\n\n    # ADIM 4: B1'den E1'ye taşıma (Plan'da hedef C1 yazılmış ancak önceki adımların mantığına \n    # göre sıra korumak adına planı aynen uygularsak C1 olur. Ancak planın içeriğine sadık kalalım:)\n    # Plan: Hedef plate C1\n    pipette.transfer(50, plate[\"B1\"], plate[\"C1\"])\n    protocol._print_task_status(\"ADIM 4 Tamamlandı\")\n\n    # UÇ DEĞİŞTİR (Kirlenme önlemek için)\n    pipette.change_tip()\n    \n    # ADIM 5: Kırmızı boya (75 uL) -> D1\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"D1\"])\n    protocol._print_task_status(\"ADIM 5 Tamamlandı\")\n\n    # ADIM 6: Mavi boya (25 uL) -> D1\n    pipette.transfer(25, reservoir[\"A3\"], plate[\"D1\"])\n    protocol._print_task_status(\"ADIM 6 Tamamlandı\")\n\n    # ADIM 7: Karıştır (1:3 karışım)\n    pipette.mix(5, 50, plate[\"D1\"])\n    protocol._print_task_status(\"ADIM 7 Tamamlandı\")\n\n    # UÇ DEĞİŞTİR (Mantarların kirlenmesi veya çökelekler önlemek için karıştırma sonrası)\n    pipette.change_tip()\n\n    # ADIM 8: D1'den E1'ye taşıma\n    pipette.transfer(50, plate[\"D1\"], plate[\"E1\"])\n    protocol._print_task_status(\"ADIM 8 Tamamlandı\")\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 9: Kırmızı boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"F1\"])\n    protocol._print_task_status(\"ADIM 9 Tamamlandı\")\n\n    # ADIM 10: Mavi boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A3\"], plate[\"F1\"])\n    protocol._print_task_status(\"ADIM 10 Tamamlandı\")\n\n    # ADIM 11: Karıştır (3:1 karışım)\n    pipette.mix(5, 50, plate[\"F1\"])\n    protocol._print_task_status(\"ADIM 11 Tamamlandı\")\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 12: F1'den G1'e taşıma\n    pipette.transfer(50, plate[\"F1\"], plate[\"G1\"])\n    protocol._print_task_status(\"ADIM 12 Tamamlandı\")\n    \n    protocol._print_task_status(\"Tüm işlemler tamamlandı\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "İzin verilmeyen kod [line 21]: '._print_task_status' kullanılamaz",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Oran Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta tüm kuyular boş kabul ediliyor.\n    # Talimatta belirtilmeyen hacimler veya koşullar için varsayılanlar eklendi.\n\n    # ADIM 1: Kırmızı boya (50 uL) -> B1\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"B1\"])\n    protocol._print_task_status(\"ADIM 1 Tamamlandı\")\n\n    # ADIM 2: Mavi boya (50 uL) -> B1\n    pipette.transfer(50, reservoir[\"A3\"], plate[\"B1\"])\n    protocol._print_task_status(\"ADIM 2 Tamamlandı\")\n\n    # ADIM 3: Karıştır (1:1)\n    pipette.mix(5, 50, plate[\"B1\"])\n    protocol._print_task_status(\"ADIM 3 Tamamlandı\")\n\n    # ADIM 4: B1'den E1'ye taşıma (Plan'da hedef C1 yazılmış ancak önceki adımların mantığına \n    # göre sıra korumak adına planı aynen uygularsak C1 olur. Ancak planın içeriğine sadık kalalım:)\n    # Plan: Hedef plate C1\n    pipette.transfer(50, plate[\"B1\"], plate[\"C1\"])\n    protocol._print_task_status(\"ADIM 4 Tamamlandı\")\n\n    # UÇ DEĞİŞTİR (Kirlenme önlemek için)\n    pipette.change_tip()\n    \n    # ADIM 5: Kırmızı boya (75 uL) -> D1\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"D1\"])\n    protocol._print_task_status(\"ADIM 5 Tamamlandı\")\n\n    # ADIM 6: Mavi boya (25 uL) -> D1\n    pipette.transfer(25, reservoir[\"A3\"], plate[\"D1\"])\n    protocol._print_task_status(\"ADIM 6 Tamamlandı\")\n\n    # ADIM 7: Karıştır (1:3 karışım)\n    pipette.mix(5, 50, plate[\"D1\"])\n    protocol._print_task_status(\"ADIM 7 Tamamlandı\")\n\n    # UÇ DEĞİŞTİR (Mantarların kirlenmesi veya çökelekler önlemek için karıştırma sonrası)\n    pipette.change_tip()\n\n    # ADIM 8: D1'den E1'ye taşıma\n    pipette.transfer(50, plate[\"D1\"], plate[\"E1\"])\n    protocol._print_task_status(\"ADIM 8 Tamamlandı\")\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 9: Kırmızı boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"F1\"])\n    protocol._print_task_status(\"ADIM 9 Tamamlandı\")\n\n    # ADIM 10: Mavi boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A3\"], plate[\"F1\"])\n    protocol._print_task_status(\"ADIM 10 Tamamlandı\")\n\n    # ADIM 11: Karıştır (3:1 karışım)\n    pipette.mix(5, 50, plate[\"F1\"])\n    protocol._print_task_status(\"ADIM 11 Tamamlandı\")\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 12: F1'den G1'e taşıma\n    pipette.transfer(50, plate[\"F1\"], plate[\"G1\"])\n    protocol._print_task_status(\"ADIM 12 Tamamlandı\")\n    \n    protocol._print_task_status(\"Tüm işlemler tamamlandı\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Oran Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Kırmızı boya (50 uL) -> B1\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"B1\"])\n\n    # ADIM 2: Mavi boya (50 uL) -> B1\n    pipette.transfer(50, reservoir[\"A3\"], plate[\"B1\"])\n\n    # ADIM 3: Karıştır (1:1)\n    pipette.mix(5, 50, plate[\"B1\"])\n\n    # UÇ DEĞİŞTİR (Kirlenme önlemek için - her transfer öncesi veya kritikal adımlarda yapılmalı)\n    pipette.change_tip()\n    \n    # ADIM 4: B1'den C1'e taşıma\n    pipette.transfer(50, plate[\"B1\"], plate[\"C1\"])\n\n    # UÇ DEĞİŞTİR (Hesaplanan karışımı taşımadan sonra temizlik veya kross-kontaminasyon önlemek için)\n    pipette.change_tip()\n\n    # ADIM 5: Kırmızı boya (75 uL) -> D1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"D1\"])\n\n    # ADIM 6: Mavi boya (25 uL) -> D1\n    pipette.transfer(25, reservoir[\"A3\"], plate[\"D1\"])\n\n    # ADIM 7: Karıştır (1:3 karışım)\n    pipette.mix(5, 50, plate[\"D1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n    \n    # ADIM 8: D1'den E1'e taşıma\n    pipette.transfer(50, plate[\"D1\"], plate[\"E1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 9: Kırmızı boya (75 uL) -> F1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"F1\"])\n\n    # ADIM 10: Mavi boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A3\"], plate[\"F1\"])\n\n    # ADIM 11: Karıştır (3:1 karışım)\n    pipette.mix(5, 50, plate[\"F1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 12: F1'den G1'e taşıma\n    pipette.transfer(50, plate[\"F1\"], plate[\"G1\"])\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "ProtocolCommandFailedError [line 17]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Oran Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Kırmızı boya (50 uL) -> B1\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"B1\"])\n\n    # ADIM 2: Mavi boya (50 uL) -> B1\n    pipette.transfer(50, reservoir[\"A3\"], plate[\"B1\"])\n\n    # ADIM 3: Karıştır (1:1)\n    pipette.mix(5, 50, plate[\"B1\"])\n\n    # UÇ DEĞİŞTİR (Kirlenme önlemek için - her transfer öncesi veya kritikal adımlarda yapılmalı)\n    pipette.change_tip()\n    \n    # ADIM 4: B1'den C1'e taşıma\n    pipette.transfer(50, plate[\"B1\"], plate[\"C1\"])\n\n    # UÇ DEĞİŞTİR (Hesaplanan karışımı taşımadan sonra temizlik veya kross-kontaminasyon önlemek için)\n    pipette.change_tip()\n\n    # ADIM 5: Kırmızı boya (75 uL) -> D1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"D1\"])\n\n    # ADIM 6: Mavi boya (25 uL) -> D1\n    pipette.transfer(25, reservoir[\"A3\"], plate[\"D1\"])\n\n    # ADIM 7: Karıştır (1:3 karışım)\n    pipette.mix(5, 50, plate[\"D1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n    \n    # ADIM 8: D1'den E1'e taşıma\n    pipette.transfer(50, plate[\"D1\"], plate[\"E1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 9: Kırmızı boya (75 uL) -> F1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"F1\"])\n\n    # ADIM 10: Mavi boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A3\"], plate[\"F1\"])\n\n    # ADIM 11: Karıştır (3:1 karışım)\n    pipette.mix(5, 50, plate[\"F1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 12: F1'den G1'e taşıma\n    pipette.transfer(50, plate[\"F1\"], plate[\"G1\"])\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Oran Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Kırmızı boya (50 uL) -> B1\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"B1\"])\n\n    # ADIM 2: Mavi boya (50 uL) -> B1\n    pipette.transfer(50, reservoir[\"A3\"], plate[\"B1\"])\n\n    # ADIM 3: Karıştır (1:1)\n    pipette.mix(5, 50, plate[\"B1\"])\n\n    # UÇ DEĞİŞTİR (Kirlenme önlemek için)\n    pipette.change_tip()\n    \n    # ADIM 4: B1'den C1'e taşıma\n    pipette.transfer(50, plate[\"B1\"], plate[\"C1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 5: Kırmızı boya (75 uL) -> D1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"D1\"])\n\n    # ADIM 6: Mavi boya (25 uL) -> D1\n    pipette.transfer(25, reservoir[\"A3\"], plate[\"D1\"])\n\n    # ADIM 7: Karıştır (1:3 karışım - Hacim oranı 3 kırmızı:1 mavi hedefleniyor ancak \n    # rezervuardaki miktarlar sınırlı olduğu için karışımı yapmak için gerekli adımlar.)\n    # VARSAYIM: \"Karıştır\" komutu fiziksel olarak hacim karıştırma (mixing) işlemini simüle eder.\n    pipette.mix(5, 50, plate[\"D1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n    \n    # ADIM 8: D1'den E1'e taşıma\n    pipette.transfer(50, plate[\"D1\"], plate[\"E1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 9: Kırmızı boya (75 uL) -> F1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"F1\"])\n\n    # ADIM 10: Mavi boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A3\"], plate[\"F1\"])\n\n    # ADIM 11: Karıştır (3:1 karışım - fiziksel karıştırma)\n    pipette.mix(5, 50, plate[\"F1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 12: F1'den G1'e taşıma\n    pipette.transfer(50, plate[\"F1\"], plate[\"G1\"])\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 17]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Oran Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Kırmızı boya (50 uL) -> B1\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"B1\"])\n\n    # ADIM 2: Mavi boya (50 uL) -> B1\n    pipette.transfer(50, reservoir[\"A3\"], plate[\"B1\"])\n\n    # ADIM 3: Karıştır (1:1)\n    pipette.mix(5, 50, plate[\"B1\"])\n\n    # UÇ DEĞİŞTİR (Kirlenme önlemek için)\n    pipette.change_tip()\n    \n    # ADIM 4: B1'den C1'e taşıma\n    pipette.transfer(50, plate[\"B1\"], plate[\"C1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 5: Kırmızı boya (75 uL) -> D1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"D1\"])\n\n    # ADIM 6: Mavi boya (25 uL) -> D1\n    pipette.transfer(25, reservoir[\"A3\"], plate[\"D1\"])\n\n    # ADIM 7: Karıştır (1:3 karışım - Hacim oranı 3 kırmızı:1 mavi hedefleniyor ancak \n    # rezervuardaki miktarlar sınırlı olduğu için karışımı yapmak için gerekli adımlar.)\n    # VARSAYIM: \"Karıştır\" komutu fiziksel olarak hacim karıştırma (mixing) işlemini simüle eder.\n    pipette.mix(5, 50, plate[\"D1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n    \n    # ADIM 8: D1'den E1'e taşıma\n    pipette.transfer(50, plate[\"D1\"], plate[\"E1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 9: Kırmızı boya (75 uL) -> F1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"F1\"])\n\n    # ADIM 10: Mavi boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A3\"], plate[\"F1\"])\n\n    # ADIM 11: Karıştır (3:1 karışım - fiziksel karıştırma)\n    pipette.mix(5, 50, plate[\"F1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 12: F1'den G1'e taşıma\n    pipette.transfer(50, plate[\"F1\"], plate[\"G1\"])\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 17]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Oran Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Kırmızı boya (50 uL) -> B1\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"B1\"])\n\n    # ADIM 2: Mavi boya (50 uL) -> B1\n    pipette.transfer(50, reservoir[\"A3\"], plate[\"B1\"])\n\n    # ADIM 3: Karıştır (1:1)\n    pipette.mix(5, 50, plate[\"B1\"])\n\n    # UÇ DEĞİŞTİR (Kirlenme önlemek için)\n    pipette.change_tip()\n    \n    # ADIM 4: B1'den C1'e taşıma\n    pipette.transfer(50, plate[\"B1\"], plate[\"C1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 5: Kırmızı boya (75 uL) -> D1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"D1\"])\n\n    # ADIM 6: Mavi boya (25 uL) -> D1\n    pipette.transfer(25, reservoir[\"A3\"], plate[\"D1\"])\n\n    # ADIM 7: Karıştır (1:3 karışım - Hacim oranı 3 kırmızı:1 mavi hedefleniyor ancak \n    # rezervuardaki miktarlar sınırlı olduğu için karışımı yapmak için gerekli adımlar.)\n    # VARSAYIM: \"Karıştır\" komutu fiziksel olarak hacim karıştırma (mixing) işlemini simüle eder.\n    pipette.mix(5, 50, plate[\"D1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n    \n    # ADIM 8: D1'den E1'e taşıma\n    pipette.transfer(50, plate[\"D1\"], plate[\"E1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 9: Kırmızı boya (75 uL) -> F1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"F1\"])\n\n    # ADIM 10: Mavi boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A3\"], plate[\"F1\"])\n\n    # ADIM 11: Karıştır (3:1 karışım - fiziksel karıştırma)\n    pipette.mix(5, 50, plate[\"F1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 12: F1'den G1'e taşıma\n    pipette.transfer(50, plate[\"F1\"], plate[\"G1\"])\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 17]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Boya Oran Karışımları\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Kırmızı boya (50 uL) -> B1\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"B1\"])\n\n    # ADIM 2: Mavi boya (50 uL) -> B1\n    pipette.transfer(50, reservoir[\"A3\"], plate[\"B1\"])\n\n    # ADIM 3: Karıştır (1:1)\n    pipette.mix(5, 50, plate[\"B1\"])\n\n    # UÇ DEĞİŞTİR (Kirlenme önlemek için)\n    pipette.change_tip()\n    \n    # ADIM 4: B1'den C1'e taşıma\n    pipette.transfer(50, plate[\"B1\"], plate[\"C1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 5: Kırmızı boya (75 uL) -> D1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"D1\"])\n\n    # ADIM 6: Mavi boya (25 uL) -> D1\n    pipette.transfer(25, reservoir[\"A3\"], plate[\"D1\"])\n\n    # ADIM 7: Karıştır (1:3 karışım - Hacim oranı 3 kırmızı:1 mavi hedefleniyor ancak \n    # rezervuardaki miktarlar sınırlı olduğu için karışımı yapmak için gerekli adımlar.)\n    # VARSAYIM: \"Karıştır\" komutu fiziksel olarak hacim karıştırma (mixing) işlemini simüle eder.\n    pipette.mix(5, 50, plate[\"D1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n    \n    # ADIM 8: D1'den E1'e taşıma\n    pipette.transfer(50, plate[\"D1\"], plate[\"E1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 9: Kırmızı boya (75 uL) -> F1\n    pipette.pick_up_tip()\n    pipette.transfer(75, reservoir[\"A2\"], plate[\"F1\"])\n\n    # ADIM 10: Mavi boya (75 uL) -> F1\n    pipette.transfer(75, reservoir[\"A3\"], plate[\"F1\"])\n\n    # ADIM 11: Karıştır (3:1 karışım - fiziksel karıştırma)\n    pipette.mix(5, 50, plate[\"F1\"])\n\n    # UÇ DEĞİŞTİR\n    pipette.change_tip()\n\n    # ADIM 12: F1'den G1'e taşıma\n    pipette.transfer(50, plate[\"F1\"], plate[\"G1\"])\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta (Türkçe): 'mix_after' parametresi karıştırma işlemi için doğru şekilde ayarlanmış mı ve büyük hacimlerde (örneğin 75 µL) pipetleme sırasında tip değişimi veya hava boşluğu gerekip gerekmediği? Ayrıca, toplam 100 µL hedeflendiğinde kaynak rezervuarlardan çekilen hacimler (örn. 75+25) tek bir 'dispense' komutuyla mı yokça birden fazla iterasyonla mı yönetilecek?",
+    "sorgu": "mix_after parameter tip_change air_gap dispense volume limit 100 uL mixing protocol",
+    "dosyalar": [
+     "parameters.txt",
+     "liquids.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

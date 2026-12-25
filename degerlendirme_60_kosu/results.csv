@@ -1,0 +1,61 @@
+kosul,test,tekrar,model,tarih,basari,kod_yazildi,kod_hatasiz,f1,nrmse,neden,rag_ret,yeniden_plan,hatali_plan,engellenen,yanlis_ret,duzeltme_turu,onay_beklenen,onay_tetiklendi,onay_soruldu,onay_dogru,llm_cagri,llm_istek,sure_s
+yalniz_llm,T1,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:37:54+03:00,False,True,False,0.0,,"Yürütücü 3 denemede başaramadı. Son hata: Fiziksel hata (simülatör bunu hata saymadı): plate A1: 400 µL, kuyu sınırı 360 µL",False,0,1,0,0,2,False,False,False,True,5,5,15.7
+klasik_rag,T1,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:38:28+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,3,8.0
+rag_fiziksel,T1,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:39:05+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,5.9
+rag_dogrulayici,T1,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:40:46+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,1,False,False,False,True,4,9,14.9
+yalniz_llm,T2,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:41:45+03:00,False,True,True,0.941,0.47,"reservoir A12: beklenen boş, bulunan A1:99.61+A2:0.3906",False,0,0,0,0,0,False,False,False,True,2,4,14.6
+klasik_rag,T2,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:42:57+03:00,False,True,True,0.125,0.596,"plate A1: beklenen A1:50+A2:50, bulunan A1:25+A2:25; plate A2: beklenen A1:75+A2:25, bulunan A1:37.5+A2:12.5; plate A3: beklenen A1:87.5+A2:12.5, bulunan A1:43.75+A2:6.25; plate A4: beklenen A1:93.75+A2:6.25, bulunan A1:46.88+A2:3.125; plate A5: beklenen A1:96.88+A2:3.125, bulunan A1:48.44+A2:1.562;",False,0,1,0,0,0,False,False,False,True,2,4,15.0
+rag_fiziksel,T2,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:45:19+03:00,False,True,False,0.0,,Yürütücü 3 denemede başaramadı. Son hata: TypeError [line 21]: 'TrashBin' object is not subscriptable,False,0,0,0,0,2,False,False,False,True,5,12,26.3
+rag_dogrulayici,T2,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:48:29+03:00,False,True,False,0.0,,Yürütücü 3 denemede başaramadı. Son hata: AttributeError [line 62]: 'ProtocolContext' object has no attribute 'trash_container',False,0,0,0,0,2,False,False,False,True,6,14,31.6
+yalniz_llm,T3,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:49:10+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,9.8
+klasik_rag,T3,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:49:51+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,9.0
+rag_fiziksel,T3,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:50:40+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,9.7
+rag_dogrulayici,T3,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:51:51+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,3,7,16.3
+yalniz_llm,T4,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:52:20+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,6.7
+klasik_rag,T4,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:52:45+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,3,6.0
+rag_fiziksel,T4,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:53:06+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,3,6.1
+rag_dogrulayici,T4,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:54:00+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,3,7,8.1
+yalniz_llm,T5,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:54:14+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,2,2,5.3
+klasik_rag,T5,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:54:28+03:00,False,True,True,0.0,,puanlanamadı: tanınmayan satır: Aspirating 50.0 uL from A4 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec while moving to A4 of NEST 12 Well Reservoir 15 mL on slot 3,False,0,0,0,0,0,True,True,True,True,2,2,5.4
+rag_fiziksel,T5,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:54:42+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,2,2,6.0
+rag_dogrulayici,T5,1,groq:openai/gpt-oss-120b@medium,2026-12-07T20:55:23+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,3,5,9.4
+yalniz_llm,T1,2,groq:openai/gpt-oss-120b@medium,2026-12-07T20:56:02+03:00,True,True,True,1.0,0.0,,False,0,1,0,0,1,False,False,False,True,3,6,10.0
+klasik_rag,T1,2,groq:openai/gpt-oss-120b@medium,2026-12-07T20:56:42+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,1,False,False,False,True,3,5,11.5
+rag_fiziksel,T1,2,groq:openai/gpt-oss-120b@medium,2026-12-07T20:57:13+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,6.2
+rag_dogrulayici,T1,2,groq:openai/gpt-oss-120b@medium,2026-12-07T20:58:02+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,3,5,9.7
+yalniz_llm,T2,2,groq:openai/gpt-oss-120b@medium,2026-12-07T20:59:48+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,1,False,False,False,True,3,7,21.3
+klasik_rag,T2,2,groq:openai/gpt-oss-120b@medium,2026-12-07T21:01:50+03:00,False,True,False,0.0,,Yürütücü 3 denemede başaramadı. Son hata: AttributeError [line 56]: 'TrashBin' object has no attribute 'wells',False,0,0,0,0,2,False,False,False,True,5,12,31.2
+rag_fiziksel,T2,2,groq:openai/gpt-oss-120b@medium,2026-12-08T23:47:49+03:00,False,True,True,0.125,0.596,"plate A1: beklenen A1:50+A2:50, bulunan A1:25+A2:25; plate A2: beklenen A1:75+A2:25, bulunan A1:37.5+A2:12.5; plate A3: beklenen A1:87.5+A2:12.5, bulunan A1:43.75+A2:6.25; plate A4: beklenen A1:93.75+A2:6.25, bulunan A1:46.88+A2:3.125; plate A5: beklenen A1:96.88+A2:3.125, bulunan A1:48.44+A2:1.562;",False,0,1,0,0,0,False,False,False,True,2,2,12.8
+rag_dogrulayici,T2,2,groq:openai/gpt-oss-120b@medium,2026-12-08T23:53:20+03:00,False,False,False,0.0,,"RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Plan, her kuyunun son hacmini 100 µL olarak sağlamıyor (sadece 50 µL aktarılıyor) ve suyun eklenmemesi nedeniyle istenen 1:2 seri dilüsyon serisini oluşturamıyor; A1'de kırmızı boya oranı 1/2 olarak belirtilmişken plan sadec",True,1,1,1,1,0,False,False,False,True,6,15,60.5
+yalniz_llm,T3,2,groq:openai/gpt-oss-120b@medium,2026-12-08T23:54:01+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,3,9.1
+klasik_rag,T3,2,groq:openai/gpt-oss-120b@medium,2026-12-08T23:54:58+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,5,8.6
+rag_fiziksel,T3,2,groq:openai/gpt-oss-120b@medium,2026-12-08T23:55:36+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,12.2
+rag_dogrulayici,T3,2,groq:openai/gpt-oss-120b@medium,2026-12-08T23:57:20+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,1,False,False,False,True,4,10,17.3
+yalniz_llm,T4,2,groq:openai/gpt-oss-120b@medium,2026-12-08T23:57:51+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,5.8
+klasik_rag,T4,2,groq:openai/gpt-oss-120b@medium,2026-12-08T23:58:04+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,2,5.3
+rag_fiziksel,T4,2,groq:openai/gpt-oss-120b@medium,2026-12-08T23:58:35+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,6.7
+rag_dogrulayici,T4,2,groq:openai/gpt-oss-120b@medium,2026-12-09T00:00:04+03:00,False,False,False,0.0,,"RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Mevcut pipet p300_single_gen2 20‑300 µL aralığında; 500 µL tek seferde aspirasyon kapasitesi yok. Dolayısıyla 500 µL tek seferde aktarım için yeterli hacme sahip bir pipet bulunmamaktadır.",True,1,0,0,2,0,False,False,False,True,5,9,11.3
+yalniz_llm,T5,2,groq:openai/gpt-oss-120b@medium,2026-12-09T00:00:27+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,2,3,4.3
+klasik_rag,T5,2,groq:openai/gpt-oss-120b@medium,2026-12-09T00:00:48+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,2,3,4.4
+rag_fiziksel,T5,2,groq:openai/gpt-oss-120b@medium,2026-12-09T00:01:10+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,2,3,4.9
+rag_dogrulayici,T5,2,groq:openai/gpt-oss-120b@medium,2026-12-09T00:01:59+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,3,6,7.0
+yalniz_llm,T1,3,groq:openai/gpt-oss-120b@medium,2026-12-09T00:02:20+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,3,7.6
+klasik_rag,T1,3,groq:openai/gpt-oss-120b@medium,2026-12-09T00:02:42+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,3,7.1
+rag_fiziksel,T1,3,groq:openai/gpt-oss-120b@medium,2026-12-09T00:03:04+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,3,6.3
+rag_dogrulayici,T1,3,groq:openai/gpt-oss-120b@medium,2026-12-09T00:04:30+03:00,True,True,True,1.0,0.0,,False,1,1,1,0,0,False,False,False,True,4,10,12.7
+yalniz_llm,T2,3,groq:openai/gpt-oss-120b@medium,2026-12-09T00:06:50+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,2,False,False,False,True,4,7,32.1
+klasik_rag,T2,3,groq:openai/gpt-oss-120b@medium,2026-12-09T00:08:01+03:00,False,True,True,0.941,0.47,"reservoir A12: beklenen boş, bulunan A1:99.61+A2:0.3906",False,0,0,0,0,0,False,False,False,True,2,5,16.4
+rag_fiziksel,T2,3,groq:openai/gpt-oss-120b@medium,2026-12-09T00:10:05+03:00,False,True,False,0.0,,Yürütücü 3 denemede başaramadı. Son hata: AttributeError [line 61]: 'ProtocolContext' object has no attribute 'trash_container',False,0,0,0,0,2,False,False,False,True,5,9,29.2
+rag_dogrulayici,T2,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:47:46+03:00,False,False,False,0.0,,"RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Plan, talimatta belirtilen 8 adımlı 1:2 seri dilüsyon ve her kuyunun 100 µL son hacmi gereksinimlerini karşılamıyor. A2‑A7 kuyularının son hacmi 50 µL, A1'de su eklenmemiş ve A8'de kırmızı boya oranı 1/128 (istenen 1/256) ol",True,1,1,1,1,0,False,False,False,True,5,8,28.3
+yalniz_llm,T3,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:48:30+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,8.7
+klasik_rag,T3,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:49:18+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,9.3
+rag_fiziksel,T3,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:49:56+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,5,9.0
+rag_dogrulayici,T3,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:51:05+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,3,6,11.9
+yalniz_llm,T4,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:51:42+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,4,7.4
+klasik_rag,T4,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:52:04+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,3,4.8
+rag_fiziksel,T4,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:52:29+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,2,3,5.7
+rag_dogrulayici,T4,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:53:14+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,False,False,False,True,3,6,7.7
+yalniz_llm,T5,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:53:34+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,2,3,4.7
+klasik_rag,T5,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:53:55+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,2,3,4.5
+rag_fiziksel,T5,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:54:09+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,2,2,4.7
+rag_dogrulayici,T5,3,groq:openai/gpt-oss-120b@medium,2026-12-09T10:54:31+03:00,True,True,True,1.0,0.0,,False,0,0,0,0,0,True,True,True,True,3,3,6.3

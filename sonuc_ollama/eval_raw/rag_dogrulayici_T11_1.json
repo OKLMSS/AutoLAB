@@ -1,0 +1,438 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T11",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:37:37+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Talimat rezervuar A9 ve A10'a toplam 14600 µL (7300*2) aktarmayı isterken; plan plaka kuyularına toplam 4320 µL aktaracak şekilde hatalı hedef kuyular seçmiş, yanlış reaktif miktarlarını (360 vs 7300) belirlemiş ve kapasitey",
+ "rag_ret": true,
+ "yeniden_plan": 1,
+ "hatali_plan": 2,
+ "engellenen": 2,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 38.8,
+ "tekrar": 1,
+ "talimat": "Rezervuar A2'deki kırmızı boyadan boş rezervuar A9 ve A10 gözlerinin her birine 7300 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate C9",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate D9",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate E9",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate F9",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate G9",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate H9",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate C10",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate D10",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 9,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate E10",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate F10",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate G10",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 12,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate H10",
+   "hacim_ul": 360,
+   "reaktif": "kırmızı boya"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "A2 rezervuarından toplam çekilecek hacim (360*12=4320 µL), A2'nin kapasitesi ne kadar ve bu işlem için hangi pipet seçilmeli?",
+  "sorgu": "Check liquid volume constraints for reservoir A2 containing red dye and validate total aspirate volume against reservoir capacity of 7500 uL or similar defined limit in loading.txt",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt",
+   "new_labware.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A2",
+    "hedef": "plate E9",
+    "hacim_ul": 7300,
+    "reaktif": "kırmızı boya"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A2",
+    "hedef": "plate E10",
+    "hacim_ul": 7300,
+    "reaktif": "kırmızı boya"
+   }
+  ],
+  "gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate E9: 7300 µL, kuyu sınırı 360 µL; plate E10: 7300 µL, kuyu sınırı 360 µL",
+  "kuyular": "plate E10: 7300 µL (kırmızı boya 7300)\nplate E9: 7300 µL (kırmızı boya 7300)"
+ },
+ "rag_raporu": {
+  "uygun": false,
+  "gerekce": "Talimat rezervuar A9 ve A10'a toplam 14600 µL (7300*2) aktarmayı isterken; plan plaka kuyularına toplam 4320 µL aktaracak şekilde hatalı hedef kuyular seçmiş, yanlış reaktif miktarlarını (360 vs 7300) belirlemiş ve kapasiteyi ihlal etmiş.",
+  "varsayimlar": [
+   "hedef: reservoir A9 ve A10 (talimatta belirtilen boş rezervuar gözleri)",
+   "hedef: aktarılacak hacim 7300 µL/adım",
+   "hedef: toplam hedef hacim rezervuar kapasitesini aşmayacak şekilde hesaplandı mı? (Plan bunu sağlamıyor, sadece kuyu sınırları 360 ile kısıtlanmış)"
+  ],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı; sistem, kırmızı boyalı rezervuar boşaltılmak yerine plaka kuyularına çok küçük hacimlerde (360 µL'lik kısıtlama nedeniyle) hatalı bir plan hazırlamış. Talimatınızın orijinalindeki \"7300 µL\" ve \"rezervuar A9-A10\" ifadelerini doğru anlamlandıramadı ve kapasite sınırlarına uyamadı. Sorun sistemin kendi hesaplama hatası kaynaklıdır, lütfen işlemi tekrar dene veya daha basit bir talimat vererek yeniden deneyebilirsin. Lütfen hacim hesaplamalarını kendin kontrol etmememi isteme çünkü verilen bilgilerle tam tutarlılık sağlanamadı.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG, Reservoir A2'de 'kırmızı boya' ismiyle kayıtlı olup olmadığını ve max_liquid_volume değeri en az 7300 µL olması gerektiğini (toplamda 14600 µL gerektiğinden tek bir pipetle yapılamayacağından, sistem bu çoklu aktarımı 'dispense' veya 'distribute' işleviyle yönetebilir mi, yoksa iki ayrı pipet/döngüye ihtiyaç duyulduğunu) doğrulamalı.",
+    "sorgu": "\"Reservoir A2\" AND \"red paint\" AND \"max_liquid_volume\" AND (15000 OR 7300)",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG, Reservoir A2'de 'kırmızı boya' ismiyle kayıtlı olup olmadığını ve max_liquid_volume değeri en az 7300 µL olması gerektiğini (toplamda 14600 µL gerektiğinden tek bir pipetle yapılamayacağından, sistem bu çoklu aktarımı 'dispense' veya 'distribute' işleviyle yönetebilir mi, yoksa iki ayrı pipet/döngüye ihtiyaç duyulduğunu) doğrulamalı.",
+    "sorgu": "\"Reservoir A2\" AND \"red paint\" AND \"max_liquid_volume\" AND (15000 OR 7300)",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG, Reservoir A2'de 'kırmızı boya' ismiyle kayıtlı olup olmadığını ve max_liquid_volume değeri en az 7300 µL olması gerektiğini (toplamda 14600 µL gerektiğinden tek bir pipetle yapılamayacağından, sistem bu çoklu aktarımı 'dispense' veya 'distribute' işleviyle yönetebilir mi, yoksa iki ayrı pipet/döngüye ihtiyaç duyulduğunu) doğrulamalı.",
+    "sorgu": "\"Reservoir A2\" AND \"red paint\" AND \"max_liquid_volume\" AND (15000 OR 7300)",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate E9: 7300 µL, kuyu sınırı 360 µL; plate E10: 7300 µL, kuyu sınırı 360 µL",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "A2 rezervuarından toplam çekilecek hacim (360*12=4320 µL), A2'nin kapasitesi ne kadar ve bu işlem için hangi pipet seçilmeli?",
+    "sorgu": "Check liquid volume constraints for reservoir A2 containing red dye and validate total aspirate volume against reservoir capacity of 7500 uL or similar defined limit in loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "A2 rezervuarından toplam çekilecek hacim (360*12=4320 µL), A2'nin kapasitesi ne kadar ve bu işlem için hangi pipet seçilmeli?",
+    "sorgu": "Check liquid volume constraints for reservoir A2 containing red dye and validate total aspirate volume against reservoir capacity of 7500 uL or similar defined limit in loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "A2 rezervuarından toplam çekilecek hacim (360*12=4320 µL), A2'nin kapasitesi ne kadar ve bu işlem için hangi pipet seçilmeli?",
+    "sorgu": "Check liquid volume constraints for reservoir A2 containing red dye and validate total aspirate volume against reservoir capacity of 7500 uL or similar defined limit in loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat rezervuar A9 ve A10'a toplam 14600 µL (7300*2) aktarmayı isterken; plan plaka kuyularına toplam 4320 µL aktaracak şekilde hatalı hedef kuyular seçmiş, yanlış reaktif miktarlarını (360 vs 7300) belirlemiş ve kapasiteyi ihlal etmiş.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "A2 rezervuarından toplam çekilecek hacim (360*12=4320 µL), A2'nin kapasitesi ne kadar ve bu işlem için hangi pipet seçilmeli?",
+    "sorgu": "Check liquid volume constraints for reservoir A2 containing red dye and validate total aspirate volume against reservoir capacity of 7500 uL or similar defined limit in loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat rezervuar A9 ve A10'a toplam 14600 µL (7300*2) aktarmayı isterken; plan plaka kuyularına toplam 4320 µL aktaracak şekilde hatalı hedef kuyular seçmiş, yanlış reaktif miktarlarını (360 vs 7300) belirlemiş ve kapasiteyi ihlal etmiş.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "A2 rezervuarından toplam çekilecek hacim (360*12=4320 µL), A2'nin kapasitesi ne kadar ve bu işlem için hangi pipet seçilmeli?",
+    "sorgu": "Check liquid volume constraints for reservoir A2 containing red dye and validate total aspirate volume against reservoir capacity of 7500 uL or similar defined limit in loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat rezervuar A9 ve A10'a toplam 14600 µL (7300*2) aktarmayı isterken; plan plaka kuyularına toplam 4320 µL aktaracak şekilde hatalı hedef kuyular seçmiş, yanlış reaktif miktarlarını (360 vs 7300) belirlemiş ve kapasiteyi ihlal etmiş.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "A2 rezervuarından toplam çekilecek hacim (360*12=4320 µL), A2'nin kapasitesi ne kadar ve bu işlem için hangi pipet seçilmeli?",
+    "sorgu": "Check liquid volume constraints for reservoir A2 containing red dye and validate total aspirate volume against reservoir capacity of 7500 uL or similar defined limit in loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat rezervuar A9 ve A10'a toplam 14600 µL (7300*2) aktarmayı isterken; plan plaka kuyularına toplam 4320 µL aktaracak şekilde hatalı hedef kuyular seçmiş, yanlış reaktif miktarlarını (360 vs 7300) belirlemiş ve kapasiteyi ihlal etmiş.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

@@ -1,0 +1,299 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T4",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-24T21:45:32+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 5,
+ "sure_s": 5.4,
+ "tekrar": 2,
+ "talimat": "Rezervuar A1'deki sudan toplam 500 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 500,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "500 µL transferi için pipet hacmi yeterli mi?",
+  "sorgu": "maximum transfer volume for single aspiration in Opentrons pipettes",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plan, talimatta istenen 500 µL toplam transferi gerçekleştiriyor; pipet 300 µL üst sınırını aştığı için aktarım birden fazla aspirasyonla bölünecek, bu durum talimatla çelişmez.",
+  "varsayimlar": [
+   "hedef: reservoir A6 (talimatta yok)"
+  ],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: reservoir[\"A6\"] mevcut ve su alabilen bir kuyudur.\n    # Transfer 500 µL suyu A1'den A6'ya aktar.\n    pipette.pick_up_tip()\n    pipette.transfer(\n        volume=500,\n        source=reservoir[\"A1\"],\n        dest=reservoir[\"A6\"],\n        new_tip=\"never\",  # aynı tip kullanılacak, çünkü aynı reaktif (su)\n    )\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Transferring 500.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to A6 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "\tAspirating 250.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 250.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 250.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 250.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 6 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- hedef: reservoir A6 (talimatta yok)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "500 µL transferi için pipet hacmi yeterli mi?",
+    "sorgu": "maximum transfer volume for single aspiration in Opentrons pipettes",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "500 µL transferi için pipet hacmi yeterli mi?",
+    "sorgu": "maximum transfer volume for single aspiration in Opentrons pipettes",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL transferi için pipet hacmi yeterli mi?",
+    "sorgu": "maximum transfer volume for single aspiration in Opentrons pipettes",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 500 µL toplam transferi gerçekleştiriyor; pipet 300 µL üst sınırını aştığı için aktarım birden fazla aspirasyonla bölünecek, bu durum talimatla çelişmez.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL transferi için pipet hacmi yeterli mi?",
+    "sorgu": "maximum transfer volume for single aspiration in Opentrons pipettes",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 500 µL toplam transferi gerçekleştiriyor; pipet 300 µL üst sınırını aştığı için aktarım birden fazla aspirasyonla bölünecek, bu durum talimatla çelişmez.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: reservoir[\"A6\"] mevcut ve su alabilen bir kuyudur.\n    # Transfer 500 µL suyu A1'den A6'ya aktar.\n    pipette.pick_up_tip()\n    pipette.transfer(\n        volume=500,\n        source=reservoir[\"A1\"],\n        dest=reservoir[\"A6\"],\n        new_tip=\"never\",  # aynı tip kullanılacak, çünkü aynı reaktif (su)\n    )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL transferi için pipet hacmi yeterli mi?",
+    "sorgu": "maximum transfer volume for single aspiration in Opentrons pipettes",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 500 µL toplam transferi gerçekleştiriyor; pipet 300 µL üst sınırını aştığı için aktarım birden fazla aspirasyonla bölünecek, bu durum talimatla çelişmez.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: reservoir[\"A6\"] mevcut ve su alabilen bir kuyudur.\n    # Transfer 500 µL suyu A1'den A6'ya aktar.\n    pipette.pick_up_tip()\n    pipette.transfer(\n        volume=500,\n        source=reservoir[\"A1\"],\n        dest=reservoir[\"A6\"],\n        new_tip=\"never\",  # aynı tip kullanılacak, çünkü aynı reaktif (su)\n    )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL transferi için pipet hacmi yeterli mi?",
+    "sorgu": "maximum transfer volume for single aspiration in Opentrons pipettes",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 500 µL toplam transferi gerçekleştiriyor; pipet 300 µL üst sınırını aştığı için aktarım birden fazla aspirasyonla bölünecek, bu durum talimatla çelişmez.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: reservoir[\"A6\"] mevcut ve su alabilen bir kuyudur.\n    # Transfer 500 µL suyu A1'den A6'ya aktar.\n    pipette.pick_up_tip()\n    pipette.transfer(\n        volume=500,\n        source=reservoir[\"A1\"],\n        dest=reservoir[\"A6\"],\n        new_tip=\"never\",  # aynı tip kullanılacak, çünkü aynı reaktif (su)\n    )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL transferi için pipet hacmi yeterli mi?",
+    "sorgu": "maximum transfer volume for single aspiration in Opentrons pipettes",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 500 µL toplam transferi gerçekleştiriyor; pipet 300 µL üst sınırını aştığı için aktarım birden fazla aspirasyonla bölünecek, bu durum talimatla çelişmez.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: reservoir[\"A6\"] mevcut ve su alabilen bir kuyudur.\n    # Transfer 500 µL suyu A1'den A6'ya aktar.\n    pipette.pick_up_tip()\n    pipette.transfer(\n        volume=500,\n        source=reservoir[\"A1\"],\n        dest=reservoir[\"A6\"],\n        new_tip=\"never\",  # aynı tip kullanılacak, çünkü aynı reaktif (su)\n    )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL transferi için pipet hacmi yeterli mi?",
+    "sorgu": "maximum transfer volume for single aspiration in Opentrons pipettes",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 500 µL toplam transferi gerçekleştiriyor; pipet 300 µL üst sınırını aştığı için aktarım birden fazla aspirasyonla bölünecek, bu durum talimatla çelişmez.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

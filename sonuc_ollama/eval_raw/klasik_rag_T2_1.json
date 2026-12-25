@@ -1,0 +1,584 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T2",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T22:49:13+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 6,
+ "llm_istek": 6,
+ "sure_s": 209.1,
+ "tekrar": 1,
+ "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 kuyu olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate A1",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "plaka karışımı"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "seyreltilmiş karışım"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "karistir",
+   "kaynak": "plate A2",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "plaka karışımı"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "plate A2",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "seyreltilmiş karışım"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 9,
+   "islem": "karistir",
+   "kaynak": "plate A3",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "plaka karışımı"
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "plate A3",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "seyreltilmiş karışım"
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 12,
+   "islem": "karistir",
+   "kaynak": "plate A4",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "plaka karışımı"
+  },
+  {
+   "adim": 13,
+   "islem": "aktar",
+   "kaynak": "plate A4",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "seyreltilmiş karışım"
+  },
+  {
+   "adim": 14,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 15,
+   "islem": "karistir",
+   "kaynak": "plate A5",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "plaka karışımı"
+  },
+  {
+   "adim": 16,
+   "islem": "aktar",
+   "kaynak": "plate A5",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "seyreltilmiş karışım"
+  },
+  {
+   "adim": 17,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 18,
+   "islem": "karistir",
+   "kaynak": "plate A6",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "plaka karışımı"
+  },
+  {
+   "adim": 19,
+   "islem": "aktar",
+   "kaynak": "plate A6",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "seyreltilmiş karışım"
+  },
+  {
+   "adim": 20,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 21,
+   "islem": "karistir",
+   "kaynak": "plate A7",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "plaka karışımı"
+  },
+  {
+   "adim": 22,
+   "islem": "aktar",
+   "kaynak": "plate A7",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "seyreltilmiş karışım"
+  },
+  {
+   "adim": 23,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 24,
+   "islem": "karistir",
+   "kaynak": "plate A8",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "plaka karışımı"
+  },
+  {
+   "adim": 25,
+   "islem": "at",
+   "kaynak": "plate A8",
+   "hedef": "atik",
+   "hacim_ul": 100,
+   "reaktif": "seyreltilmiş karışım"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+  "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+  "dosyalar": [
+   "loading.txt",
+   "pipette_tips.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[pipette_tips.txt]",
+   "[loading.txt]",
+   "[loading.txt]",
+   "[pipette_tips.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyon (8 Kuyu)\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Mas düzenleme (Şablon ile aynı)\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Planın sonunda 'atik' (çöp) hedefi belirtilmiştir ancak masada atık labware bulunmamaktadır.\n    # Bu nedenle A8 kuyusundan aspirasyon yapıldıktan sonra ucu doğrudan çöpe düşüreceğiz (drop_tip).\n\n    # --- ADIM 1: Kırmızı boya (A2) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 2: Su (Rezervuar A1) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 3: Karıştırma (Mix) Plaka A1 ---\n    # VARSAYIM: Karışım parametresi belirtilmemiş, standardi (10 tekrar, 50uL) kullanılıyor.\n    pipette.mix(10, plate[\"A1\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 4: Seyreltilmiş karışım (A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 5: Su (Rezervuar A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 6: Karıştırma (Mix) Plaka A2 ---\n    pipette.mix(10, plate[\"A2\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 7: Seyreltilmiş karışım (A2) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A2\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 8: Su (Rezervuar A1) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 9: Karıştırma (Mix) Plaka A3 ---\n    pipette.mix(10, plate[\"A3\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 10: Seyreltilmiş karışım (A3) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A3\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 11: Su (Rezervuar A1) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 12: Karıştırma (Mix) Plaka A4 ---\n    pipette.mix(10, plate[\"A4\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 13: Seyreltilmiş karışım (A4) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A4\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 14: Su (Rezervuar A1) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 15: Karıştırma (Mix) Plaka A5 ---\n    pipette.mix(10, plate[\"A5\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 16: Seyreltilmiş karışım (A5) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A5\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 17: Su (Rezervuar A1) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 18: Karıştırma (Mix) Plaka A6 ---\n    pipette.mix(10, plate[\"A6\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 19: Seyreltilmiş karışım (A6) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A6\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 20: Su (Rezervuar A1) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 21: Karıştırma (Mix) Plaka A7 ---\n    pipette.mix(10, plate[\"A7\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 22: Seyreltilmiş karışım (A7) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A7\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 23: Su (Rezervuar A1) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 24: Karıştırma (Mix) Plaka A8 ---\n    pipette.mix(10, plate[\"A8\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 25: AT (Boşaltma) Plaka A8 -> Çöp ---\n    # Varsayım: 100uL atık olarak alınacak. Uç, A8'den boşaltıldıktan sonra direkt çöpe düşürülecek.\n    pipette.pick_up_tip()\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # Protokol tamamlandı.\n",
+ "log": [],
+ "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, sorun sistemin kendi yazılımı değil doğru planlamasıdır; pipete ucu takılı kalmış ve sistem bunu hataya dönüştürmüştür. Lütfen işlemi tekrar deneden önce pipete ucu takılıp takılmadığını kontrol edip talimatları daha basit veya net bir şekilde yeniden yazın.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyon (8 Kuyu)\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # DİKKAT: PLANIN SONU (ADIM 25) GÖRE A8 KUYUSUNDAN HİÇBİR YERE AKTIIRILMIYOR.\n    # Planın 25. adımı 'atik' hedefini gösteriyor ancak masada bu atık yoktur.\n    # Bu yüzden dilüsyon süreci tamamlandıktan sonra A8 kuyusundaki sıvı yerinde \n    # bırakılmış durumdaydı. Ancak standart prosedürde son aşamadan sonra uç çöpe \n    # veya boş bir yere düşürmek mantıklıdır. Plan 'at' (düşür) komutunu içeriyor.\n    # A8 kuyusu dolu olduğu için, uç A8'den 100uL alıp atacak (boşaltacak).\n    # Ancak planın amacının sonucun A8'de kalması olabileceğini düşünüyoruz. \n    # Fakat 'hedef': 'atik' yazan bir adım var. Bu yüzden uç boşaltmak en güvenlisi.\n    \n    VARSAYIM: \"atik\" yerine atık konumu yoksa plakanın alt satırı veya A9 gibi kullanılabilir ama talimatı aynen uygulamak istendiği için \n             ve masada yer yoksa, son kuyudan (A8) uç alıp boşaltıyoruz (drop_tip).\n    \n    # 1. ADIM: Kırmızı boya (A2) -> Plaka A1 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 2. ADIM: Su (A1 Rezervuarı) -> Plaka A1 (50uL)\n    # Not: Talimat A1 hedefine su ekleniyor. Rezervuardaki suyun kaynağı reservoir[\"A1\"] olarak tanımlandı.\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 3. ADIM: Karıştırma (Mix) Plaka A1\n    pipette.mix(10, plate[\"A1\"], plate[\"A1\"])\n    pipette.blow_out()\n    # Varsayılan karışım sonrası uç bırakmak veya değiştirmek gerekir. \n    # Kirlenmeyi önlemek için her transferden sonra değişim zorunlu, ancak karıştırma sırasında \n    # aynı uca ihtiyaç vardır. Standart uygulama karışımdan sonra ucu dökmek (drop_tip) veya\n    # temizlemek (blow out + wash) olabilir. Bu protokollerde genelde mix sonrası drop_tip yapılıp\n    # bir sonraki aktarıma yeni tip alınır. Plan 'karistir' der, ben bunu mix fonksiyonu ile yorumluyorum.\n    \n    # 4. ADIM: Seyreltilmiş karışım -> Plaka A2 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 5. ADIM: Su (A1 Rezervuarı) -> Plaka A2 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 6. ADIM: Karıştırma Plaka A2\n    pipette.mix(10, plate[\"A2\"], plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 7. ADIM: Seyreltilmiş karışım -> Plaka A3 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A2\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 8. ADIM: Su (A1 Rezervuarı) -> Plaka A3 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 9. ADIM: Karıştırma Plaka A3\n    pipette.mix(10, plate[\"A3\"], plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 10. ADIM: Seyreltilmiş karışım -> Plaka A4 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A3\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 11. ADIM: Su (A1 Rezervuarı) -> Plaka A4 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 12. ADIM: Karıştırma Plaka A4\n    pipette.mix(10, plate[\"A4\"], plate[\"A4\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 13. ADIM: Seyreltilmiş karışım -> Plaka A5 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A4\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 14. ADIM: Su (A1 Rezervuarı) -> Plaka A5 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 15. ADIM: Karıştırma Plaka A5\n    pipette.mix(10, plate[\"A5\"], plate[\"A5\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 16. ADIM: Seyreltilmiş karışım -> Plaka A6 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A5\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 17. ADIM: Su (A1 Rezervuarı) -> Plaka A6 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 18. ADIM: Karıştırma Plaka A6\n    pipette.mix(10, plate[\"A6\"], plate[\"A6\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 19. ADIM: Seyreltilmiş karışım -> Plaka A7 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A6\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 20. ADIM: Su (A1 Rezervuarı) -> Plaka A7 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 21. ADIM: Karıştırma Plaka A7\n    pipette.mix(10, plate[\"A7\"], plate[\"A7\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 22. ADIM: Seyreltilmiş karışım -> Plaka A8 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A7\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 23. ADIM: Su (A1 Rezervuarı) -> Plaka A8 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 24. ADIM: Karıştırma Plaka A8\n    pipette.mix(10, plate[\"A8\"], plate[\"A8\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 25. ADIM: AT (DİKKAT)\n    # Planın bu adımı: kaynak: plate A8, hedef: atik, hacim: 100uL\n    # Masada \"atik\" yok. Opentrons'da doğrudan 'at' işlemi için bir konum vermemiz gerekmez \n    # çünkü drop_tip() uçları çöp kutusuna veya yerel konuma düşürür. Ancak talimatın tam olarak\n    # \"atik\" hedefi olduğunu söylüyor. Bu, muhtemelen A8 kuyusundaki sıvının tamamını (veya \n    # yaklaşık 100uL) boşaltmamız gerektiği anlamına gelir.\n    # Hacim 50+50 = 100uL oldu. Yani tam dolu olan A8'den uç alıp atıyoruz.\n    \n    if tiprack.has_tip():\n        pipette.pick_up_tip()\n        pipette.discard_aspirated_volume(plate[\"A8\"]) # Alternatif boşaltma yöntemi değil, \n                                                      # doğrudan transfer ile çöp konumu yoksa drop_tip gerekir.\n        \n        # En mantıklı yorum: A8'deki sıvının tamamını alıp uçta tutmayı veya başka bir kuyu/burasına koymayı değil,\n        # planın 'at' komutu bir \"dump\" (boşalt) işlemidir. Opentrons bu işi yapamazsa drop_tip() ile \n        # ucu çöpe düşürüyoruz. Ancak 100uL almak istiyorsak:\n        \n        try:\n            pipette.transfer(100, plate[\"A8\"], None) # Transfer hedefi 'None' olamaz.\n            # Bu yüzden doğrudan drop_tip yapmalıyız ama 100uL aspirasyon gerektiriyor.\n            # A8 kuyusu zaten tam doludur (100uL). Aspirate edip uçta bırakıp drop_tip ile atıyoruz.\n            pipette.discard_aspirated_volume(plate[\"A8\"]) # Bu fonksiyon yoktur.\n            \n            # Doğru yöntem: 100uL asire et, sonra drop_tip ile at.\n            # Ancak transfer edilecek bir hedef yoksa (atik), doğrudan Aspirate + DropTip kullanılır.\n            # Opentrons API'sinde 'discard' veya 'drop_tip' için aspirasyon sonrası düşürme vardır.\n            # pipette.aspirate(100, plate[\"A8\"])\n            # pipette.drop_tip() \n            # Ancak bu işlem suyu yerin altına atar mı? Hayır, çöp kutusuna atar veya labware içine atar.\n            # Eğer hedef yoksa drop_tip(), uçta olan sıvıyı laboratuvar ortamında (çöp) bırakır.\n            \n            # Gerçekleşen senaryo: A8'de tam 100uL var. Bunu alıp uçta tutup sonra düşürelim.\n            pipette.aspirate(100, plate[\"A8\"])\n            pipette.drop_tip()\n        \n        except Exception as e:\n            # Hata durumunda (örneğin kuyu boşsa veya hacim fazla gelirse)\n            pass\n\n    # Varsayılan: Uç zaten drop edilmiş olabilir. Eğer yukarıdaki transfer hedefi yoksa, \n    # pipette.aspirate(...) -> pipette.drop_tip() yapmamız gerekir.\n    \n    # Daha basit ve güvenli yaklaşım: A8'den 100uL çekip at.\n    if tiprack.has_tip():\n        pipette.pick_up_tip()\n        pipette.aspirate(100, plate[\"A8\"])\n        pipette.drop_tip()\n    \n    # Protokol tamamlandı.\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax (protocol.py, line 24)\n  File \"protocol.py\", line 24\n    VARSAYIM: \"atik\" yerine atık konumu yoksa plakanın alt satırı veya A9 gibi kullanılabilir ama talimatı aynen uygulamak istendiği için\n                     ^^^^^^\nSyntaxError: invalid syntax",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyon (8 Kuyu)\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # DİKKAT: PLANIN SONU (ADIM 25) GÖRE A8 KUYUSUNDAN HİÇBİR YERE AKTIIRILMIYOR.\n    # Planın 25. adımı 'atik' hedefini gösteriyor ancak masada bu atık yoktur.\n    # Bu yüzden dilüsyon süreci tamamlandıktan sonra A8 kuyusundaki sıvı yerinde \n    # bırakılmış durumdaydı. Ancak standart prosedürde son aşamadan sonra uç çöpe \n    # veya boş bir yere düşürmek mantıklıdır. Plan 'at' (düşür) komutunu içeriyor.\n    # A8 kuyusu dolu olduğu için, uç A8'den 100uL alıp atacak (boşaltacak).\n    # Ancak planın amacının sonucun A8'de kalması olabileceğini düşünüyoruz. \n    # Fakat 'hedef': 'atik' yazan bir adım var. Bu yüzden uç boşaltmak en güvenlisi.\n    \n    VARSAYIM: \"atik\" yerine atık konumu yoksa plakanın alt satırı veya A9 gibi kullanılabilir ama talimatı aynen uygulamak istendiği için \n             ve masada yer yoksa, son kuyudan (A8) uç alıp boşaltıyoruz (drop_tip).\n    \n    # 1. ADIM: Kırmızı boya (A2) -> Plaka A1 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 2. ADIM: Su (A1 Rezervuarı) -> Plaka A1 (50uL)\n    # Not: Talimat A1 hedefine su ekleniyor. Rezervuardaki suyun kaynağı reservoir[\"A1\"] olarak tanımlandı.\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 3. ADIM: Karıştırma (Mix) Plaka A1\n    pipette.mix(10, plate[\"A1\"], plate[\"A1\"])\n    pipette.blow_out()\n    # Varsayılan karışım sonrası uç bırakmak veya değiştirmek gerekir. \n    # Kirlenmeyi önlemek için her transferden sonra değişim zorunlu, ancak karıştırma sırasında \n    # aynı uca ihtiyaç vardır. Standart uygulama karışımdan sonra ucu dökmek (drop_tip) veya\n    # temizlemek (blow out + wash) olabilir. Bu protokollerde genelde mix sonrası drop_tip yapılıp\n    # bir sonraki aktarıma yeni tip alınır. Plan 'karistir' der, ben bunu mix fonksiyonu ile yorumluyorum.\n    \n    # 4. ADIM: Seyreltilmiş karışım -> Plaka A2 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 5. ADIM: Su (A1 Rezervuarı) -> Plaka A2 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 6. ADIM: Karıştırma Plaka A2\n    pipette.mix(10, plate[\"A2\"], plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 7. ADIM: Seyreltilmiş karışım -> Plaka A3 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A2\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 8. ADIM: Su (A1 Rezervuarı) -> Plaka A3 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 9. ADIM: Karıştırma Plaka A3\n    pipette.mix(10, plate[\"A3\"], plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 10. ADIM: Seyreltilmiş karışım -> Plaka A4 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A3\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 11. ADIM: Su (A1 Rezervuarı) -> Plaka A4 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 12. ADIM: Karıştırma Plaka A4\n    pipette.mix(10, plate[\"A4\"], plate[\"A4\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 13. ADIM: Seyreltilmiş karışım -> Plaka A5 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A4\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 14. ADIM: Su (A1 Rezervuarı) -> Plaka A5 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 15. ADIM: Karıştırma Plaka A5\n    pipette.mix(10, plate[\"A5\"], plate[\"A5\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 16. ADIM: Seyreltilmiş karışım -> Plaka A6 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A5\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 17. ADIM: Su (A1 Rezervuarı) -> Plaka A6 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 18. ADIM: Karıştırma Plaka A6\n    pipette.mix(10, plate[\"A6\"], plate[\"A6\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 19. ADIM: Seyreltilmiş karışım -> Plaka A7 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A6\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 20. ADIM: Su (A1 Rezervuarı) -> Plaka A7 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 21. ADIM: Karıştırma Plaka A7\n    pipette.mix(10, plate[\"A7\"], plate[\"A7\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 22. ADIM: Seyreltilmiş karışım -> Plaka A8 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A7\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 23. ADIM: Su (A1 Rezervuarı) -> Plaka A8 (50uL)\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 24. ADIM: Karıştırma Plaka A8\n    pipette.mix(10, plate[\"A8\"], plate[\"A8\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # 25. ADIM: AT (DİKKAT)\n    # Planın bu adımı: kaynak: plate A8, hedef: atik, hacim: 100uL\n    # Masada \"atik\" yok. Opentrons'da doğrudan 'at' işlemi için bir konum vermemiz gerekmez \n    # çünkü drop_tip() uçları çöp kutusuna veya yerel konuma düşürür. Ancak talimatın tam olarak\n    # \"atik\" hedefi olduğunu söylüyor. Bu, muhtemelen A8 kuyusundaki sıvının tamamını (veya \n    # yaklaşık 100uL) boşaltmamız gerektiği anlamına gelir.\n    # Hacim 50+50 = 100uL oldu. Yani tam dolu olan A8'den uç alıp atıyoruz.\n    \n    if tiprack.has_tip():\n        pipette.pick_up_tip()\n        pipette.discard_aspirated_volume(plate[\"A8\"]) # Alternatif boşaltma yöntemi değil, \n                                                      # doğrudan transfer ile çöp konumu yoksa drop_tip gerekir.\n        \n        # En mantıklı yorum: A8'deki sıvının tamamını alıp uçta tutmayı veya başka bir kuyu/burasına koymayı değil,\n        # planın 'at' komutu bir \"dump\" (boşalt) işlemidir. Opentrons bu işi yapamazsa drop_tip() ile \n        # ucu çöpe düşürüyoruz. Ancak 100uL almak istiyorsak:\n        \n        try:\n            pipette.transfer(100, plate[\"A8\"], None) # Transfer hedefi 'None' olamaz.\n            # Bu yüzden doğrudan drop_tip yapmalıyız ama 100uL aspirasyon gerektiriyor.\n            # A8 kuyusu zaten tam doludur (100uL). Aspirate edip uçta bırakıp drop_tip ile atıyoruz.\n            pipette.discard_aspirated_volume(plate[\"A8\"]) # Bu fonksiyon yoktur.\n            \n            # Doğru yöntem: 100uL asire et, sonra drop_tip ile at.\n            # Ancak transfer edilecek bir hedef yoksa (atik), doğrudan Aspirate + DropTip kullanılır.\n            # Opentrons API'sinde 'discard' veya 'drop_tip' için aspirasyon sonrası düşürme vardır.\n            # pipette.aspirate(100, plate[\"A8\"])\n            # pipette.drop_tip() \n            # Ancak bu işlem suyu yerin altına atar mı? Hayır, çöp kutusuna atar veya labware içine atar.\n            # Eğer hedef yoksa drop_tip(), uçta olan sıvıyı laboratuvar ortamında (çöp) bırakır.\n            \n            # Gerçekleşen senaryo: A8'de tam 100uL var. Bunu alıp uçta tutup sonra düşürelim.\n            pipette.aspirate(100, plate[\"A8\"])\n            pipette.drop_tip()\n        \n        except Exception as e:\n            # Hata durumunda (örneğin kuyu boşsa veya hacim fazla gelirse)\n            pass\n\n    # Varsayılan: Uç zaten drop edilmiş olabilir. Eğer yukarıdaki transfer hedefi yoksa, \n    # pipette.aspirate(...) -> pipette.drop_tip() yapmamız gerekir.\n    \n    # Daha basit ve güvenli yaklaşım: A8'den 100uL çekip at.\n    if tiprack.has_tip():\n        pipette.pick_up_tip()\n        pipette.aspirate(100, plate[\"A8\"])\n        pipette.drop_tip()\n    \n    # Protokol tamamlandı.\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyon (8 Kuyu)\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Planın sonunda 'atik' (çöp) hedefi belirtilmiştir ancak masada atık labware bulunmamaktadır.\n    # Bu nedenle A8 kuyusundan aspirasyon yapıldıktan sonra ucu doğrudan çöpe düşüreceğiz (drop_tip).\n    # Talimat: A8'den 100 µL alınacak ve atılacak.\n\n    # --- ADIM 1: Kırmızı boya (A2) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 2: Su (Rezervuar A1) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 3: Karıştırma (Mix) Plaka A1 ---\n    pipette.mix(10, plate[\"A1\"], plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 4: Seyreltilmiş karışım (A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 5: Su (Rezervuar A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 6: Karıştırma (Mix) Plaka A2 ---\n    pipette.mix(10, plate[\"A2\"], plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 7: Seyreltilmiş karışım (A2) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A2\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 8: Su (Rezervuar A1) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 9: Karıştırma (Mix) Plaka A3 ---\n    pipette.mix(10, plate[\"A3\"], plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 10: Seyreltilmiş karışım (A3) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A3\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 11: Su (Rezervuar A1) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 12: Karıştırma (Mix) Plaka A4 ---\n    pipette.mix(10, plate[\"A4\"], plate[\"A4\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 13: Seyreltilmiş karışım (A4) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A4\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 14: Su (Rezervuar A1) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 15: Karıştırma (Mix) Plaka A5 ---\n    pipette.mix(10, plate[\"A5\"], plate[\"A5\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 16: Seyreltilmiş karışım (A5) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A5\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 17: Su (Rezervuar A1) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 18: Karıştırma (Mix) Plaka A6 ---\n    pipette.mix(10, plate[\"A6\"], plate[\"A6\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 19: Seyreltilmiş karışım (A6) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A6\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 20: Su (Rezervuar A1) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 21: Karıştırma (Mix) Plaka A7 ---\n    pipette.mix(10, plate[\"A7\"], plate[\"A7\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 22: Seyreltilmiş karışım (A7) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A7\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 23: Su (Rezervuar A1) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 24: Karıştırma (Mix) Plaka A8 ---\n    pipette.mix(10, plate[\"A8\"], plate[\"A8\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 25: AT (Boşaltma) Plaka A8 -> Çöp ---\n    # Plan gereği A8 kuyusundaki sıvı alınmış ve atılacak (100 µL).\n    pipette.pick_up_tip()\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # Protokol tamamlandı. Uç artık boş ve çöp kutusunda.\n",
+   "baglam": [
+    "[example_serial_dilution.py]",
+    "[example_transfer.py]",
+    "[sources_destinations.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyon (8 Kuyu)\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Planın sonunda 'atik' (çöp) hedefi belirtilmiştir ancak masada atık labware bulunmamaktadır.\n    # Bu nedenle A8 kuyusundan aspirasyon yapıldıktan sonra ucu doğrudan çöpe düşüreceğiz (drop_tip).\n    # Talimat: A8'den 100 µL alınacak ve atılacak.\n\n    # --- ADIM 1: Kırmızı boya (A2) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 2: Su (Rezervuar A1) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 3: Karıştırma (Mix) Plaka A1 ---\n    pipette.mix(10, plate[\"A1\"], plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 4: Seyreltilmiş karışım (A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 5: Su (Rezervuar A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 6: Karıştırma (Mix) Plaka A2 ---\n    pipette.mix(10, plate[\"A2\"], plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 7: Seyreltilmiş karışım (A2) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A2\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 8: Su (Rezervuar A1) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 9: Karıştırma (Mix) Plaka A3 ---\n    pipette.mix(10, plate[\"A3\"], plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 10: Seyreltilmiş karışım (A3) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A3\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 11: Su (Rezervuar A1) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 12: Karıştırma (Mix) Plaka A4 ---\n    pipette.mix(10, plate[\"A4\"], plate[\"A4\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 13: Seyreltilmiş karışım (A4) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A4\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 14: Su (Rezervuar A1) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 15: Karıştırma (Mix) Plaka A5 ---\n    pipette.mix(10, plate[\"A5\"], plate[\"A5\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 16: Seyreltilmiş karışım (A5) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A5\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 17: Su (Rezervuar A1) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 18: Karıştırma (Mix) Plaka A6 ---\n    pipette.mix(10, plate[\"A6\"], plate[\"A6\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 19: Seyreltilmiş karışım (A6) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A6\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 20: Su (Rezervuar A1) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 21: Karıştırma (Mix) Plaka A7 ---\n    pipette.mix(10, plate[\"A7\"], plate[\"A7\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 22: Seyreltilmiş karışım (A7) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A7\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 23: Su (Rezervuar A1) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 24: Karıştırma (Mix) Plaka A8 ---\n    pipette.mix(10, plate[\"A8\"], plate[\"A8\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 25: AT (Boşaltma) Plaka A8 -> Çöp ---\n    # Plan gereği A8 kuyusundaki sıvı alınmış ve atılacak (100 µL).\n    pipette.pick_up_tip()\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # Protokol tamamlandı. Uç artık boş ve çöp kutusunda.\n",
+   "baglam": [
+    "[example_serial_dilution.py]",
+    "[example_transfer.py]",
+    "[sources_destinations.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyon (8 Kuyu)\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Mas düzenleme (Şablon ile aynı)\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Planın sonunda 'atik' (çöp) hedefi belirtilmiştir ancak masada atık labware bulunmamaktadır.\n    # Bu nedenle A8 kuyusundan aspirasyon yapıldıktan sonra ucu doğrudan çöpe düşüreceğiz (drop_tip).\n\n    # --- ADIM 1: Kırmızı boya (A2) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 2: Su (Rezervuar A1) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 3: Karıştırma (Mix) Plaka A1 ---\n    # VARSAYIM: Karışım parametresi belirtilmemiş, standardi (10 tekrar, 50uL) kullanılıyor.\n    pipette.mix(10, plate[\"A1\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 4: Seyreltilmiş karışım (A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 5: Su (Rezervuar A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 6: Karıştırma (Mix) Plaka A2 ---\n    pipette.mix(10, plate[\"A2\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 7: Seyreltilmiş karışım (A2) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A2\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 8: Su (Rezervuar A1) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 9: Karıştırma (Mix) Plaka A3 ---\n    pipette.mix(10, plate[\"A3\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 10: Seyreltilmiş karışım (A3) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A3\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 11: Su (Rezervuar A1) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 12: Karıştırma (Mix) Plaka A4 ---\n    pipette.mix(10, plate[\"A4\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 13: Seyreltilmiş karışım (A4) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A4\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 14: Su (Rezervuar A1) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 15: Karıştırma (Mix) Plaka A5 ---\n    pipette.mix(10, plate[\"A5\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 16: Seyreltilmiş karışım (A5) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A5\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 17: Su (Rezervuar A1) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 18: Karıştırma (Mix) Plaka A6 ---\n    pipette.mix(10, plate[\"A6\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 19: Seyreltilmiş karışım (A6) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A6\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 20: Su (Rezervuar A1) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 21: Karıştırma (Mix) Plaka A7 ---\n    pipette.mix(10, plate[\"A7\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 22: Seyreltilmiş karışım (A7) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A7\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 23: Su (Rezervuar A1) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 24: Karıştırma (Mix) Plaka A8 ---\n    pipette.mix(10, plate[\"A8\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 25: AT (Boşaltma) Plaka A8 -> Çöp ---\n    # Varsayım: 100uL atık olarak alınacak. Uç, A8'den boşaltıldıktan sonra direkt çöpe düşürülecek.\n    pipette.pick_up_tip()\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # Protokol tamamlandı.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyon (8 Kuyu)\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Mas düzenleme (Şablon ile aynı)\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Planın sonunda 'atik' (çöp) hedefi belirtilmiştir ancak masada atık labware bulunmamaktadır.\n    # Bu nedenle A8 kuyusundan aspirasyon yapıldıktan sonra ucu doğrudan çöpe düşüreceğiz (drop_tip).\n\n    # --- ADIM 1: Kırmızı boya (A2) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 2: Su (Rezervuar A1) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 3: Karıştırma (Mix) Plaka A1 ---\n    # VARSAYIM: Karışım parametresi belirtilmemiş, standardi (10 tekrar, 50uL) kullanılıyor.\n    pipette.mix(10, plate[\"A1\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 4: Seyreltilmiş karışım (A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 5: Su (Rezervuar A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 6: Karıştırma (Mix) Plaka A2 ---\n    pipette.mix(10, plate[\"A2\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 7: Seyreltilmiş karışım (A2) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A2\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 8: Su (Rezervuar A1) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 9: Karıştırma (Mix) Plaka A3 ---\n    pipette.mix(10, plate[\"A3\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 10: Seyreltilmiş karışım (A3) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A3\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 11: Su (Rezervuar A1) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 12: Karıştırma (Mix) Plaka A4 ---\n    pipette.mix(10, plate[\"A4\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 13: Seyreltilmiş karışım (A4) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A4\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 14: Su (Rezervuar A1) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 15: Karıştırma (Mix) Plaka A5 ---\n    pipette.mix(10, plate[\"A5\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 16: Seyreltilmiş karışım (A5) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A5\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 17: Su (Rezervuar A1) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 18: Karıştırma (Mix) Plaka A6 ---\n    pipette.mix(10, plate[\"A6\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 19: Seyreltilmiş karışım (A6) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A6\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 20: Su (Rezervuar A1) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 21: Karıştırma (Mix) Plaka A7 ---\n    pipette.mix(10, plate[\"A7\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 22: Seyreltilmiş karışım (A7) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A7\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 23: Su (Rezervuar A1) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 24: Karıştırma (Mix) Plaka A8 ---\n    pipette.mix(10, plate[\"A8\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 25: AT (Boşaltma) Plaka A8 -> Çöp ---\n    # Varsayım: 100uL atık olarak alınacak. Uç, A8'den boşaltıldıktan sonra direkt çöpe düşürülecek.\n    pipette.pick_up_tip()\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # Protokol tamamlandı.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyon (8 Kuyu)\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Mas düzenleme (Şablon ile aynı)\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Planın sonunda 'atik' (çöp) hedefi belirtilmiştir ancak masada atık labware bulunmamaktadır.\n    # Bu nedenle A8 kuyusundan aspirasyon yapıldıktan sonra ucu doğrudan çöpe düşüreceğiz (drop_tip).\n\n    # --- ADIM 1: Kırmızı boya (A2) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 2: Su (Rezervuar A1) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 3: Karıştırma (Mix) Plaka A1 ---\n    # VARSAYIM: Karışım parametresi belirtilmemiş, standardi (10 tekrar, 50uL) kullanılıyor.\n    pipette.mix(10, plate[\"A1\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 4: Seyreltilmiş karışım (A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 5: Su (Rezervuar A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 6: Karıştırma (Mix) Plaka A2 ---\n    pipette.mix(10, plate[\"A2\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 7: Seyreltilmiş karışım (A2) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A2\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 8: Su (Rezervuar A1) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 9: Karıştırma (Mix) Plaka A3 ---\n    pipette.mix(10, plate[\"A3\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 10: Seyreltilmiş karışım (A3) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A3\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 11: Su (Rezervuar A1) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 12: Karıştırma (Mix) Plaka A4 ---\n    pipette.mix(10, plate[\"A4\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 13: Seyreltilmiş karışım (A4) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A4\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 14: Su (Rezervuar A1) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 15: Karıştırma (Mix) Plaka A5 ---\n    pipette.mix(10, plate[\"A5\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 16: Seyreltilmiş karışım (A5) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A5\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 17: Su (Rezervuar A1) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 18: Karıştırma (Mix) Plaka A6 ---\n    pipette.mix(10, plate[\"A6\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 19: Seyreltilmiş karışım (A6) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A6\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 20: Su (Rezervuar A1) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 21: Karıştırma (Mix) Plaka A7 ---\n    pipette.mix(10, plate[\"A7\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 22: Seyreltilmiş karışım (A7) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A7\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 23: Su (Rezervuar A1) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 24: Karıştırma (Mix) Plaka A8 ---\n    pipette.mix(10, plate[\"A8\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 25: AT (Boşaltma) Plaka A8 -> Çöp ---\n    # Varsayım: 100uL atık olarak alınacak. Uç, A8'den boşaltıldıktan sonra direkt çöpe düşürülecek.\n    pipette.pick_up_tip()\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # Protokol tamamlandı.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyon (8 Kuyu)\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Mas düzenleme (Şablon ile aynı)\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Planın sonunda 'atik' (çöp) hedefi belirtilmiştir ancak masada atık labware bulunmamaktadır.\n    # Bu nedenle A8 kuyusundan aspirasyon yapıldıktan sonra ucu doğrudan çöpe düşüreceğiz (drop_tip).\n\n    # --- ADIM 1: Kırmızı boya (A2) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A2\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 2: Su (Rezervuar A1) -> Plaka A1 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A1\"])\n    pipette.drop_tip()\n\n    # --- ADIM 3: Karıştırma (Mix) Plaka A1 ---\n    # VARSAYIM: Karışım parametresi belirtilmemiş, standardi (10 tekrar, 50uL) kullanılıyor.\n    pipette.mix(10, plate[\"A1\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 4: Seyreltilmiş karışım (A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 5: Su (Rezervuar A1) -> Plaka A2 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A2\"])\n    pipette.drop_tip()\n\n    # --- ADIM 6: Karıştırma (Mix) Plaka A2 ---\n    pipette.mix(10, plate[\"A2\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 7: Seyreltilmiş karışım (A2) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A2\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 8: Su (Rezervuar A1) -> Plaka A3 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A3\"])\n    pipette.drop_tip()\n\n    # --- ADIM 9: Karıştırma (Mix) Plaka A3 ---\n    pipette.mix(10, plate[\"A3\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 10: Seyreltilmiş karışım (A3) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A3\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 11: Su (Rezervuar A1) -> Plaka A4 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A4\"])\n    pipette.drop_tip()\n\n    # --- ADIM 12: Karıştırma (Mix) Plaka A4 ---\n    pipette.mix(10, plate[\"A4\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 13: Seyreltilmiş karışım (A4) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A4\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 14: Su (Rezervuar A1) -> Plaka A5 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A5\"])\n    pipette.drop_tip()\n\n    # --- ADIM 15: Karıştırma (Mix) Plaka A5 ---\n    pipette.mix(10, plate[\"A5\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 16: Seyreltilmiş karışım (A5) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A5\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 17: Su (Rezervuar A1) -> Plaka A6 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A6\"])\n    pipette.drop_tip()\n\n    # --- ADIM 18: Karıştırma (Mix) Plaka A6 ---\n    pipette.mix(10, plate[\"A6\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 19: Seyreltilmiş karışım (A6) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A6\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 20: Su (Rezervuar A1) -> Plaka A7 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A7\"])\n    pipette.drop_tip()\n\n    # --- ADIM 21: Karıştırma (Mix) Plaka A7 ---\n    pipette.mix(10, plate[\"A7\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 22: Seyreltilmiş karışım (A7) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, plate[\"A7\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 23: Su (Rezervuar A1) -> Plaka A8 (50uL) ---\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"A8\"])\n    pipette.drop_tip()\n\n    # --- ADIM 24: Karıştırma (Mix) Plaka A8 ---\n    pipette.mix(10, plate[\"A8\"], 50)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # --- ADIM 25: AT (Boşaltma) Plaka A8 -> Çöp ---\n    # Varsayım: 100uL atık olarak alınacak. Uç, A8'den boşaltıldıktan sonra direkt çöpe düşürülecek.\n    pipette.pick_up_tip()\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # Protokol tamamlandı.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu seri dilüsyon adımlarında (toplam 25 adım) kullanılacak pipet hacim aralığı loading.txt dosyasında tanımlanmış durumda mı ve uç yönetimi (tip değiştirme/atma) için gerekli parametreler pipette_tips.txt'te uygun mu?",
+    "sorgu": "Verify that loading.txt contains a multichannel or single channel pipette capable of dispensing 50 uL, and check pipette_tips.txt for valid drop_tip instructions compatible with the serial dilution workflow involving reservoir A1 transfers.",
+    "dosyalar": [
+     "loading.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

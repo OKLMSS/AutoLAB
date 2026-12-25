@@ -1,0 +1,418 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T3",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T21:52:58+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Talimatta 'kırmızı/mavi 1:1, 1:3, 3:1 oranları' istenirken; Plan'da E1 için (33.33 kırmızı : 66.67 mavi) oran 1:2, G1 için (66.67 kırmızı : 33.33 mavi) oran 2:1 çıkmıştır. Talimatın istediği %50/%50 (1:1), %25/%75 (1:3), %75",
+ "rag_ret": true,
+ "yeniden_plan": 1,
+ "hatali_plan": 2,
+ "engellenen": 2,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 6,
+ "llm_istek": 6,
+ "sure_s": 62.2,
+ "tekrar": 2,
+ "talimat": "kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate E1",
+   "hacim_ul": 33.33,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate E1",
+   "hacim_ul": 66.67,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate E1",
+   "hedef": "plate E1",
+   "hacim_ul": 20,
+   "reaktif": null
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate F1",
+   "hacim_ul": 33.33,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate F1",
+   "hacim_ul": 66.67,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 6,
+   "islem": "karistir",
+   "kaynak": "plate F1",
+   "hedef": "plate F1",
+   "hacim_ul": 20,
+   "reaktif": null
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate G1",
+   "hacim_ul": 33.33,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate G1",
+   "hacim_ul": 66.67,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 9,
+   "islem": "karistir",
+   "kaynak": "plate G1",
+   "hedef": "plate G1",
+   "hacim_ul": 20,
+   "reaktif": null
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Talimat 'kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım' diyor. Plan E1 kuyusunu (1:1), F1 kuyusunu (1:3) ve G1 kuyusunu (3:1) oluşturmaktadır. Ancak talimat toplam hacim '100 µL' istiyor, mevcut plan ise kuyu başına hesaplanan hacimler (yaklaşık 99-100 µL) ile doluyor ancak pipet hacim sınırları (loading.txt) ve büyük hacmin tek seferde taşınabilirliği (order_operations.txt veya liquids.txt)'nın bu spesifik oranlar için yeterince yüksek olup olmadığını ve uç seçimindeki (pipette_tips.txt) kapasite sınırlamalarının doğrulanması gerekiyor.",
+  "sorgu": "Verify if the calculated volumes for 1:1, 1:3, and 3:1 ratios sum up to approximately 100 uL per well and check if the liquid loading limits in loading.txt support dispensing these specific large single-step volumes without overflow or need for multiple aspirates.",
+  "dosyalar": [
+   "loading.txt",
+   "order_operations.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A2",
+    "hedef": "plate E1",
+    "hacim_ul": 33.33,
+    "reaktif": "kırmızı boya"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A3",
+    "hedef": "plate E1",
+    "hacim_ul": 33.33,
+    "reaktif": "mavi boya"
+   },
+   {
+    "adim": 3,
+    "islem": "karistir",
+    "kaynak": "plate E1",
+    "hedef": "plate E1",
+    "hacim_ul": 66.67,
+    "reaktif": null
+   }
+  ],
+  "gerekce": "Talimat 'kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım' diyor; bu ifade genellikle birden fazla farklı karışımı (1:1 olan, 1:3 olan ve 3:1 olan) veya bunların kombinasyonunu istiyor olabilir, ancak Plan sadece bir kuyu (E1) oluşturuyor ve toplam hacmi 66.66 µL olarak veriyor (talimatın '100 µL' hedefi). Ayrıca oranlar hesaplanırken %50/%50 elde edilmiş; talimatta birden çok oran (1:1, 1:3, 3:1) belirtilmesi beklenirken plan sadece bir orana sahip. Kuyu başına gereken hacim 100 µL olarak belirlenmişken plan 66.66 µL veriyor.",
+  "kuyular": "plate E1: 66.66 µL (kırmızı boya 33.33, mavi boya 33.33)"
+ },
+ "rag_raporu": {
+  "uygun": false,
+  "gerekce": "Talimatta 'kırmızı/mavi 1:1, 1:3, 3:1 oranları' istenirken; Plan'da E1 için (33.33 kırmızı : 66.67 mavi) oran 1:2, G1 için (66.67 kırmızı : 33.33 mavi) oran 2:1 çıkmıştır. Talimatın istediği %50/%50 (1:1), %25/%75 (1:3), %75/%25 (3:1) oranları planın verdiği hacimlerle tam uyumlu değildir.",
+  "varsayimlar": [
+   "hedef: plate E1 (talimatta \"her kuyu\" veya spesifik olmayan bir liste var)",
+   "hedef: reservoir A2 (kırmızı boya kaynaklı)",
+   "hedef: reservoir A3 (mavi boya kaynaklı)"
+  ],
+  "kaynaklar": [
+   "[order_operations.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[order_operations.txt]"
+  ]
+ },
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, çünkü istediğin 1:1, 1:3 ve 3:1 karışım oranlarını oluşturmak için gerekli doğru hacimleri hesaplayan sistem planı hata verdi. Sorun sistemin kendi hesaplama kodundadır; senin talimatın veya pipet ayarlarında bir hata yok. Lütfen işlemi tekrar deneme veya talimatı daha basit yazarak sistemi bu kısıldan hatasıyla tekrar test etmemizi dene.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG, 'kırmızı boya' ve 'mavi boya' isimlerinin liquids.txt veya loading.txt dosyalarındaki İngilizce karşılıklarını (örn. 'red dye', 'blue dye') doğrulamalı ve bu sıvıların tek seferde çekilmesi için pipet hacim limitlerini kontrol etmelidir.",
+    "sorgu": "liquid names and max volume per transfer for red dye and blue dye in liquids.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG, 'kırmızı boya' ve 'mavi boya' isimlerinin liquids.txt veya loading.txt dosyalarındaki İngilizce karşılıklarını (örn. 'red dye', 'blue dye') doğrulamalı ve bu sıvıların tek seferde çekilmesi için pipet hacim limitlerini kontrol etmelidir.",
+    "sorgu": "liquid names and max volume per transfer for red dye and blue dye in liquids.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'kırmızı boya' ve 'mavi boya' isimlerinin liquids.txt veya loading.txt dosyalarındaki İngilizce karşılıklarını (örn. 'red dye', 'blue dye') doğrulamalı ve bu sıvıların tek seferde çekilmesi için pipet hacim limitlerini kontrol etmelidir.",
+    "sorgu": "liquid names and max volume per transfer for red dye and blue dye in liquids.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat 'kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım' diyor; bu ifade genellikle birden fazla farklı karışımı (1:1 olan, 1:3 olan ve 3:1 olan) veya bunların kombinasyonunu istiyor olabilir, ancak Plan sadece bir kuyu (E1) oluşturuyor ve toplam hacmi 66.66 µL olarak veriyor (talimatın '100 µL' hedefi). Ayrıca oranlar hesaplanırken %50/%50 elde edilmiş; talimatta birden çok oran (1:1, 1:3, 3:1) belirtilmesi beklenirken plan sadece bir orana sahip. Kuyu başına gereken hacim 100 µL olarak belirlenmişken plan 66.66 µL veriyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Talimat 'kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım' diyor. Plan E1 kuyusunu (1:1), F1 kuyusunu (1:3) ve G1 kuyusunu (3:1) oluşturmaktadır. Ancak talimat toplam hacim '100 µL' istiyor, mevcut plan ise kuyu başına hesaplanan hacimler (yaklaşık 99-100 µL) ile doluyor ancak pipet hacim sınırları (loading.txt) ve büyük hacmin tek seferde taşınabilirliği (order_operations.txt veya liquids.txt)'nın bu spesifik oranlar için yeterince yüksek olup olmadığını ve uç seçimindeki (pipette_tips.txt) kapasite sınırlamalarının doğrulanması gerekiyor.",
+    "sorgu": "Verify if the calculated volumes for 1:1, 1:3, and 3:1 ratios sum up to approximately 100 uL per well and check if the liquid loading limits in loading.txt support dispensing these specific large single-step volumes without overflow or need for multiple aspirates.",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Talimat 'kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım' diyor. Plan E1 kuyusunu (1:1), F1 kuyusunu (1:3) ve G1 kuyusunu (3:1) oluşturmaktadır. Ancak talimat toplam hacim '100 µL' istiyor, mevcut plan ise kuyu başına hesaplanan hacimler (yaklaşık 99-100 µL) ile doluyor ancak pipet hacim sınırları (loading.txt) ve büyük hacmin tek seferde taşınabilirliği (order_operations.txt veya liquids.txt)'nın bu spesifik oranlar için yeterince yüksek olup olmadığını ve uç seçimindeki (pipette_tips.txt) kapasite sınırlamalarının doğrulanması gerekiyor.",
+    "sorgu": "Verify if the calculated volumes for 1:1, 1:3, and 3:1 ratios sum up to approximately 100 uL per well and check if the liquid loading limits in loading.txt support dispensing these specific large single-step volumes without overflow or need for multiple aspirates.",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Talimat 'kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım' diyor. Plan E1 kuyusunu (1:1), F1 kuyusunu (1:3) ve G1 kuyusunu (3:1) oluşturmaktadır. Ancak talimat toplam hacim '100 µL' istiyor, mevcut plan ise kuyu başına hesaplanan hacimler (yaklaşık 99-100 µL) ile doluyor ancak pipet hacim sınırları (loading.txt) ve büyük hacmin tek seferde taşınabilirliği (order_operations.txt veya liquids.txt)'nın bu spesifik oranlar için yeterince yüksek olup olmadığını ve uç seçimindeki (pipette_tips.txt) kapasite sınırlamalarının doğrulanması gerekiyor.",
+    "sorgu": "Verify if the calculated volumes for 1:1, 1:3, and 3:1 ratios sum up to approximately 100 uL per well and check if the liquid loading limits in loading.txt support dispensing these specific large single-step volumes without overflow or need for multiple aspirates.",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimatta 'kırmızı/mavi 1:1, 1:3, 3:1 oranları' istenirken; Plan'da E1 için (33.33 kırmızı : 66.67 mavi) oran 1:2, G1 için (66.67 kırmızı : 33.33 mavi) oran 2:1 çıkmıştır. Talimatın istediği %50/%50 (1:1), %25/%75 (1:3), %75/%25 (3:1) oranları planın verdiği hacimlerle tam uyumlu değildir.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Talimat 'kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım' diyor. Plan E1 kuyusunu (1:1), F1 kuyusunu (1:3) ve G1 kuyusunu (3:1) oluşturmaktadır. Ancak talimat toplam hacim '100 µL' istiyor, mevcut plan ise kuyu başına hesaplanan hacimler (yaklaşık 99-100 µL) ile doluyor ancak pipet hacim sınırları (loading.txt) ve büyük hacmin tek seferde taşınabilirliği (order_operations.txt veya liquids.txt)'nın bu spesifik oranlar için yeterince yüksek olup olmadığını ve uç seçimindeki (pipette_tips.txt) kapasite sınırlamalarının doğrulanması gerekiyor.",
+    "sorgu": "Verify if the calculated volumes for 1:1, 1:3, and 3:1 ratios sum up to approximately 100 uL per well and check if the liquid loading limits in loading.txt support dispensing these specific large single-step volumes without overflow or need for multiple aspirates.",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimatta 'kırmızı/mavi 1:1, 1:3, 3:1 oranları' istenirken; Plan'da E1 için (33.33 kırmızı : 66.67 mavi) oran 1:2, G1 için (66.67 kırmızı : 33.33 mavi) oran 2:1 çıkmıştır. Talimatın istediği %50/%50 (1:1), %25/%75 (1:3), %75/%25 (3:1) oranları planın verdiği hacimlerle tam uyumlu değildir.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Talimat 'kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım' diyor. Plan E1 kuyusunu (1:1), F1 kuyusunu (1:3) ve G1 kuyusunu (3:1) oluşturmaktadır. Ancak talimat toplam hacim '100 µL' istiyor, mevcut plan ise kuyu başına hesaplanan hacimler (yaklaşık 99-100 µL) ile doluyor ancak pipet hacim sınırları (loading.txt) ve büyük hacmin tek seferde taşınabilirliği (order_operations.txt veya liquids.txt)'nın bu spesifik oranlar için yeterince yüksek olup olmadığını ve uç seçimindeki (pipette_tips.txt) kapasite sınırlamalarının doğrulanması gerekiyor.",
+    "sorgu": "Verify if the calculated volumes for 1:1, 1:3, and 3:1 ratios sum up to approximately 100 uL per well and check if the liquid loading limits in loading.txt support dispensing these specific large single-step volumes without overflow or need for multiple aspirates.",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimatta 'kırmızı/mavi 1:1, 1:3, 3:1 oranları' istenirken; Plan'da E1 için (33.33 kırmızı : 66.67 mavi) oran 1:2, G1 için (66.67 kırmızı : 33.33 mavi) oran 2:1 çıkmıştır. Talimatın istediği %50/%50 (1:1), %25/%75 (1:3), %75/%25 (3:1) oranları planın verdiği hacimlerle tam uyumlu değildir.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Talimat 'kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım' diyor. Plan E1 kuyusunu (1:1), F1 kuyusunu (1:3) ve G1 kuyusunu (3:1) oluşturmaktadır. Ancak talimat toplam hacim '100 µL' istiyor, mevcut plan ise kuyu başına hesaplanan hacimler (yaklaşık 99-100 µL) ile doluyor ancak pipet hacim sınırları (loading.txt) ve büyük hacmin tek seferde taşınabilirliği (order_operations.txt veya liquids.txt)'nın bu spesifik oranlar için yeterince yüksek olup olmadığını ve uç seçimindeki (pipette_tips.txt) kapasite sınırlamalarının doğrulanması gerekiyor.",
+    "sorgu": "Verify if the calculated volumes for 1:1, 1:3, and 3:1 ratios sum up to approximately 100 uL per well and check if the liquid loading limits in loading.txt support dispensing these specific large single-step volumes without overflow or need for multiple aspirates.",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimatta 'kırmızı/mavi 1:1, 1:3, 3:1 oranları' istenirken; Plan'da E1 için (33.33 kırmızı : 66.67 mavi) oran 1:2, G1 için (66.67 kırmızı : 33.33 mavi) oran 2:1 çıkmıştır. Talimatın istediği %50/%50 (1:1), %25/%75 (1:3), %75/%25 (3:1) oranları planın verdiği hacimlerle tam uyumlu değildir.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

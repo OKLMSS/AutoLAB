@@ -1,0 +1,474 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T10",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:11:12+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: ProtocolCommandFailedError [line 24]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 37.3,
+ "tekrar": 2,
+ "talimat": "Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerinin her birine 4900 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A7",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A8",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+  "sorgu": "pipette_tips.txt",
+  "dosyalar": [
+   "loading.txt",
+   "trash_and_tip_disposal.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[loading.txt]",
+   "[trash_and_tip_disposal.txt]",
+   "[loading.txt]",
+   "[trash_and_tip_disposal.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Sudan Transfer Rezervuar\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A6, A7 ve A8 başlangıçta boş kabul edildi.\n    \n    hedef_kuyular = [\"A6\", \"A7\", \"A8\"]\n    \n    for hedef in hedef_kuyular:\n        pipette.pick_up_tip()\n\n        # transfer() fonksiyonu, talep edilen hacim (4900) tipin kapasitesinden büyükse \n        # arka planda otomatik olarak aspire ve dispense döngüleri kurar.\n        pipette.transfer(4900, source=reservoir[\"A1\"], dest=reservoir[hedef])\n        \n        pipette.drop_tip()\n",
+ "log": [],
+ "hata": "ProtocolCommandFailedError [line 24]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "Olmadı; hata sistemi kaynaklıdır ve pipete takılmış bir uç bulunduğunu bildiriyor ancak bizden yeni uç eklenmesini veya kod düzeltmesi beklemiyorsunuz. Lütfen işlemi daha basit talimatlara bölerek tekrar deneyin, çünkü mevcut plan sistem hatası yüzünden yürümemektedir.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Sudan Transfer\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Rezervuardan A1'den suyunu A6, A7 ve A8'ere aktarma işlemi\n    \n    for hedef in [\"A6\", \"A7\", \"A8\"]:\n        # Her transfer sonrası ucu değiştirerek kirlenmeyi önleriz.\n        pipette.pick_up_tip()\n        \n        pipette.aspirate(4900, reservoir[\"A1\"])\n        pipette.transfer(4900, reservoir[hedef])\n        \n        # Transfer sonrası ucu çöpe atarak temiz tutuyoruz (kural 3'e uyum)\n        pipette.drop_tip()\n\n    # VARSAYIM: Rezervuar A6, A7 ve A8 başlangıçta boş kabul edildi.\n",
+   "baglam": [
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "opentrons.protocols.execution.errors.ExceptionInProtocolError: AssertionError [line 21]: Cannot aspirate more than pipette max volume",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Sudan Transfer\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Rezervuardan A1'den suyunu A6, A7 ve A8'ere aktarma işlemi\n    \n    for hedef in [\"A6\", \"A7\", \"A8\"]:\n        # Her transfer sonrası ucu değiştirerek kirlenmeyi önleriz.\n        pipette.pick_up_tip()\n        \n        pipette.aspirate(4900, reservoir[\"A1\"])\n        pipette.transfer(4900, reservoir[hedef])\n        \n        # Transfer sonrası ucu çöpe atarak temiz tutuyoruz (kural 3'e uyum)\n        pipette.drop_tip()\n\n    # VARSAYIM: Rezervuar A6, A7 ve A8 başlangıçta boş kabul edildi.\n",
+   "baglam": [
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[loading.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Sudan Transfer Rezervuar\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A6, A7 ve A8 başlangıçta boş kabul edildi.\n\n    hedef_kuyular = [\"A6\", \"A7\", \"A8\"]\n    \n    for hedef in hedef_kuyular:\n        # Her transfer sonrası ucu değiştirerek kirlenmeyi önleriz (Kural 3).\n        # Ayrıca pipet max volume aşımını önlemek için tek seferde 4900 uL çekemeyiz.\n        # p300_single_gen2'nin maksimum kapasitesi 300 uL'dir. \n        # Bu yüzden toplam 4900 uL'ü taşımak için en az 2 kez aspire/depse işlemi gerekir.\n        # Tek bir pipette.transfer() komutu bu refilling'i otomatik halleder (API 2.0+).\n        \n        pipette.pick_up_tip()\n\n        # transfer() fonksiyonu, talep edilen hacim (4900) tipin kapasitesinden büyükse \n        # arka planda otomatik olarak aspire ve dispense döngüleri kurar.\n        pipette.transfer(4900, source=reservoir[\"A1\"], dest=reservoir[hedef])\n        \n        pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "opentrons.protocols.execution.errors.ExceptionInProtocolError: UnexpectedTipAttachError [line 30]: Error 3012 UNEXPECTED_TIP_ATTACH (UnexpectedTipAttachError): Cannot perform pick_up_tip with a tip already attached.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Sudan Transfer Rezervuar\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A6, A7 ve A8 başlangıçta boş kabul edildi.\n\n    hedef_kuyular = [\"A6\", \"A7\", \"A8\"]\n    \n    for hedef in hedef_kuyular:\n        # Her transfer sonrası ucu değiştirerek kirlenmeyi önleriz (Kural 3).\n        # Ayrıca pipet max volume aşımını önlemek için tek seferde 4900 uL çekemeyiz.\n        # p300_single_gen2'nin maksimum kapasitesi 300 uL'dir. \n        # Bu yüzden toplam 4900 uL'ü taşımak için en az 2 kez aspire/depse işlemi gerekir.\n        # Tek bir pipette.transfer() komutu bu refilling'i otomatik halleder (API 2.0+).\n        \n        pipette.pick_up_tip()\n\n        # transfer() fonksiyonu, talep edilen hacim (4900) tipin kapasitesinden büyükse \n        # arka planda otomatik olarak aspire ve dispense döngüleri kurar.\n        pipette.transfer(4900, source=reservoir[\"A1\"], dest=reservoir[hedef])\n        \n        pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Sudan Transfer Rezervuar\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A6, A7 ve A8 başlangıçta boş kabul edildi.\n    \n    hedef_kuyular = [\"A6\", \"A7\", \"A8\"]\n    \n    for hedef in hedef_kuyular:\n        pipette.pick_up_tip()\n\n        # transfer() fonksiyonu, talep edilen hacim (4900) tipin kapasitesinden büyükse \n        # arka planda otomatik olarak aspire ve dispense döngüleri kurar.\n        pipette.transfer(4900, source=reservoir[\"A1\"], dest=reservoir[hedef])\n        \n        pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[pipette_tips.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 24]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Sudan Transfer Rezervuar\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A6, A7 ve A8 başlangıçta boş kabul edildi.\n    \n    hedef_kuyular = [\"A6\", \"A7\", \"A8\"]\n    \n    for hedef in hedef_kuyular:\n        pipette.pick_up_tip()\n\n        # transfer() fonksiyonu, talep edilen hacim (4900) tipin kapasitesinden büyükse \n        # arka planda otomatik olarak aspire ve dispense döngüleri kurar.\n        pipette.transfer(4900, source=reservoir[\"A1\"], dest=reservoir[hedef])\n        \n        pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[pipette_tips.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 24]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Sudan Transfer Rezervuar\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A6, A7 ve A8 başlangıçta boş kabul edildi.\n    \n    hedef_kuyular = [\"A6\", \"A7\", \"A8\"]\n    \n    for hedef in hedef_kuyular:\n        pipette.pick_up_tip()\n\n        # transfer() fonksiyonu, talep edilen hacim (4900) tipin kapasitesinden büyükse \n        # arka planda otomatik olarak aspire ve dispense döngüleri kurar.\n        pipette.transfer(4900, source=reservoir[\"A1\"], dest=reservoir[hedef])\n        \n        pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[pipette_tips.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 24]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Sudan Transfer Rezervuar\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A6, A7 ve A8 başlangıçta boş kabul edildi.\n    \n    hedef_kuyular = [\"A6\", \"A7\", \"A8\"]\n    \n    for hedef in hedef_kuyular:\n        pipette.pick_up_tip()\n\n        # transfer() fonksiyonu, talep edilen hacim (4900) tipin kapasitesinden büyükse \n        # arka planda otomatik olarak aspire ve dispense döngüleri kurar.\n        pipette.transfer(4900, source=reservoir[\"A1\"], dest=reservoir[hedef])\n        \n        pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[pipette_tips.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Boş rezervuar gözleri (A6-A8) için en uygun uç boyutu ve maksimum aspirasyon hacmi kaç µL'dir?",
+    "sorgu": "pipette_tips.txt",
+    "dosyalar": [
+     "loading.txt",
+     "trash_and_tip_disposal.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

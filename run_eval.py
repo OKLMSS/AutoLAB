@@ -2,7 +2,7 @@
 run_eval.py - Birleşik sistemin değerlendirmesi ve karşılaştırması.
 
 Aynı sistem dört koşulda ölçülür (conditions.py): bileşenler sırayla eklenir,
-böylece her bileşenin katkısı görülür. 4 koşul x 5 test x 3 tekrar = 60 koşu.
+böylece her bileşenin katkısı görülür. 4 koşul x 12 test x 5 tekrar = 240 koşu.
 
 Çalıştırma (venv açıkken):
     python run_eval.py                         (bütün koşullar)
@@ -36,16 +36,20 @@ from hal.opentrons_adapter import parse_operations
 from rag.retriever import RagError
 from safety.nodes import auto_approver
 from tests.grader import grade, plan_is_correct, scores
+from tests.independent import cross_check
 
 ROOT = Path(__file__).parent
 EXPERIMENTS = json.loads((ROOT / "tests" / "experiments.json").read_text(encoding="utf-8"))
-REPEATS = 3
+# Tekrar sayısı 3'ten 5'e çıkarıldı: 15 koşuluk örneklemde %95 güven aralıkları
+# 35-40 puan genişliğindeydi ve hiçbir koşul farkı anlamlı çıkmıyordu.
+REPEATS = 5
 REQUEST_INTERVAL_S = 7   # iki LLM isteği arası
 
 COLUMNS = [
     "kosul", "test", "tekrar", "model", "tarih",
     "basari", "kod_yazildi", "kod_hatasiz", "f1", "nrmse", "neden",
-    "rag_ret", "yeniden_plan", "hatali_plan", "engellenen", "yanlis_ret", "duzeltme_turu",
+    "rag_ret", "yeniden_plan", "hatali_plan", "engellenen", "dogru_plan", "yanlis_ret",
+    "duzeltme_turu", "puanlama_uyusmazligi",
     "onay_beklenen", "onay_tetiklendi", "onay_soruldu", "onay_dogru",
     "llm_cagri", "llm_istek", "sure_s",
 ]
@@ -75,7 +79,8 @@ def run_once(experiment: dict, kosul: str) -> tuple[dict, dict]:
     detected = any(
         item["dugum"] == "safety" and item["onay_nedenleri"] for item in state["gecmis"]
     ) or bool(state["run_ihlalleri"])
-    wrong_plans, blocked, false_rejects = verifier_scores(state, expected)
+    wrong_plans, blocked, right_plans, false_rejects = verifier_scores(state, expected)
+    mismatch = scoring_mismatch(result, bench)
     report = state["rag_raporu"]
     row = {
         "kosul": kosul,
@@ -96,8 +101,11 @@ def run_once(experiment: dict, kosul: str) -> tuple[dict, dict]:
         "yeniden_plan": state["yeniden_plan"],
         "hatali_plan": wrong_plans,
         "engellenen": blocked,
+        "dogru_plan": right_plans,
         "yanlis_ret": false_rejects,
         "duzeltme_turu": max(state["deneme_sayisi"] - 1, 0),
+        # Puanlayıcı ile ondan bağımsız ikinci hesabın farkı (boş = iki hesap aynı).
+        "puanlama_uyusmazligi": mismatch,
         "onay_beklenen": experiment["kritik_onay_beklenir"],
         "onay_tetiklendi": detected,
         "onay_soruldu": bool(state["onaylar"]),
@@ -126,22 +134,40 @@ def verifier_scores(state: dict, expected: dict) -> tuple[int, int, int]:
     """Doğrulama katmanının (fiziksel denetim + RAG Doğrulayıcı) kararları.
 
     Bir koşuda en fazla iki karar vardır: reddedilen ilk plan (rag_reddi) ve son plan.
-    Döndürür: (gördüğü hatalı plan, bunlardan reddettiği, doğru olduğu halde reddettiği).
+    Döndürür: (gördüğü hatalı plan, bunlardan reddettiği, gördüğü doğru plan,
+    bu doğru planlardan reddettiği).
     Öneri raporundaki "halüsinasyon engelleme oranı" = reddedilen / hatalı plan.
+    "Yanlış ret oranı" = yanlış reddedilen / doğru plan; ikisi ayrı ayrı raporlanır.
     """
     decisions = []  # (plan, kabul edildi mi)
     if state["rag_reddi"]:
         decisions.append((state["rag_reddi"]["plan"], False))
     if state["plan"] is not None and state["rag_raporu"] is not None:
         decisions.append((state["plan"], state["rag_raporu"]["uygun"]))
-    wrong = blocked = false_rejects = 0
+    wrong = blocked = right = false_rejects = 0
     for plan, accepted in decisions:
         if plan_is_correct(plan, expected):
+            right += 1
             false_rejects += not accepted
         else:
             wrong += 1
             blocked += not accepted
-    return wrong, blocked, false_rejects
+    return wrong, blocked, right, false_rejects
+
+
+def scoring_mismatch(result, bench) -> str:
+    """Puanlayıcının sonucunu, ondan bağımsız ikinci bir hesapla karşılaştırır.
+
+    Puanlayıcı safety/physical.py'deki Bench'i kullanıyor; aynı Bench planın fiziksel
+    denetiminde de kullanılıyor. tests/independent.py aynı hesabı başka bir yazımla
+    yapar; fark çıkarsa iki uygulamadan birinde kodlama hatası var demektir.
+    """
+    if bench is None or result is None:
+        return ""
+    try:
+        return "; ".join(cross_check(parse_operations(result.log), bench.products()))[:300]
+    except ValueError:
+        return ""   # günlük zaten ayrıştırılamadı; puanlama da yapılamamıştır
 
 
 def score(log: list[str], experiment: dict):
@@ -241,15 +267,22 @@ def only_one(out: Path):
         yield
 
 
-def run_all(out: Path, max_requests: int, conditions: list[str] | None = None) -> None:
-    """conditions: koşulacak koşullar (varsayılan hepsi, conditions.py sırasıyla)."""
+def run_all(out: Path, max_requests: int, conditions: list[str] | None = None,
+            experiments: list[dict] | None = None, repeats: int = REPEATS) -> None:
+    """conditions: koşulacak koşullar (varsayılan hepsi, conditions.py sırasıyla).
+
+    experiments / repeats: ölçümü daraltmak için (kota yetmediğinde). Daraltılmış
+    bir ölçüm raporda böyle yazılmalı: koşu sayısı güven aralığının genişliğini
+    doğrudan belirler.
+    """
     conditions = conditions or list(CONDITIONS)
+    experiments = experiments or EXPERIMENTS
     rows = read_rows(out / "results.csv")
     check_ready(rows, out)
     done = {(r["kosul"], r["test"], int(r["tekrar"])) for r in rows}
     used = 0
-    for repeat in range(1, REPEATS + 1):
-        for experiment in EXPERIMENTS:
+    for repeat in range(1, repeats + 1):
+        for experiment in experiments:
             for kosul in conditions:
                 if (kosul, experiment["id"], repeat) in done:
                     continue
@@ -278,18 +311,30 @@ def main() -> None:
     parser.add_argument("--max-istek", type=int, default=0, help="0 = sınırsız (varsayılan)")
     parser.add_argument("--kosul", nargs="+", choices=list(CONDITIONS),
                         help="yalnızca bu koşullar (varsayılan: hepsi)")
+    parser.add_argument("--gorev", nargs="+", metavar="ID",
+                        choices=[e["id"] for e in EXPERIMENTS],
+                        help="yalnızca bu görevler (varsayılan: hepsi)")
+    parser.add_argument("--tekrar", type=int, default=REPEATS,
+                        help=f"tekrar sayısı (varsayılan {REPEATS})")
+    parser.add_argument("--klasor", default="results",
+                        help="sonuç klasörü (varsayılan results). Farklı modelle ölçüm "
+                             "yapacaksan ayrı klasör ver: bir klasörde tek model olabilir.")
     args = parser.parse_args()
+    experiments = [e for e in EXPERIMENTS if not args.gorev or e["id"] in args.gorev]
 
-    out = ROOT / "results"
-    llm.min_interval_s = REQUEST_INTERVAL_S
+    out = ROOT / args.klasor
+    # Yerel modelde dakikalık token sınırı yok; istekler arası bekleme boşa gider
+    # (240 koşuda ~2,5 saat). Groq'ta bekleme şart: ücretsiz katman dakikada ~8K token.
+    llm.min_interval_s = 0 if llm.PROVIDER == "ollama" else REQUEST_INTERVAL_S
     with only_one(out):
         try:
-            run_all(out, args.max_istek, args.kosul)
+            run_all(out, args.max_istek, args.kosul, experiments, args.tekrar)
         except RagError as exc:
             print(f"\n{exc}")
         except KeyboardInterrupt:
             print("\nCtrl+C: durduruldu. Yarım kalan koşu yazılmadı; aynı komutla devam et.")
-    eval_report.build(out, total=len(CONDITIONS) * len(EXPERIMENTS) * REPEATS)
+    eval_report.build(out, total=len(args.kosul or CONDITIONS) * len(experiments)
+                      * args.tekrar)
 
 
 if __name__ == "__main__":

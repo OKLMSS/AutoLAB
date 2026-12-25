@@ -1,0 +1,404 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T6",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:10:30+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 28.7,
+ "tekrar": 1,
+ "talimat": "Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate C1",
+   "hacim_ul": 40,
+   "reaktif": "enzim"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+  "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+  "dosyalar": [
+   "loading.txt",
+   "new_labware.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI: Rezervuar A5'ten plate C1'e 40 µL aktar\n    \n    pipette.pick_up_tip()  # Temiz bir uç al\n    \n    pipette.aspirate(40, reservoir[\"A5\"])  # A5'den em\n    pipette.dispense(40, plate[\"C1\"])  # C1'e dök\n    pipette.blow_out()  # Ucu boşalt (varsayılan davranış)\n    \n    pipette.drop_tip()  # Kirlenen ucu at\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 40.0 uL from A5 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 40.0 uL into C1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at C1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 5 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta ucu açık bırakıyoruz, ilk emiş öncesi seçim yapacağız.\n\n    # PLAN ADIMI: Rezervuar A5'ten plate C1'e 40 µL aktar\n    \n    pipette.pick_up_tip()  # Temiz bir uç al\n    \n    pipette.aspirate(40, reservoir[\"A5\"])  # A5'den em\n    pipette.dispense(40, plate[\"C1\"])  # C1'e dök\n    pipette blow_out(reservoir[\"A5\"]) # Varsayım: Damlacıkları silmek için rezervuarın konumuna 'blow_out' deniyor ama doğru API 'dispense' veya 'drop_tip'dir. \n                                     # Blow-out işlemi hedef kuyuya yapılır veya başlangıçta yapılıp silinir.\n                                     # En iyisi dispense sırasında blow out yapılmaz, ayrı bir adım olarak uca bakılır.\n                                     # API level 2.20+ de pipette.drop_tip() ve içine 'aspirate' sonrası 'blow_out' parametresi var mı? \n                                     # Genellikle aspirate-dispense-dish-wash şeklinde akar.\n    \n    # Varsayım: Aktarma sonrası ucu çöpe atmak veya temizlemek isterseniz drop_tip() kullanılır.\n    # Kontaminasyonu önlemek için aynı uca tekrar dönecek değil, direkt sonraki adıma geçiyoruz yoksa drop ediyoruz.\n    pipette.drop_tip()  # Kirlenen ucu at\n\n    # Not: Bu protokelde sadece tek bir aktarım var. Eğer devam edecekse yeni uç alınmalıdır.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax (protocol.py, line 23)\n  File \"protocol.py\", line 23\n    pipette blow_out(reservoir[\"A5\"]) # Varsayım: Damlacıkları silmek için rezervuarın konumuna 'blow_out' deniyor ama doğru API 'dispense' veya 'drop_tip'dir.\n            ^^^^^^^^\nSyntaxError: invalid syntax",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta ucu açık bırakıyoruz, ilk emiş öncesi seçim yapacağız.\n\n    # PLAN ADIMI: Rezervuar A5'ten plate C1'e 40 µL aktar\n    \n    pipette.pick_up_tip()  # Temiz bir uç al\n    \n    pipette.aspirate(40, reservoir[\"A5\"])  # A5'den em\n    pipette.dispense(40, plate[\"C1\"])  # C1'e dök\n    pipette blow_out(reservoir[\"A5\"]) # Varsayım: Damlacıkları silmek için rezervuarın konumuna 'blow_out' deniyor ama doğru API 'dispense' veya 'drop_tip'dir. \n                                     # Blow-out işlemi hedef kuyuya yapılır veya başlangıçta yapılıp silinir.\n                                     # En iyisi dispense sırasında blow out yapılmaz, ayrı bir adım olarak uca bakılır.\n                                     # API level 2.20+ de pipette.drop_tip() ve içine 'aspirate' sonrası 'blow_out' parametresi var mı? \n                                     # Genellikle aspirate-dispense-dish-wash şeklinde akar.\n    \n    # Varsayım: Aktarma sonrası ucu çöpe atmak veya temizlemek isterseniz drop_tip() kullanılır.\n    # Kontaminasyonu önlemek için aynı uca tekrar dönecek değil, direkt sonraki adıma geçiyoruz yoksa drop ediyoruz.\n    pipette.drop_tip()  # Kirlenen ucu at\n\n    # Not: Bu protokelde sadece tek bir aktarım var. Eğer devam edecekse yeni uç alınmalıdır.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI: Rezervuar A5'ten plate C1'e 40 µL aktar\n    \n    pipette.pick_up_tip()  # Temiz bir uç al\n    \n    pipette.aspirate(40, reservoir[\"A5\"])  # A5'den em\n    pipette.dispense(40, plate[\"C1\"])  # C1'e dök\n    pipette.blow_out()  # Ucu boşalt (varsayılan davranış)\n    \n    pipette.drop_tip()  # Kirlenen ucu at\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI: Rezervuar A5'ten plate C1'e 40 µL aktar\n    \n    pipette.pick_up_tip()  # Temiz bir uç al\n    \n    pipette.aspirate(40, reservoir[\"A5\"])  # A5'den em\n    pipette.dispense(40, plate[\"C1\"])  # C1'e dök\n    pipette.blow_out()  # Ucu boşalt (varsayılan davranış)\n    \n    pipette.drop_tip()  # Kirlenen ucu at\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI: Rezervuar A5'ten plate C1'e 40 µL aktar\n    \n    pipette.pick_up_tip()  # Temiz bir uç al\n    \n    pipette.aspirate(40, reservoir[\"A5\"])  # A5'den em\n    pipette.dispense(40, plate[\"C1\"])  # C1'e dök\n    pipette.blow_out()  # Ucu boşalt (varsayılan davranış)\n    \n    pipette.drop_tip()  # Kirlenen ucu at\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI: Rezervuar A5'ten plate C1'e 40 µL aktar\n    \n    pipette.pick_up_tip()  # Temiz bir uç al\n    \n    pipette.aspirate(40, reservoir[\"A5\"])  # A5'den em\n    pipette.dispense(40, plate[\"C1\"])  # C1'e dök\n    pipette.blow_out()  # Ucu boşalt (varsayılan davranış)\n    \n    pipette.drop_tip()  # Kirlenen ucu at\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservoir A5'in pipetle erişilebilir olup olmadığını ve bu rezervuardan 40 µL aktarmak için uygun pipet tipinin yüklenip yüklenmediğini doğrula.",
+    "sorgu": "Is reservoir A5 accessible for aspiration and is a pipette capable of aspirating 40 uL loaded in the system?",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

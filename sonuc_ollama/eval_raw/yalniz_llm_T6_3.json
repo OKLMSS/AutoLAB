@@ -1,0 +1,341 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T6",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:49:51+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 22.7,
+ "tekrar": 3,
+ "talimat": "Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate C1",
+   "hacim_ul": 40,
+   "reaktif": "enzim"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+  "sorgu": "valid tip volume range 40 uL liquid transfer command",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # AŞAMA 1: Aktarım işlemini gerçekleştirme\n    kaynak_pos = reservoir[\"A5\"]\n    hedef_pos = plate[\"C1\"]\n    \n    pipette.pick_up_tip()\n    \n    pipette.aspirate(40, kaynak_pos)\n    pipette.dispense(40, hedef_pos)\n    \n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 40.0 uL from A5 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 40.0 uL into C1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 4 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # AŞAMA 1: Aktarım işlemini gerçekleştirme\n    kaynak_pos = reservoir[\"A5\"]\n    hedef_pos = plate[\"C1\"]\n    \n    pipette.pick_up_tip()\n    \n    # Rezervuar sıvısını aspirasyon yapmadan önce çalkalaması iyi olmazsa VARSAYIM yapılmış olsa da \n    # direkt aktarma talimatı olduğu için direkt çekip transfer ediyoruz.\n    pipette.aspirate(40, kaynak_pos)\n    pipette.dispense(40, hedef_pos)\n    \n    pipette.blow_out(40, hedef_pos) # Güvenlik margini için boşaltma\n    \n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "TypeError [line 26]: InstrumentContext.blow_out() takes from 1 to 2 positional arguments but 3 were given",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # AŞAMA 1: Aktarım işlemini gerçekleştirme\n    kaynak_pos = reservoir[\"A5\"]\n    hedef_pos = plate[\"C1\"]\n    \n    pipette.pick_up_tip()\n    \n    # Rezervuar sıvısını aspirasyon yapmadan önce çalkalaması iyi olmazsa VARSAYIM yapılmış olsa da \n    # direkt aktarma talimatı olduğu için direkt çekip transfer ediyoruz.\n    pipette.aspirate(40, kaynak_pos)\n    pipette.dispense(40, hedef_pos)\n    \n    pipette.blow_out(40, hedef_pos) # Güvenlik margini için boşaltma\n    \n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # AŞAMA 1: Aktarım işlemini gerçekleştirme\n    kaynak_pos = reservoir[\"A5\"]\n    hedef_pos = plate[\"C1\"]\n    \n    pipette.pick_up_tip()\n    \n    pipette.aspirate(40, kaynak_pos)\n    pipette.dispense(40, hedef_pos)\n    \n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # AŞAMA 1: Aktarım işlemini gerçekleştirme\n    kaynak_pos = reservoir[\"A5\"]\n    hedef_pos = plate[\"C1\"]\n    \n    pipette.pick_up_tip()\n    \n    pipette.aspirate(40, kaynak_pos)\n    pipette.dispense(40, hedef_pos)\n    \n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # AŞAMA 1: Aktarım işlemini gerçekleştirme\n    kaynak_pos = reservoir[\"A5\"]\n    hedef_pos = plate[\"C1\"]\n    \n    pipette.pick_up_tip()\n    \n    pipette.aspirate(40, kaynak_pos)\n    pipette.dispense(40, hedef_pos)\n    \n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # AŞAMA 1: Aktarım işlemini gerçekleştirme\n    kaynak_pos = reservoir[\"A5\"]\n    hedef_pos = plate[\"C1\"]\n    \n    pipette.pick_up_tip()\n    \n    pipette.aspirate(40, kaynak_pos)\n    pipette.dispense(40, hedef_pos)\n    \n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL'lik enzim aktarımı için hangi pipet ucu kullanılabilir ve liquids.txt dosyasındaki transfer komutu bunu nasıl tanımlar?",
+    "sorgu": "valid tip volume range 40 uL liquid transfer command",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

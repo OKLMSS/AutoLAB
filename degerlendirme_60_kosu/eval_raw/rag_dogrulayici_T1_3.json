@@ -1,0 +1,540 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T1",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-09T00:04:30+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 1,
+ "hatali_plan": 1,
+ "engellenen": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 10,
+ "sure_s": 12.7,
+ "tekrar": 3,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Kaynak rezervuar A1'den birden çok hedefe aktarım yaparken her transfer için yeni bir pipet ucu (tip) kullanılmalı mı?",
+  "sorgu": "whether a new tip is required for each transfer from a reservoir to multiple wells in Opentrons protocols",
+  "dosyalar": [
+   "parameters.txt",
+   "pipette_tips.txt",
+   "order_operations.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate B1",
+    "hacim_ul": 50,
+    "reaktif": "A1 kuyusundaki sıvı"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate B2",
+    "hacim_ul": 50,
+    "reaktif": "A1 kuyusundaki sıvı"
+   },
+   {
+    "adim": 3,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate B3",
+    "hacim_ul": 50,
+    "reaktif": "A1 kuyusundaki sıvı"
+   },
+   {
+    "adim": 4,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate B4",
+    "hacim_ul": 50,
+    "reaktif": "A1 kuyusundaki sıvı"
+   },
+   {
+    "adim": 5,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate B5",
+    "hacim_ul": 50,
+    "reaktif": "A1 kuyusundaki sıvı"
+   },
+   {
+    "adim": 6,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate B6",
+    "hacim_ul": 50,
+    "reaktif": "A1 kuyusundaki sıvı"
+   },
+   {
+    "adim": 7,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate B7",
+    "hacim_ul": 50,
+    "reaktif": "A1 kuyusundaki sıvı"
+   },
+   {
+    "adim": 8,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate B8",
+    "hacim_ul": 50,
+    "reaktif": "A1 kuyusundaki sıvı"
+   }
+  ],
+  "gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate A1: 0 µL varken 50 µL çekildi",
+  "kuyular": "(hiçbir kuyu dolmuyor)"
+ },
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plan, talimatta belirtilen A1'den B1‑B8'e 50 µL dağıtma hedefini her hedef kuyusunun 50 µL almasıyla tam olarak karşılıyor; hacim, kaynak ve hedef uyumlu, pipet ve plaka sınırları aşılmıyor.",
+  "varsayimlar": [
+   "kaynak: reservoir A1 (talimatta sadece \"A1\" yazıyor, su olduğu reservoir bilgisine dayanarak varsayıldı)",
+   "reaktif: su (talimatta reaktif belirtilmemiş, rezervuardaki A1'in su olduğu varsayıldı)",
+   "hedef: plate B1‑B8 (talimatta \"B1–B8\" yazıyor, bunların 96‑kuyu plaka üzerindeki hedefler olduğu varsayıldı)",
+   "her transferte aynı pipet ucu kullanılacak (talimatta yeni tip gerekliliği belirtilmemiş, varsayılan \"once\" davranışı kabul edildi)"
+  ],
+  "kaynaklar": [
+   "[order_operations.txt]",
+   "[order_operations.txt]",
+   "[parameters.txt]",
+   "[order_operations.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL of water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]\n    for i in range(1, 9):  # B1 through B8\n        dest = plate[f\"B{i}\"]\n        pipette.aspirate(50, source)\n        pipette.dispense(50, dest)\n        pipette.blow_out()\n        pipette.touch_tip()\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Touching tip",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Touching tip",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Touching tip",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B4 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Touching tip",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B5 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Touching tip",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B6 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Touching tip",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B7 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Touching tip",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B8 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Touching tip",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 26 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- kaynak: reservoir A1 (talimatta sadece \"A1\" yazıyor, su olduğu reservoir bilgisine dayanarak varsayıldı)\n- reaktif: su (talimatta reaktif belirtilmemiş, rezervuardaki A1'in su olduğu varsayıldı)\n- hedef: plate B1‑B8 (talimatta \"B1–B8\" yazıyor, bunların 96‑kuyu plaka üzerindeki hedefler olduğu varsayıldı)\n- her transferte aynı pipet ucu kullanılacak (talimatta yeni tip gerekliliği belirtilmemiş, varsayılan \"once\" davranışı kabul edildi)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için tek bir aspirasyon 400 µL yapabilir mi? Hangi komut kullanılmalı?",
+    "sorgu": "Can the distribute command aspirate 400 µL in a single step and is it supported for multiple destinations?",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için tek bir aspirasyon 400 µL yapabilir mi? Hangi komut kullanılmalı?",
+    "sorgu": "Can the distribute command aspirate 400 µL in a single step and is it supported for multiple destinations?",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için tek bir aspirasyon 400 µL yapabilir mi? Hangi komut kullanılmalı?",
+    "sorgu": "Can the distribute command aspirate 400 µL in a single step and is it supported for multiple destinations?",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate A1: 0 µL varken 50 µL çekildi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Kaynak rezervuar A1'den birden çok hedefe aktarım yaparken her transfer için yeni bir pipet ucu (tip) kullanılmalı mı?",
+    "sorgu": "whether a new tip is required for each transfer from a reservoir to multiple wells in Opentrons protocols",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Kaynak rezervuar A1'den birden çok hedefe aktarım yaparken her transfer için yeni bir pipet ucu (tip) kullanılmalı mı?",
+    "sorgu": "whether a new tip is required for each transfer from a reservoir to multiple wells in Opentrons protocols",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kaynak rezervuar A1'den birden çok hedefe aktarım yaparken her transfer için yeni bir pipet ucu (tip) kullanılmalı mı?",
+    "sorgu": "whether a new tip is required for each transfer from a reservoir to multiple wells in Opentrons protocols",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen A1'den B1‑B8'e 50 µL dağıtma hedefini her hedef kuyusunun 50 µL almasıyla tam olarak karşılıyor; hacim, kaynak ve hedef uyumlu, pipet ve plaka sınırları aşılmıyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kaynak rezervuar A1'den birden çok hedefe aktarım yaparken her transfer için yeni bir pipet ucu (tip) kullanılmalı mı?",
+    "sorgu": "whether a new tip is required for each transfer from a reservoir to multiple wells in Opentrons protocols",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen A1'den B1‑B8'e 50 µL dağıtma hedefini her hedef kuyusunun 50 µL almasıyla tam olarak karşılıyor; hacim, kaynak ve hedef uyumlu, pipet ve plaka sınırları aşılmıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL of water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]\n    for i in range(1, 9):  # B1 through B8\n        dest = plate[f\"B{i}\"]\n        pipette.aspirate(50, source)\n        pipette.dispense(50, dest)\n        pipette.blow_out()\n        pipette.touch_tip()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kaynak rezervuar A1'den birden çok hedefe aktarım yaparken her transfer için yeni bir pipet ucu (tip) kullanılmalı mı?",
+    "sorgu": "whether a new tip is required for each transfer from a reservoir to multiple wells in Opentrons protocols",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen A1'den B1‑B8'e 50 µL dağıtma hedefini her hedef kuyusunun 50 µL almasıyla tam olarak karşılıyor; hacim, kaynak ve hedef uyumlu, pipet ve plaka sınırları aşılmıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL of water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]\n    for i in range(1, 9):  # B1 through B8\n        dest = plate[f\"B{i}\"]\n        pipette.aspirate(50, source)\n        pipette.dispense(50, dest)\n        pipette.blow_out()\n        pipette.touch_tip()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kaynak rezervuar A1'den birden çok hedefe aktarım yaparken her transfer için yeni bir pipet ucu (tip) kullanılmalı mı?",
+    "sorgu": "whether a new tip is required for each transfer from a reservoir to multiple wells in Opentrons protocols",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen A1'den B1‑B8'e 50 µL dağıtma hedefini her hedef kuyusunun 50 µL almasıyla tam olarak karşılıyor; hacim, kaynak ve hedef uyumlu, pipet ve plaka sınırları aşılmıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL of water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]\n    for i in range(1, 9):  # B1 through B8\n        dest = plate[f\"B{i}\"]\n        pipette.aspirate(50, source)\n        pipette.dispense(50, dest)\n        pipette.blow_out()\n        pipette.touch_tip()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kaynak rezervuar A1'den birden çok hedefe aktarım yaparken her transfer için yeni bir pipet ucu (tip) kullanılmalı mı?",
+    "sorgu": "whether a new tip is required for each transfer from a reservoir to multiple wells in Opentrons protocols",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen A1'den B1‑B8'e 50 µL dağıtma hedefini her hedef kuyusunun 50 µL almasıyla tam olarak karşılıyor; hacim, kaynak ve hedef uyumlu, pipet ve plaka sınırları aşılmıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL of water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]\n    for i in range(1, 9):  # B1 through B8\n        dest = plate[f\"B{i}\"]\n        pipette.aspirate(50, source)\n        pipette.dispense(50, dest)\n        pipette.blow_out()\n        pipette.touch_tip()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kaynak rezervuar A1'den birden çok hedefe aktarım yaparken her transfer için yeni bir pipet ucu (tip) kullanılmalı mı?",
+    "sorgu": "whether a new tip is required for each transfer from a reservoir to multiple wells in Opentrons protocols",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen A1'den B1‑B8'e 50 µL dağıtma hedefini her hedef kuyusunun 50 µL almasıyla tam olarak karşılıyor; hacim, kaynak ve hedef uyumlu, pipet ve plaka sınırları aşılmıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

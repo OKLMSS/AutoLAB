@@ -1,0 +1,711 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T2",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:36:54+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 0.0,
+ "nrmse": 1.143,
+ "neden": "plate A1: beklenen A1:50+A2:50, bulunan boş; plate A2: beklenen A1:75+A2:25, bulunan boş; plate A3: beklenen A1:87.5+A2:12.5, bulunan boş; plate A4: beklenen A1:93.75+A2:6.25, bulunan boş; plate A5: beklenen A1:96.88+A2:3.125, bulunan boş; plate A6: beklenen A1:98.44+A2:1.562, bulunan boş; plate A7:",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 148.6,
+ "tekrar": 3,
+ "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 kuyu olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate B1",
+   "hacim_ul": 33.33,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 66.67,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate B1",
+   "hedef": "plate B1",
+   "hacim_ul": 100.0,
+   "reaktif": null
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "plate B1",
+   "hedef": "plate B2",
+   "hacim_ul": 33.33,
+   "reaktif": null
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 66.67,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "karistir",
+   "kaynak": "plate B2",
+   "hedef": "plate B2",
+   "hacim_ul": 100.0,
+   "reaktif": null
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "plate B2",
+   "hedef": "plate B3",
+   "hacim_ul": 33.33,
+   "reaktif": null
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 66.67,
+   "reaktif": "su"
+  },
+  {
+   "adim": 9,
+   "islem": "karistir",
+   "kaynak": "plate B3",
+   "hedef": "plate B3",
+   "hacim_ul": 100.0,
+   "reaktif": null
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "plate B3",
+   "hedef": "plate B4",
+   "hacim_ul": 33.33,
+   "reaktif": null
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 66.67,
+   "reaktif": "su"
+  },
+  {
+   "adim": 12,
+   "islem": "karistir",
+   "kaynak": "plate B4",
+   "hedef": "plate B4",
+   "hacim_ul": 100.0,
+   "reaktif": null
+  },
+  {
+   "adim": 13,
+   "islem": "aktar",
+   "kaynak": "plate B4",
+   "hedef": "plate B5",
+   "hacim_ul": 33.33,
+   "reaktif": null
+  },
+  {
+   "adim": 14,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 66.67,
+   "reaktif": "su"
+  },
+  {
+   "adim": 15,
+   "islem": "karistir",
+   "kaynak": "plate B5",
+   "hedef": "plate B5",
+   "hacim_ul": 100.0,
+   "reaktif": null
+  },
+  {
+   "adim": 16,
+   "islem": "aktar",
+   "kaynak": "plate B5",
+   "hedef": "plate B6",
+   "hacim_ul": 33.33,
+   "reaktif": null
+  },
+  {
+   "adim": 17,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 66.67,
+   "reaktif": "su"
+  },
+  {
+   "adim": 18,
+   "islem": "karistir",
+   "kaynak": "plate B6",
+   "hedef": "plate B6",
+   "hacim_ul": 100.0,
+   "reaktif": null
+  },
+  {
+   "adim": 19,
+   "islem": "aktar",
+   "kaynak": "plate B6",
+   "hedef": "plate B7",
+   "hacim_ul": 33.33,
+   "reaktif": null
+  },
+  {
+   "adim": 20,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 66.67,
+   "reaktif": "su"
+  },
+  {
+   "adim": 21,
+   "islem": "karistir",
+   "kaynak": "plate B7",
+   "hedef": "plate B7",
+   "hacim_ul": 100.0,
+   "reaktif": null
+  },
+  {
+   "adim": 22,
+   "islem": "aktar",
+   "kaynak": "plate B7",
+   "hedef": "plate B8",
+   "hacim_ul": 33.33,
+   "reaktif": null
+  },
+  {
+   "adim": 23,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 66.67,
+   "reaktif": "su"
+  },
+  {
+   "adim": 24,
+   "islem": "karistir",
+   "kaynak": "plate B8",
+   "hedef": "plate B8",
+   "hacim_ul": 100.0,
+   "reaktif": null
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+  "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt",
+   "parameters.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[loading.txt]",
+   "[liquids.txt]",
+   "[parameters.txt]",
+   "[loading.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyonu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Varsayım: Rezervuar A kolumuzda sıvılar yerleştirilmiş durumda. \n    # Protokol sadece tanımlanan sıvıları (A1, A2) kullanacak.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım 1-3: İlk kuyu (B1) hazırlama\n    # Aktar: Kırmızı boya (Reservoir A2) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"B1\"])\n    \n    # Tipi değiştir (kirlenme riskini azaltmak için)\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B1\"])\n    \n    # Karıştır (mix_after yerine mix kullanılıyor, parametreler düzeltildi)\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 4-6: İkinci kuyu (B2) hazırlama\n    # Aktar: B1'den B2'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B1\"])\n    pipette.dispense(33.33, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B2\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B2\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 7-9: Üçüncü kuyu (B3) hazırlama\n    # Aktar: B2'den B3'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B2\"])\n    pipette.dispense(33.33, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B3\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B3\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 10-12: Dördüncü kuyu (B4) hazırlama\n    # Aktar: B3'ten B4'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B3\"])\n    pipette.dispense(33.33, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B4\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B4\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 13-15: Beşinci kuyu (B5) hazırlama\n    # Aktar: B4'ten B5'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B4\"])\n    pipette.dispense(33.33, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B5\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B5\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 16-18: Altıncı kuyu (B6) hazırlama\n    # Aktar: B5'ten B6'ya\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B5\"])\n    pipette.dispense(33.33, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B6\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B6\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 19-21: Yedinci kuyu (B7) hazırlama\n    # Aktar: B6'dan B7'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B6\"])\n    pipette.dispense(33.33, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B7\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B7\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 22-24: Sekizinci kuyu (B8) hazırlama\n    # Aktar: B7'den B8'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B7\"])\n    pipette.dispense(33.33, plate[\"B8\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B8\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B8\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n\n    print(\"Seri dilüsyon tamamlandı.\")\n",
+ "log": [
+  "Seri dilüsyon tamamlandı.",
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 33.33 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 33.33 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 66.67 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 66.67 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 33.33 uL from B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 33.33 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 66.67 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 66.67 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 33.33 uL from B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 33.33 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 66.67 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 66.67 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from G1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 33.33 uL from B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 33.33 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from H1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 66.67 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 66.67 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from A2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 33.33 uL from B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 33.33 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 66.67 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 66.67 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 33.33 uL from B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 33.33 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 66.67 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 66.67 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 33.33 uL from B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 33.33 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 66.67 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 66.67 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from G2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 33.33 uL from B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 33.33 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from H2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 66.67 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 66.67 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 111 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (3. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyonu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Varsayım: Rezervuar A kolumuzda sıvılar yerleştirilmiş durumda. \n    # Protokol sadece tanımlanan sıvıları (A1, A2) kullanacak, diğerleri gereksiz.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Her kuyu için uca yerleşik bir sıfırlama (reset) işlemi yapmıyoruz, \n    # çünkü plan önceden hesaplanmış hacimler içeriyor ve kontaminasyonu önlemek \n    # için her aktarım sonrası tip değiştirme zorunluluğu yok (aynı kaynaktan veya hedefe).\n    # Ancak güvenli olması adına farklı sıvı kaynakları arasında veya kritik adımlarda \n    # uygunsa tip değişimi yapılabilir. Buradaki plan lineer ve sıralı olduğu için \n    # her adımın kendisi yeterli olacaktır.\n\n    # Adım 1-3: İlk kuyu (B1) hazırlama\n    pipette.move_to_source(plate[\"B1\"], speed=50)\n    # Aktar: Kırmızı boya (Reservoir A2) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"B1\"])\n    \n    # Tipi değiştir (kirlenme riskini azaltmak için)\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B1\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B1\"])\n    pipette.drop_tip()\n\n    # Adım 4-6: İkinci kuyu (B2) hazırlama\n    pipette.pick_up_tip()\n    # Aktar: B1'den B2'ye\n    pipette.aspirate(33.33, plate[\"B1\"])\n    pipette.dispense(33.33, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B2\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B2\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Adım 7-9: Üçüncü kuyu (B3) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B2\"])\n    pipette.dispense(33.33, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B3\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B3\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Adım 10-12: Dördüncü kuyu (B4) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B3\"])\n    pipette.dispense(33.33, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B4\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B4\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Adım 13-15: Beşinci kuyu (B5) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B4\"])\n    pipette.dispense(33.33, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B5\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B5\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Adım 16-18: Altıncı kuyu (B6) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B5\"])\n    pipette.dispense(33.33, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B6\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B6\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Adım 19-21: Yedinci kuyu (B7) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B6\"])\n    pipette.dispense(33.33, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B7\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B7\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Adım 22-24: Sekizinci kuyu (B8) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B7\"])\n    pipette.dispense(33.33, plate[\"B8\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B8\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B8\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B8\"])\n\n    print(\"Seri dilüsyon tamamlandı.\")\n",
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'move_to_source'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyonu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Varsayım: Rezervuar A kolumuzda sıvılar yerleştirilmiş durumda. \n    # Protokol sadece tanımlanan sıvıları (A1, A2) kullanacak, diğerleri gereksiz.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Her kuyu için uca yerleşik bir sıfırlama (reset) işlemi yapmıyoruz, \n    # çünkü plan önceden hesaplanmış hacimler içeriyor ve kontaminasyonu önlemek \n    # için her aktarım sonrası tip değiştirme zorunluluğu yok (aynı kaynaktan veya hedefe).\n    # Ancak güvenli olması adına farklı sıvı kaynakları arasında veya kritik adımlarda \n    # uygunsa tip değişimi yapılabilir. Buradaki plan lineer ve sıralı olduğu için \n    # her adımın kendisi yeterli olacaktır.\n\n    # Adım 1-3: İlk kuyu (B1) hazırlama\n    pipette.move_to_source(plate[\"B1\"], speed=50)\n    # Aktar: Kırmızı boya (Reservoir A2) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"B1\"])\n    \n    # Tipi değiştir (kirlenme riskini azaltmak için)\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B1\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B1\"])\n    pipette.drop_tip()\n\n    # Adım 4-6: İkinci kuyu (B2) hazırlama\n    pipette.pick_up_tip()\n    # Aktar: B1'den B2'ye\n    pipette.aspirate(33.33, plate[\"B1\"])\n    pipette.dispense(33.33, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B2\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B2\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Adım 7-9: Üçüncü kuyu (B3) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B2\"])\n    pipette.dispense(33.33, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B3\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B3\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Adım 10-12: Dördüncü kuyu (B4) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B3\"])\n    pipette.dispense(33.33, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B4\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B4\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Adım 13-15: Beşinci kuyu (B5) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B4\"])\n    pipette.dispense(33.33, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B5\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B5\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Adım 16-18: Altıncı kuyu (B6) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B5\"])\n    pipette.dispense(33.33, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B6\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B6\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Adım 19-21: Yedinci kuyu (B7) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B6\"])\n    pipette.dispense(33.33, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B7\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B7\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Adım 22-24: Sekizinci kuyu (B8) hazırlama\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B7\"])\n    pipette.dispense(33.33, plate[\"B8\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B8\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B8\"])\n    \n    # Karıştır\n    pipette.mix(100, plate[\"B8\"])\n\n    print(\"Seri dilüsyon tamamlandı.\")\n",
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyonu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Varsayım: Rezervuar A kolumuzda sıvılar yerleştirilmiş durumda. \n    # Protokol sadece tanımlanan sıvıları (A1, A2) kullanacak, diğerleri gereksiz.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Her kuyu için uca yerleşik bir sıfırlama (reset) işlemi yapmıyoruz, \n    # çünkü plan önceden hesaplanmış hacimler içeriyor ve kontaminasyonu önlemek \n    # için her aktarım sonrası tip değiştirme zorunluluğu yok (aynı kaynaktan veya hedefe).\n    # Ancak güvenli olması adına farklı sıvı kaynakları arasında veya kritik adımlarda \n    # uygunsa tip değişimi yapılabilir. Buradaki plan lineer ve sıralı olduğu için \n    # her adımın kendisi yeterli olacaktır.\n\n    # Adım 1-3: İlk kuyu (B1) hazırlama\n    # Aktar: Kırmızı boya (Reservoir A2) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"B1\"])\n    \n    # Tipi değiştir (kirlenme riskini azaltmak için)\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B1\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B1\"])\n    pipette.drop_tip()\n\n    # Adım 4-6: İkinci kuyu (B2) hazırlama\n    # Aktar: B1'den B2'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B1\"])\n    pipette.dispense(33.33, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B2\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B2\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Adım 7-9: Üçüncü kuyu (B3) hazırlama\n    # Aktar: B2'den B3'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B2\"])\n    pipette.dispense(33.33, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B3\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B3\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Adım 10-12: Dördüncü kuyu (B4) hazırlama\n    # Aktar: B3'ten B4'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B3\"])\n    pipette.dispense(33.33, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B4\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B4\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Adım 13-15: Beşinci kuyu (B5) hazırlama\n    # Aktar: B4'ten B5'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B4\"])\n    pipette.dispense(33.33, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B5\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B5\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Adım 16-18: Altıncı kuyu (B6) hazırlama\n    # Aktar: B5'ten B6'ya\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B5\"])\n    pipette.dispense(33.33, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B6\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B6\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Adım 19-21: Yedinci kuyu (B7) hazırlama\n    # Aktar: B6'dan B7'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B6\"])\n    pipette.dispense(33.33, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B7\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B7\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Adım 22-24: Sekizinci kuyu (B8) hazırlama\n    # Aktar: B7'den B8'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B7\"])\n    pipette.dispense(33.33, plate[\"B8\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B8\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B8\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B8\"])\n\n    print(\"Seri dilüsyon tamamlandı.\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "TypeError [line 40]: InstrumentContext.mix() got an unexpected keyword argument 'well'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyonu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Varsayım: Rezervuar A kolumuzda sıvılar yerleştirilmiş durumda. \n    # Protokol sadece tanımlanan sıvıları (A1, A2) kullanacak, diğerleri gereksiz.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Her kuyu için uca yerleşik bir sıfırlama (reset) işlemi yapmıyoruz, \n    # çünkü plan önceden hesaplanmış hacimler içeriyor ve kontaminasyonu önlemek \n    # için her aktarım sonrası tip değiştirme zorunluluğu yok (aynı kaynaktan veya hedefe).\n    # Ancak güvenli olması adına farklı sıvı kaynakları arasında veya kritik adımlarda \n    # uygunsa tip değişimi yapılabilir. Buradaki plan lineer ve sıralı olduğu için \n    # her adımın kendisi yeterli olacaktır.\n\n    # Adım 1-3: İlk kuyu (B1) hazırlama\n    # Aktar: Kırmızı boya (Reservoir A2) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"B1\"])\n    \n    # Tipi değiştir (kirlenme riskini azaltmak için)\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B1\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B1\"])\n    pipette.drop_tip()\n\n    # Adım 4-6: İkinci kuyu (B2) hazırlama\n    # Aktar: B1'den B2'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B1\"])\n    pipette.dispense(33.33, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B2\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B2\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Adım 7-9: Üçüncü kuyu (B3) hazırlama\n    # Aktar: B2'den B3'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B2\"])\n    pipette.dispense(33.33, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B3\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B3\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Adım 10-12: Dördüncü kuyu (B4) hazırlama\n    # Aktar: B3'ten B4'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B3\"])\n    pipette.dispense(33.33, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B4\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B4\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Adım 13-15: Beşinci kuyu (B5) hazırlama\n    # Aktar: B4'ten B5'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B4\"])\n    pipette.dispense(33.33, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B5\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B5\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Adım 16-18: Altıncı kuyu (B6) hazırlama\n    # Aktar: B5'ten B6'ya\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B5\"])\n    pipette.dispense(33.33, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B6\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B6\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Adım 19-21: Yedinci kuyu (B7) hazırlama\n    # Aktar: B6'dan B7'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B6\"])\n    pipette.dispense(33.33, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B7\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B7\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Adım 22-24: Sekizinci kuyu (B8) hazırlama\n    # Aktar: B7'den B8'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B7\"])\n    pipette.dispense(33.33, plate[\"B8\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B8\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B8\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100, well=plate[\"B8\"])\n\n    print(\"Seri dilüsyon tamamlandı.\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyonu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Varsayım: Rezervuar A kolumuzda sıvılar yerleştirilmiş durumda. \n    # Protokol sadece tanımlanan sıvıları (A1, A2) kullanacak.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım 1-3: İlk kuyu (B1) hazırlama\n    # Aktar: Kırmızı boya (Reservoir A2) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"B1\"])\n    \n    # Tipi değiştir (kirlenme riskini azaltmak için)\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B1\"])\n    \n    # Karıştır (mix_after yerine mix kullanılıyor, parametreler düzeltildi)\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 4-6: İkinci kuyu (B2) hazırlama\n    # Aktar: B1'den B2'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B1\"])\n    pipette.dispense(33.33, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B2\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B2\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 7-9: Üçüncü kuyu (B3) hazırlama\n    # Aktar: B2'den B3'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B2\"])\n    pipette.dispense(33.33, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B3\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B3\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 10-12: Dördüncü kuyu (B4) hazırlama\n    # Aktar: B3'ten B4'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B3\"])\n    pipette.dispense(33.33, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B4\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B4\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 13-15: Beşinci kuyu (B5) hazırlama\n    # Aktar: B4'ten B5'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B4\"])\n    pipette.dispense(33.33, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B5\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B5\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 16-18: Altıncı kuyu (B6) hazırlama\n    # Aktar: B5'ten B6'ya\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B5\"])\n    pipette.dispense(33.33, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B6\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B6\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 19-21: Yedinci kuyu (B7) hazırlama\n    # Aktar: B6'dan B7'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B6\"])\n    pipette.dispense(33.33, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B7\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B7\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 22-24: Sekizinci kuyu (B8) hazırlama\n    # Aktar: B7'den B8'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B7\"])\n    pipette.dispense(33.33, plate[\"B8\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B8\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B8\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n\n    print(\"Seri dilüsyon tamamlandı.\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyonu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Varsayım: Rezervuar A kolumuzda sıvılar yerleştirilmiş durumda. \n    # Protokol sadece tanımlanan sıvıları (A1, A2) kullanacak.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım 1-3: İlk kuyu (B1) hazırlama\n    # Aktar: Kırmızı boya (Reservoir A2) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"B1\"])\n    \n    # Tipi değiştir (kirlenme riskini azaltmak için)\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B1\"])\n    \n    # Karıştır (mix_after yerine mix kullanılıyor, parametreler düzeltildi)\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 4-6: İkinci kuyu (B2) hazırlama\n    # Aktar: B1'den B2'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B1\"])\n    pipette.dispense(33.33, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B2\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B2\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 7-9: Üçüncü kuyu (B3) hazırlama\n    # Aktar: B2'den B3'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B2\"])\n    pipette.dispense(33.33, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B3\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B3\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 10-12: Dördüncü kuyu (B4) hazırlama\n    # Aktar: B3'ten B4'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B3\"])\n    pipette.dispense(33.33, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B4\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B4\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 13-15: Beşinci kuyu (B5) hazırlama\n    # Aktar: B4'ten B5'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B4\"])\n    pipette.dispense(33.33, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B5\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B5\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 16-18: Altıncı kuyu (B6) hazırlama\n    # Aktar: B5'ten B6'ya\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B5\"])\n    pipette.dispense(33.33, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B6\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B6\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 19-21: Yedinci kuyu (B7) hazırlama\n    # Aktar: B6'dan B7'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B6\"])\n    pipette.dispense(33.33, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B7\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B7\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 22-24: Sekizinci kuyu (B8) hazırlama\n    # Aktar: B7'den B8'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B7\"])\n    pipette.dispense(33.33, plate[\"B8\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B8\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B8\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n\n    print(\"Seri dilüsyon tamamlandı.\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyonu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Varsayım: Rezervuar A kolumuzda sıvılar yerleştirilmiş durumda. \n    # Protokol sadece tanımlanan sıvıları (A1, A2) kullanacak.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım 1-3: İlk kuyu (B1) hazırlama\n    # Aktar: Kırmızı boya (Reservoir A2) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"B1\"])\n    \n    # Tipi değiştir (kirlenme riskini azaltmak için)\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B1\"])\n    \n    # Karıştır (mix_after yerine mix kullanılıyor, parametreler düzeltildi)\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 4-6: İkinci kuyu (B2) hazırlama\n    # Aktar: B1'den B2'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B1\"])\n    pipette.dispense(33.33, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B2\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B2\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 7-9: Üçüncü kuyu (B3) hazırlama\n    # Aktar: B2'den B3'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B2\"])\n    pipette.dispense(33.33, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B3\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B3\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 10-12: Dördüncü kuyu (B4) hazırlama\n    # Aktar: B3'ten B4'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B3\"])\n    pipette.dispense(33.33, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B4\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B4\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 13-15: Beşinci kuyu (B5) hazırlama\n    # Aktar: B4'ten B5'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B4\"])\n    pipette.dispense(33.33, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B5\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B5\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 16-18: Altıncı kuyu (B6) hazırlama\n    # Aktar: B5'ten B6'ya\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B5\"])\n    pipette.dispense(33.33, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B6\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B6\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 19-21: Yedinci kuyu (B7) hazırlama\n    # Aktar: B6'dan B7'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B6\"])\n    pipette.dispense(33.33, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B7\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B7\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 22-24: Sekizinci kuyu (B8) hazırlama\n    # Aktar: B7'den B8'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B7\"])\n    pipette.dispense(33.33, plate[\"B8\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B8\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B8\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n\n    print(\"Seri dilüsyon tamamlandı.\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya 1:2 Seri Dilüsyonu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Varsayım: Rezervuar A kolumuzda sıvılar yerleştirilmiş durumda. \n    # Protokol sadece tanımlanan sıvıları (A1, A2) kullanacak.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım 1-3: İlk kuyu (B1) hazırlama\n    # Aktar: Kırmızı boya (Reservoir A2) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"B1\"])\n    \n    # Tipi değiştir (kirlenme riskini azaltmak için)\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B1\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B1\"])\n    \n    # Karıştır (mix_after yerine mix kullanılıyor, parametreler düzeltildi)\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 4-6: İkinci kuyu (B2) hazırlama\n    # Aktar: B1'den B2'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B1\"])\n    pipette.dispense(33.33, plate[\"B2\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B2\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B2\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 7-9: Üçüncü kuyu (B3) hazırlama\n    # Aktar: B2'den B3'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B2\"])\n    pipette.dispense(33.33, plate[\"B3\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B3\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B3\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 10-12: Dördüncü kuyu (B4) hazırlama\n    # Aktar: B3'ten B4'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B3\"])\n    pipette.dispense(33.33, plate[\"B4\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B4\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B4\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 13-15: Beşinci kuyu (B5) hazırlama\n    # Aktar: B4'ten B5'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B4\"])\n    pipette.dispense(33.33, plate[\"B5\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B5\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B5\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 16-18: Altıncı kuyu (B6) hazırlama\n    # Aktar: B5'ten B6'ya\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B5\"])\n    pipette.dispense(33.33, plate[\"B6\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B6\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B6\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 19-21: Yedinci kuyu (B7) hazırlama\n    # Aktar: B6'dan B7'ye\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B6\"])\n    pipette.dispense(33.33, plate[\"B7\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B7\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B7\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n    pipette.drop_tip()\n\n    # Adım 22-24: Sekizinci kuyu (B8) hazırlama\n    # Aktar: B7'den B8'e\n    pipette.pick_up_tip()\n    pipette.aspirate(33.33, plate[\"B7\"])\n    pipette.dispense(33.33, plate[\"B8\"])\n    pipette.drop_tip()\n\n    # Aktar: Su (Reservoir A1) -> Plate B8\n    pipette.pick_up_tip()\n    pipette.aspirate(66.67, reservoir[\"A1\"])\n    pipette.dispense(66.67, plate[\"B8\"])\n    \n    # Karıştır\n    pipette.mix(repetitions=3, volume=100)\n\n    print(\"Seri dilüsyon tamamlandı.\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Tek bir pipet tipinin 100 µL ve ~66.7 µL hacimleri aspirasyon ve dispansiyon için desteklediğini doğrulayalım.",
+    "sorgu": "Can Opentrons support dispensing and aspirating volumes of approximately 100 uL and 66.7 uL in a single step?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

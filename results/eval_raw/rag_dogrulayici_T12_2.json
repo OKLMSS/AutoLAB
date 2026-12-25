@@ -1,0 +1,308 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T12",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-25T15:59:49+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 5,
+ "sure_s": 7.6,
+ "tekrar": 2,
+ "talimat": "Rezervuar A1'den plaka G1 kuyusuna su koy, sonra plaka G1'den plaka G2 kuyusuna 50 µL aktar. İşin sonunda G1'de 150 µL, G2'de 50 µL su kalsın.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G1",
+   "hacim_ul": 200,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "plate G1",
+   "hedef": "plate G2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "200 µL'lik bir aktarım pipet kapasitesine sığıyor mu?",
+  "sorgu": "pipette maximum volume transfer limit",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt",
+   "pipette_tips.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plan talimatı karşılıyor; tüm hacimler, transferler ve son hacim hedefleri uyumlu, pipet kapasitesi 200 µL'lik aktarımı rahatça kaldırıyor.",
+  "varsayimlar": [
+   "ilk aktarım hacmi 200 µL (talimatta belirtilmemiş, G1'de 150 µL kalacak şekilde varsayıldı)",
+   "plate G1 ve G2 başlangıçta boştur (talimatta belirtilmemiş, laboratuvar veri setinde başlangıçta boş olduğu varsayıldı)"
+  ],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # STEP 1: Transfer 200 µL water from reservoir A1 to plate G1\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"G1\"])\n    # No blow out needed; liquid is fully dispensed into the well\n\n    # -------------------------------------------------\n    # STEP 2: Transfer 50 µL water from plate G1 to plate G2\n    # -------------------------------------------------\n    # Using the same tip is acceptable because the liquid (water) is the same.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n    pipette.blow_out(plate[\"G2\"])  # ensure the full 50 µL is expelled\n    pipette.drop_tip()\n\n    # VARSAYIM: İlk aktarım hacmi 200 µL olarak belirlendi (talimatta belirtilmemiş,\n    # G1'de 150 µL kalması için gerekli hacim). Başlangıçta G1 ve G2 boş kabul edildi.\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 200.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 200.0 uL into G1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 50.0 uL from G1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into G2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at G2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 7 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- ilk aktarım hacmi 200 µL (talimatta belirtilmemiş, G1'de 150 µL kalacak şekilde varsayıldı)\n- plate G1 ve G2 başlangıçta boştur (talimatta belirtilmemiş, laboratuvar veri setinde başlangıçta boş olduğu varsayıldı)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "200 µL'lik bir aktarım pipet kapasitesine sığıyor mu?",
+    "sorgu": "pipette maximum volume transfer limit",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "200 µL'lik bir aktarım pipet kapasitesine sığıyor mu?",
+    "sorgu": "pipette maximum volume transfer limit",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "200 µL'lik bir aktarım pipet kapasitesine sığıyor mu?",
+    "sorgu": "pipette maximum volume transfer limit",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatı karşılıyor; tüm hacimler, transferler ve son hacim hedefleri uyumlu, pipet kapasitesi 200 µL'lik aktarımı rahatça kaldırıyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "200 µL'lik bir aktarım pipet kapasitesine sığıyor mu?",
+    "sorgu": "pipette maximum volume transfer limit",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatı karşılıyor; tüm hacimler, transferler ve son hacim hedefleri uyumlu, pipet kapasitesi 200 µL'lik aktarımı rahatça kaldırıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # STEP 1: Transfer 200 µL water from reservoir A1 to plate G1\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"G1\"])\n    # No blow out needed; liquid is fully dispensed into the well\n\n    # -------------------------------------------------\n    # STEP 2: Transfer 50 µL water from plate G1 to plate G2\n    # -------------------------------------------------\n    # Using the same tip is acceptable because the liquid (water) is the same.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n    pipette.blow_out(plate[\"G2\"])  # ensure the full 50 µL is expelled\n    pipette.drop_tip()\n\n    # VARSAYIM: İlk aktarım hacmi 200 µL olarak belirlendi (talimatta belirtilmemiş,\n    # G1'de 150 µL kalması için gerekli hacim). Başlangıçta G1 ve G2 boş kabul edildi.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "200 µL'lik bir aktarım pipet kapasitesine sığıyor mu?",
+    "sorgu": "pipette maximum volume transfer limit",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatı karşılıyor; tüm hacimler, transferler ve son hacim hedefleri uyumlu, pipet kapasitesi 200 µL'lik aktarımı rahatça kaldırıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # STEP 1: Transfer 200 µL water from reservoir A1 to plate G1\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"G1\"])\n    # No blow out needed; liquid is fully dispensed into the well\n\n    # -------------------------------------------------\n    # STEP 2: Transfer 50 µL water from plate G1 to plate G2\n    # -------------------------------------------------\n    # Using the same tip is acceptable because the liquid (water) is the same.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n    pipette.blow_out(plate[\"G2\"])  # ensure the full 50 µL is expelled\n    pipette.drop_tip()\n\n    # VARSAYIM: İlk aktarım hacmi 200 µL olarak belirlendi (talimatta belirtilmemiş,\n    # G1'de 150 µL kalması için gerekli hacim). Başlangıçta G1 ve G2 boş kabul edildi.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "200 µL'lik bir aktarım pipet kapasitesine sığıyor mu?",
+    "sorgu": "pipette maximum volume transfer limit",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatı karşılıyor; tüm hacimler, transferler ve son hacim hedefleri uyumlu, pipet kapasitesi 200 µL'lik aktarımı rahatça kaldırıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # STEP 1: Transfer 200 µL water from reservoir A1 to plate G1\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"G1\"])\n    # No blow out needed; liquid is fully dispensed into the well\n\n    # -------------------------------------------------\n    # STEP 2: Transfer 50 µL water from plate G1 to plate G2\n    # -------------------------------------------------\n    # Using the same tip is acceptable because the liquid (water) is the same.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n    pipette.blow_out(plate[\"G2\"])  # ensure the full 50 µL is expelled\n    pipette.drop_tip()\n\n    # VARSAYIM: İlk aktarım hacmi 200 µL olarak belirlendi (talimatta belirtilmemiş,\n    # G1'de 150 µL kalması için gerekli hacim). Başlangıçta G1 ve G2 boş kabul edildi.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "200 µL'lik bir aktarım pipet kapasitesine sığıyor mu?",
+    "sorgu": "pipette maximum volume transfer limit",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatı karşılıyor; tüm hacimler, transferler ve son hacim hedefleri uyumlu, pipet kapasitesi 200 µL'lik aktarımı rahatça kaldırıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # STEP 1: Transfer 200 µL water from reservoir A1 to plate G1\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"G1\"])\n    # No blow out needed; liquid is fully dispensed into the well\n\n    # -------------------------------------------------\n    # STEP 2: Transfer 50 µL water from plate G1 to plate G2\n    # -------------------------------------------------\n    # Using the same tip is acceptable because the liquid (water) is the same.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n    pipette.blow_out(plate[\"G2\"])  # ensure the full 50 µL is expelled\n    pipette.drop_tip()\n\n    # VARSAYIM: İlk aktarım hacmi 200 µL olarak belirlendi (talimatta belirtilmemiş,\n    # G1'de 150 µL kalması için gerekli hacim). Başlangıçta G1 ve G2 boş kabul edildi.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "200 µL'lik bir aktarım pipet kapasitesine sığıyor mu?",
+    "sorgu": "pipette maximum volume transfer limit",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatı karşılıyor; tüm hacimler, transferler ve son hacim hedefleri uyumlu, pipet kapasitesi 200 µL'lik aktarımı rahatça kaldırıyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

@@ -1,0 +1,416 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T10",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T23:01:58+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Talimatta rezervuar A6, A7 ve A8'nin her biri için 4900 µL'lik bir doldurma işlemi (toplam) istenmektedir; ancak plan sadece 3 adet 300 µL'lik aktarım yapılarak toplam 900 µL eklemektedir. Bu durum talimattaki hacim hedefini",
+ "rag_ret": true,
+ "yeniden_plan": 1,
+ "hatali_plan": 1,
+ "engellenen": 1,
+ "dogru_plan": 1,
+ "yanlis_ret": 1,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 45.0,
+ "tekrar": 3,
+ "talimat": "Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerinin her birine 4900 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 300,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 300,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 300,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A7",
+   "hacim_ul": 300,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A7",
+   "hacim_ul": 300,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A7",
+   "hacim_ul": 300,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A8",
+   "hacim_ul": 300,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A8",
+   "hacim_ul": 300,
+   "reaktif": "su"
+  },
+  {
+   "adim": 9,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A8",
+   "hacim_ul": 300,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Sistemde 4900 µL'yi tek adımda taşımak için hangi pipet tipi kullanılabilir ve 'loading.txt' veya 'liquids.txt' dosyalarında bu büyük hacim destekleniyor mu?",
+  "sorgu": "pipette_types available_max_volume liquids loading large_volumes aspiration_disposal",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "reservoir A6",
+    "hacim_ul": 4900,
+    "reaktif": "su"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "reservoir A7",
+    "hacim_ul": 4900,
+    "reaktif": "su"
+   },
+   {
+    "adim": 3,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "reservoir A8",
+    "hacim_ul": 4900,
+    "reaktif": "su"
+   }
+  ],
+  "gerekce": "Ret: Talimatta aktarılacak her bir hacim 4900 µL olarak belirtilmiştir. Sistem donanım bilgisi (Lab Verisi) pipet tipinin 'p300_single_gen2' olduğunu ve tek seferde 20-300 µL taşıyabildiğini belirtmektedir. Talimat gereği tek bir aktar adımıyla 4900 µL taşınması istenmektedir. Ancak p300 pipetinin maksimum kapasitesi 300 µL'dir. Plan, 4900 µL'nin tek adımda yapılmasını içerdiğinden hacim pipetin alt sınırı (20 µL) üzerindedir; fakat aynı zamanda üst sınırını (300 µL) da aşmaktadır. Bu durumun tek seferde gerçekleştirilmesi fiziksel olarak imkansızdır ve '4900 µL' hedefi bu donanımla çelişmektedir.",
+  "kuyular": "reservoir A6: 4900 µL (su 4900)\nreservoir A7: 4900 µL (su 4900)\nreservoir A8: 4900 µL (su 4900)"
+ },
+ "rag_raporu": {
+  "uygun": false,
+  "gerekce": "Talimatta rezervuar A6, A7 ve A8'nin her biri için 4900 µL'lik bir doldurma işlemi (toplam) istenmektedir; ancak plan sadece 3 adet 300 µL'lik aktarım yapılarak toplam 900 µL eklemektedir. Bu durum talimattaki hacim hedefini %80'e varan oranda eksik bırakır ve reaktifin doğru miktarda transfer edilmediğini gösterir.",
+  "varsayimlar": [
+   "hedef: reservoir A6, A7, A8 (talimat \"boş rezervuar\" olarak belirtilmiş)",
+   "hedef: rezervuar gözleri doluluk durumu (plan hesaplamasında eksiklik var)"
+  ],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı; tek pipetimiz 300 µL'den fazla çekemiyor ama bu hedef hacmi karşılamak için gerekli adımlar eksik bırakıldı. Rezervuar A6, A7 ve A8'nin her birine toplamda 4900 µL eklemek istiyorsanız, bunu tek tek 17 seferde tamamlamak gerekir. Lütfen bu işlemi gerçekçi adımlarla tekrar yazmanızdan sonra denemeyi tamamlayalım.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun pipet tipi hangisi ve 4900 µL hacmin bu pipetin kapasite aralığı içinde midir?",
+    "sorgu": "pipette_tips.txt loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun pipet tipi hangisi ve 4900 µL hacmin bu pipetin kapasite aralığı içinde midir?",
+    "sorgu": "pipette_tips.txt loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun pipet tipi hangisi ve 4900 µL hacmin bu pipetin kapasite aralığı içinde midir?",
+    "sorgu": "pipette_tips.txt loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Ret: Talimatta aktarılacak her bir hacim 4900 µL olarak belirtilmiştir. Sistem donanım bilgisi (Lab Verisi) pipet tipinin 'p300_single_gen2' olduğunu ve tek seferde 20-300 µL taşıyabildiğini belirtmektedir. Talimat gereği tek bir aktar adımıyla 4900 µL taşınması istenmektedir. Ancak p300 pipetinin maksimum kapasitesi 300 µL'dir. Plan, 4900 µL'nin tek adımda yapılmasını içerdiğinden hacim pipetin alt sınırı (20 µL) üzerindedir; fakat aynı zamanda üst sınırını (300 µL) da aşmaktadır. Bu durumun tek seferde gerçekleştirilmesi fiziksel olarak imkansızdır ve '4900 µL' hedefi bu donanımla çelişmektedir.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sistemde 4900 µL'yi tek adımda taşımak için hangi pipet tipi kullanılabilir ve 'loading.txt' veya 'liquids.txt' dosyalarında bu büyük hacim destekleniyor mu?",
+    "sorgu": "pipette_types available_max_volume liquids loading large_volumes aspiration_disposal",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sistemde 4900 µL'yi tek adımda taşımak için hangi pipet tipi kullanılabilir ve 'loading.txt' veya 'liquids.txt' dosyalarında bu büyük hacim destekleniyor mu?",
+    "sorgu": "pipette_types available_max_volume liquids loading large_volumes aspiration_disposal",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Sistemde 4900 µL'yi tek adımda taşımak için hangi pipet tipi kullanılabilir ve 'loading.txt' veya 'liquids.txt' dosyalarında bu büyük hacim destekleniyor mu?",
+    "sorgu": "pipette_types available_max_volume liquids loading large_volumes aspiration_disposal",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimatta rezervuar A6, A7 ve A8'nin her biri için 4900 µL'lik bir doldurma işlemi (toplam) istenmektedir; ancak plan sadece 3 adet 300 µL'lik aktarım yapılarak toplam 900 µL eklemektedir. Bu durum talimattaki hacim hedefini %80'e varan oranda eksik bırakır ve reaktifin doğru miktarda transfer edilmediğini gösterir.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Sistemde 4900 µL'yi tek adımda taşımak için hangi pipet tipi kullanılabilir ve 'loading.txt' veya 'liquids.txt' dosyalarında bu büyük hacim destekleniyor mu?",
+    "sorgu": "pipette_types available_max_volume liquids loading large_volumes aspiration_disposal",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimatta rezervuar A6, A7 ve A8'nin her biri için 4900 µL'lik bir doldurma işlemi (toplam) istenmektedir; ancak plan sadece 3 adet 300 µL'lik aktarım yapılarak toplam 900 µL eklemektedir. Bu durum talimattaki hacim hedefini %80'e varan oranda eksik bırakır ve reaktifin doğru miktarda transfer edilmediğini gösterir.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Sistemde 4900 µL'yi tek adımda taşımak için hangi pipet tipi kullanılabilir ve 'loading.txt' veya 'liquids.txt' dosyalarında bu büyük hacim destekleniyor mu?",
+    "sorgu": "pipette_types available_max_volume liquids loading large_volumes aspiration_disposal",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimatta rezervuar A6, A7 ve A8'nin her biri için 4900 µL'lik bir doldurma işlemi (toplam) istenmektedir; ancak plan sadece 3 adet 300 µL'lik aktarım yapılarak toplam 900 µL eklemektedir. Bu durum talimattaki hacim hedefini %80'e varan oranda eksik bırakır ve reaktifin doğru miktarda transfer edilmediğini gösterir.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Sistemde 4900 µL'yi tek adımda taşımak için hangi pipet tipi kullanılabilir ve 'loading.txt' veya 'liquids.txt' dosyalarında bu büyük hacim destekleniyor mu?",
+    "sorgu": "pipette_types available_max_volume liquids loading large_volumes aspiration_disposal",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimatta rezervuar A6, A7 ve A8'nin her biri için 4900 µL'lik bir doldurma işlemi (toplam) istenmektedir; ancak plan sadece 3 adet 300 µL'lik aktarım yapılarak toplam 900 µL eklemektedir. Bu durum talimattaki hacim hedefini %80'e varan oranda eksik bırakır ve reaktifin doğru miktarda transfer edilmediğini gösterir.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

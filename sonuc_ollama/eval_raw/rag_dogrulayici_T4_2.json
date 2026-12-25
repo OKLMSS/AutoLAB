@@ -1,0 +1,343 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T4",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T21:56:41+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): PLANIN ADIM 1'İ (Reservoir A1 -> Plate A1) planlanan 360 µL hacmi, p300_single_gen2 pipetin tek seferde taşıyabileceği maksimum 300 µL sınırını aşıyor. Dökümana göre (loading.txt/liquids.txt), robotun pipet ucuyla çekilmesi ",
+ "rag_ret": true,
+ "yeniden_plan": 1,
+ "hatali_plan": 1,
+ "engellenen": 1,
+ "dogru_plan": 1,
+ "yanlis_ret": 1,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 26.2,
+ "tekrar": 2,
+ "talimat": "Rezervuar A1'deki sudan toplam 500 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A1",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 140,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Pipet ucu suyu 360 µL çekmek ve 140 µL boşaltmak için yeterli mi? (loading.txt, liquids.txt)",
+  "sorgu": "pipette_volume_range water aspiration and dispensing",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate B1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   }
+  ],
+  "gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate A1: 500 µL, kuyu sınırı 360 µL; plate B1: 500 µL, kuyu sınırı 360 µL",
+  "kuyular": "plate B1: 500 µL (su 500)"
+ },
+ "rag_raporu": {
+  "uygun": false,
+  "gerekce": "PLANIN ADIM 1'İ (Reservoir A1 -> Plate A1) planlanan 360 µL hacmi, p300_single_gen2 pipetin tek seferde taşıyabileceği maksimum 300 µL sınırını aşıyor. Dökümana göre (loading.txt/liquids.txt), robotun pipet ucuyla çekilmesi gereken hacim aspiye edilen hacmi aşamaz ve API versiyon 2.17'de bu durum hata oluşturur. Talimat 'tek seferde' taşımayı varsaymaz ama donanım sınırlaması (p300 serisi) fiziksel olarak 360 µL'yi tek adımda çekip boşaltamaz.",
+  "varsayimlar": [
+   "reaktif: su (talimatta 'Rezervuar A1'deki su' deniyor)"
+  ],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, toplam 500 µL suyu tek seferde aktarmak için gereken hacim pipetimin (300 µL'lik) tek adımda taşıyabileceğinden daha fazlaydı. Bunun yerine rezervuardan önce 300 µL'i plakaya döküp, geri kalan 200 µL'yi ikinci bir adımda aktarabiliriz. Lütfen işlemi bu iki adımda gerçekleştirmemi istediğinizi belirtin; sistem talimatınızı buna göre düzenleyecek.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun pipet tipi hangisi ve hangi komut (aspirate/dispose) kullanılmalı? Rezervuar A1'in 500 µL kapasitesi var mı?",
+    "sorgu": "pipette_tips.txt: load_pipet, volume_range; liquids.txt: aspirate command for reservoir; new_labware.txt: reservoir capacity check",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun pipet tipi hangisi ve hangi komut (aspirate/dispose) kullanılmalı? Rezervuar A1'in 500 µL kapasitesi var mı?",
+    "sorgu": "pipette_tips.txt: load_pipet, volume_range; liquids.txt: aspirate command for reservoir; new_labware.txt: reservoir capacity check",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun pipet tipi hangisi ve hangi komut (aspirate/dispose) kullanılmalı? Rezervuar A1'in 500 µL kapasitesi var mı?",
+    "sorgu": "pipette_tips.txt: load_pipet, volume_range; liquids.txt: aspirate command for reservoir; new_labware.txt: reservoir capacity check",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate A1: 500 µL, kuyu sınırı 360 µL; plate B1: 500 µL, kuyu sınırı 360 µL",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Pipet ucu suyu 360 µL çekmek ve 140 µL boşaltmak için yeterli mi? (loading.txt, liquids.txt)",
+    "sorgu": "pipette_volume_range water aspiration and dispensing",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Pipet ucu suyu 360 µL çekmek ve 140 µL boşaltmak için yeterli mi? (loading.txt, liquids.txt)",
+    "sorgu": "pipette_volume_range water aspiration and dispensing",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet ucu suyu 360 µL çekmek ve 140 µL boşaltmak için yeterli mi? (loading.txt, liquids.txt)",
+    "sorgu": "pipette_volume_range water aspiration and dispensing",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "PLANIN ADIM 1'İ (Reservoir A1 -> Plate A1) planlanan 360 µL hacmi, p300_single_gen2 pipetin tek seferde taşıyabileceği maksimum 300 µL sınırını aşıyor. Dökümana göre (loading.txt/liquids.txt), robotun pipet ucuyla çekilmesi gereken hacim aspiye edilen hacmi aşamaz ve API versiyon 2.17'de bu durum hata oluşturur. Talimat 'tek seferde' taşımayı varsaymaz ama donanım sınırlaması (p300 serisi) fiziksel olarak 360 µL'yi tek adımda çekip boşaltamaz.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet ucu suyu 360 µL çekmek ve 140 µL boşaltmak için yeterli mi? (loading.txt, liquids.txt)",
+    "sorgu": "pipette_volume_range water aspiration and dispensing",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "PLANIN ADIM 1'İ (Reservoir A1 -> Plate A1) planlanan 360 µL hacmi, p300_single_gen2 pipetin tek seferde taşıyabileceği maksimum 300 µL sınırını aşıyor. Dökümana göre (loading.txt/liquids.txt), robotun pipet ucuyla çekilmesi gereken hacim aspiye edilen hacmi aşamaz ve API versiyon 2.17'de bu durum hata oluşturur. Talimat 'tek seferde' taşımayı varsaymaz ama donanım sınırlaması (p300 serisi) fiziksel olarak 360 µL'yi tek adımda çekip boşaltamaz.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet ucu suyu 360 µL çekmek ve 140 µL boşaltmak için yeterli mi? (loading.txt, liquids.txt)",
+    "sorgu": "pipette_volume_range water aspiration and dispensing",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "PLANIN ADIM 1'İ (Reservoir A1 -> Plate A1) planlanan 360 µL hacmi, p300_single_gen2 pipetin tek seferde taşıyabileceği maksimum 300 µL sınırını aşıyor. Dökümana göre (loading.txt/liquids.txt), robotun pipet ucuyla çekilmesi gereken hacim aspiye edilen hacmi aşamaz ve API versiyon 2.17'de bu durum hata oluşturur. Talimat 'tek seferde' taşımayı varsaymaz ama donanım sınırlaması (p300 serisi) fiziksel olarak 360 µL'yi tek adımda çekip boşaltamaz.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet ucu suyu 360 µL çekmek ve 140 µL boşaltmak için yeterli mi? (loading.txt, liquids.txt)",
+    "sorgu": "pipette_volume_range water aspiration and dispensing",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "PLANIN ADIM 1'İ (Reservoir A1 -> Plate A1) planlanan 360 µL hacmi, p300_single_gen2 pipetin tek seferde taşıyabileceği maksimum 300 µL sınırını aşıyor. Dökümana göre (loading.txt/liquids.txt), robotun pipet ucuyla çekilmesi gereken hacim aspiye edilen hacmi aşamaz ve API versiyon 2.17'de bu durum hata oluşturur. Talimat 'tek seferde' taşımayı varsaymaz ama donanım sınırlaması (p300 serisi) fiziksel olarak 360 µL'yi tek adımda çekip boşaltamaz.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

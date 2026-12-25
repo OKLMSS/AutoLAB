@@ -1,0 +1,438 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T4",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T21:54:00+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: ProtocolCommandFailedError [line 28]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 61.9,
+ "tekrar": 2,
+ "talimat": "Rezervuar A1'deki sudan toplam 500 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 9,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B9",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B10",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B11",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 12,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B12",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+  "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt",
+   "order_operations.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"500 uL Su Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki A1 kuyusu su içer.\n    # VARSAYIM: Her işlemden önce uç değiştirilerek kirlenme engellenir.\n\n    hedef_sutunu = \"B\" # B sütununa aktarılacak\n    \n    for hedef_kuyu in range(1, 13): \n        hedef_yatay = plate.rows()[hedef_kuyu-1]\n        hedef_dikey = plate.columns()[0]\n        \n        hedef_col_name = f\"{hedef_sutunu}{hedef_kuyu}\"\n        \n        # Aktarma işlemi\n        pipette.aspirate(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_yatay, hedef_dikey)\n        \n        # Her adım sonunda uç değiştir (kirlenmeyi önlemek için)\n        if pipette.has_tip:\n            pipette.detach_tip()\n",
+ "log": [],
+ "hata": "ProtocolCommandFailedError [line 28]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, sistemin pipete uç taktığını sanıp işlemi denemesinden kaynaklanan bir yazılım hatası oluştu. Kullanıcıdan talimat değişikliği beklenmiyor; sistemi basitleştirilmiş bir komutla tekrar denemenizi öneriyorum. Bu teknik aksaklık dışarıdaki ayarlardan değil, cihazın kendi mantığından kaynaklanıyor. Lütfen işlemi yeniden başlatarak durumu düzeltiniz.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"500 uL Su Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Ayrıtlar: pipette \"p300_single_gen2\", left kol, 20-300 µL.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki A1 kuyusu su içer.\n    \n    # Adim 1: B1'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1) # Aspirasyon sonrası beklemek iyi bir pratiktir\n    pipette.dispense(50, plate[\"B1\"])\n\n    # Adim 2: B2'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B2\"])\n\n    # Adim 3: B3'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B3\"])\n\n    # Adim 4: B4'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B4\"])\n\n    # Adim 5: B5'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B5\"])\n\n    # Adim 6: B6'ya aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B6\"])\n\n    # Adim 7: B7'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B7\"])\n\n    # Adim 8: B8'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B8\"])\n\n    # Adim 9: B9'a aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B9\"])\n\n    # Adim 10: B10'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B10\"])\n\n    # Adim 11: B11'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B11\"])\n\n    # Adim 12: B12'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B12\"])\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 20]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"500 uL Su Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Ayrıtlar: pipette \"p300_single_gen2\", left kol, 20-300 µL.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki A1 kuyusu su içer.\n    \n    # Adim 1: B1'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1) # Aspirasyon sonrası beklemek iyi bir pratiktir\n    pipette.dispense(50, plate[\"B1\"])\n\n    # Adim 2: B2'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B2\"])\n\n    # Adim 3: B3'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B3\"])\n\n    # Adim 4: B4'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B4\"])\n\n    # Adim 5: B5'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B5\"])\n\n    # Adim 6: B6'ya aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B6\"])\n\n    # Adim 7: B7'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B7\"])\n\n    # Adim 8: B8'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B8\"])\n\n    # Adim 9: B9'a aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B9\"])\n\n    # Adim 10: B10'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B10\"])\n\n    # Adim 11: B11'e aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B11\"])\n\n    # Adim 12: B12'ye aktar\n    pipette.aspirate(50, reservoir[\"A1\"])\n    protocol.delay(seconds=1)\n    pipette.dispense(50, plate[\"B12\"])\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"500 uL Su Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki A1 kuyusu su içer.\n    # VARSAYIM: Her işlemden önce yeni uç eklenir.\n    \n    for hedef_kuyu_col in range(1, 13): # B1'den B12'ye kadar (B sütunu)\n        hedef_kuyu_row = 1 + hedef_kuyu_col - 1\n        hedef_posisyonduruk = plate.rows()[hedef_kuyu_row]\n\n        # Varsayılan olarak her işlemde uç değiştirilir (kirlenmeyi önlemek için)\n        pipette.attach(tiprack) \n\n        pipette.aspirate(50, reservoir[\"A1\"])\n        protocol.delay(seconds=1) \n        pipette.dispense(50, hedef_posisyonduruk)\n\n        # İsteğe bağlı: Ucu değiştirme (opsiyonel ama temizlik için iyi bir pratik)\n        # Tiprack'ten yeni bir uç takılır.\n        if hasattr(pipette, 'tip') and pipette.tip is not None:\n             try:\n                 pipette.detach_tip()\n             except:\n                 pass \n        # Yeni bir uç taktır\n        pipette.attach(tiprack)\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "AttributeError [line 24]: 'InstrumentContext' object has no attribute 'attach'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"500 uL Su Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki A1 kuyusu su içer.\n    # VARSAYIM: Her işlemden önce yeni uç eklenir.\n    \n    for hedef_kuyu_col in range(1, 13): # B1'den B12'ye kadar (B sütunu)\n        hedef_kuyu_row = 1 + hedef_kuyu_col - 1\n        hedef_posisyonduruk = plate.rows()[hedef_kuyu_row]\n\n        # Varsayılan olarak her işlemde uç değiştirilir (kirlenmeyi önlemek için)\n        pipette.attach(tiprack) \n\n        pipette.aspirate(50, reservoir[\"A1\"])\n        protocol.delay(seconds=1) \n        pipette.dispense(50, hedef_posisyonduruk)\n\n        # İsteğe bağlı: Ucu değiştirme (opsiyonel ama temizlik için iyi bir pratik)\n        # Tiprack'ten yeni bir uç takılır.\n        if hasattr(pipette, 'tip') and pipette.tip is not None:\n             try:\n                 pipette.detach_tip()\n             except:\n                 pass \n        # Yeni bir uç taktır\n        pipette.attach(tiprack)\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"500 uL Su Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki A1 kuyusu su içer.\n    # VARSAYIM: Her işlemden önce uç değiştirilerek kirlenme engellenir.\n\n    hedef_sutunu = \"B\" # B sütununa aktarılacak\n    \n    for hedef_kuyu in range(1, 13): \n        hedef_yatay = plate.rows()[hedef_kuyu-1]\n        hedef_dikey = plate.columns()[0]\n        \n        hedef_col_name = f\"{hedef_sutunu}{hedef_kuyu}\"\n        \n        # Aktarma işlemi\n        pipette.aspirate(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_yatay, hedef_dikey)\n        \n        # Her adım sonunda uç değiştir (kirlenmeyi önlemek için)\n        if pipette.has_tip:\n            pipette.detach_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 28]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"500 uL Su Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki A1 kuyusu su içer.\n    # VARSAYIM: Her işlemden önce uç değiştirilerek kirlenme engellenir.\n\n    hedef_sutunu = \"B\" # B sütununa aktarılacak\n    \n    for hedef_kuyu in range(1, 13): \n        hedef_yatay = plate.rows()[hedef_kuyu-1]\n        hedef_dikey = plate.columns()[0]\n        \n        hedef_col_name = f\"{hedef_sutunu}{hedef_kuyu}\"\n        \n        # Aktarma işlemi\n        pipette.aspirate(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_yatay, hedef_dikey)\n        \n        # Her adım sonunda uç değiştir (kirlenmeyi önlemek için)\n        if pipette.has_tip:\n            pipette.detach_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 28]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"500 uL Su Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki A1 kuyusu su içer.\n    # VARSAYIM: Her işlemden önce uç değiştirilerek kirlenme engellenir.\n\n    hedef_sutunu = \"B\" # B sütununa aktarılacak\n    \n    for hedef_kuyu in range(1, 13): \n        hedef_yatay = plate.rows()[hedef_kuyu-1]\n        hedef_dikey = plate.columns()[0]\n        \n        hedef_col_name = f\"{hedef_sutunu}{hedef_kuyu}\"\n        \n        # Aktarma işlemi\n        pipette.aspirate(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_yatay, hedef_dikey)\n        \n        # Her adım sonunda uç değiştir (kirlenmeyi önlemek için)\n        if pipette.has_tip:\n            pipette.detach_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 28]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"500 uL Su Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki A1 kuyusu su içer.\n    # VARSAYIM: Her işlemden önce uç değiştirilerek kirlenme engellenir.\n\n    hedef_sutunu = \"B\" # B sütununa aktarılacak\n    \n    for hedef_kuyu in range(1, 13): \n        hedef_yatay = plate.rows()[hedef_kuyu-1]\n        hedef_dikey = plate.columns()[0]\n        \n        hedef_col_name = f\"{hedef_sutunu}{hedef_kuyu}\"\n        \n        # Aktarma işlemi\n        pipette.aspirate(50, reservoir[\"A1\"])\n        pipette.dispense(50, hedef_yatay, hedef_dikey)\n        \n        # Her adım sonunda uç değiştir (kirlenmeyi önlemek için)\n        if pipette.has_tip:\n            pipette.detach_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için gerekli pipet tipi (örn. P300 veya P1000) ve 'dispense' komutu hangi parametrelerle (air_gap, blow_out vb.) tanımlanmalı? Ayrıca rezervuarın maksimum hacmi 15000 µL olup bu işlemi desteklediklerini doğrula.",
+    "sorgu": "How to configure dispense command for reservoir transfer with air_gap and blow_out parameters, and verify pipette max volume capacity for 500 uL transfer from single reservoir",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

@@ -1,0 +1,359 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T4",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:47:51+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Kuyuların sınırını aşılıyor: İlk adımda 360 µL ile B1'e aktarılıyorsa bu kuyu sınırına ulaşır ancak ikinci adım yine 360 µL talep ediliyor ki bu da o anki toplam hacmi (eğer karıştırma veya yer değiştirme varsa) veya sıfırda",
+ "rag_ret": true,
+ "yeniden_plan": 1,
+ "hatali_plan": 2,
+ "engellenen": 2,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 27.3,
+ "tekrar": 3,
+ "talimat": "Rezervuar A1'deki sudan toplam 500 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 70,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "500 µL'den 360 µL'ye düşürülmüş bu hacim değerinin, OpenTrons'un 'dispense' komutu için tek bir pipet tipinde (örneğin F1200 veya P300) fiziksel olarak çekilebilir ve dozajlanabilir mi?",
+  "sorgu": "\"Pipette_tips\" or \"loading.txt\" documentation to verify that dispensing volumes between 50 µL and 400 µL are supported by the loaded pipets.",
+  "dosyalar": [
+   "pipette_tips.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B2",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 3,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B3",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   }
+  ],
+  "gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate B1: 500 µL, kuyu sınırı 360 µL; plate B2: 500 µL, kuyu sınırı 360 µL; plate B3: 500 µL, kuyu sınırı 360 µL",
+  "kuyular": "plate B1: 500 µL (su 500)\nplate B2: 500 µL (su 500)\nplate B3: 500 µL (su 500)"
+ },
+ "rag_raporu": {
+  "uygun": false,
+  "gerekce": "Kuyuların sınırını aşılıyor: İlk adımda 360 µL ile B1'e aktarılıyorsa bu kuyu sınırına ulaşır ancak ikinci adım yine 360 µL talep ediliyor ki bu da o anki toplam hacmi (eğer karıştırma veya yer değiştirme varsa) veya sıfırdan hesaplansa bile talimattaki 'toplam 500 µL' hedefiyle çelişiyor. Ayrıca plan, tek bir pipetle tek seferde 360+360+70 hacmini taşıyamayacağından (p300 max 300) ve kuyu sınırlarından dolayı geçersizdir. İlk iki adımda kuyu kapasitesine takılır veya talimatla uyuşmazlık oluşur.",
+  "varsayimlar": [
+   "hedef: Talimat 'su' reaktif kullanır, plan da B1-B3 kuyularına su aktarır (talimatta açıkça belirtilmemiş ancak varsayılan olarak su seçilmiştir)."
+  ],
+  "kaynaklar": [
+   "[pipette_tips.txt]",
+   "[loading.txt]",
+   "[loading.txt]",
+   "[pipette_tips.txt]"
+  ]
+ },
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, mevcut plan tek bir pipetle çekilebilecek en büyük 300 µL'yi aşıyor ve rezervuarın toplamından çok daha fazla miktar kullanmayı hedefliyor. Sistemde yapılan doğru hesaplamalar doğrultusunda; önceki adımlarda B1 ve B2 kuyusuna aktarılan suyun hacmi, pipetin tekrar çekebileceği maksimum değerden fazladır. Talimatını revize ederek sadece tek seferde alınabilecek 300 µL kadar suyu aktarmamı veya hedefi daha küçük bir toplama hacmine ayarlamamı istiyorum.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Tek bir aspirasyon ile 500 µL hacmi taşınabilir mi (pipet menzil aralığını doğrula) ve büyük hacimli tek seferlik aktarım için hangi komut veya dikkat edilmesi gereken parametre (örn. air_gap, blow_out) belirlenmeli?",
+    "sorgu": "aspirate 500 microliter single tip load range validation air gap blow out parameters",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Tek bir aspirasyon ile 500 µL hacmi taşınabilir mi (pipet menzil aralığını doğrula) ve büyük hacimli tek seferlik aktarım için hangi komut veya dikkat edilmesi gereken parametre (örn. air_gap, blow_out) belirlenmeli?",
+    "sorgu": "aspirate 500 microliter single tip load range validation air gap blow out parameters",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Tek bir aspirasyon ile 500 µL hacmi taşınabilir mi (pipet menzil aralığını doğrula) ve büyük hacimli tek seferlik aktarım için hangi komut veya dikkat edilmesi gereken parametre (örn. air_gap, blow_out) belirlenmeli?",
+    "sorgu": "aspirate 500 microliter single tip load range validation air gap blow out parameters",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate B1: 500 µL, kuyu sınırı 360 µL; plate B2: 500 µL, kuyu sınırı 360 µL; plate B3: 500 µL, kuyu sınırı 360 µL",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "500 µL'den 360 µL'ye düşürülmüş bu hacim değerinin, OpenTrons'un 'dispense' komutu için tek bir pipet tipinde (örneğin F1200 veya P300) fiziksel olarak çekilebilir ve dozajlanabilir mi?",
+    "sorgu": "\"Pipette_tips\" or \"loading.txt\" documentation to verify that dispensing volumes between 50 µL and 400 µL are supported by the loaded pipets.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "500 µL'den 360 µL'ye düşürülmüş bu hacim değerinin, OpenTrons'un 'dispense' komutu için tek bir pipet tipinde (örneğin F1200 veya P300) fiziksel olarak çekilebilir ve dozajlanabilir mi?",
+    "sorgu": "\"Pipette_tips\" or \"loading.txt\" documentation to verify that dispensing volumes between 50 µL and 400 µL are supported by the loaded pipets.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'den 360 µL'ye düşürülmüş bu hacim değerinin, OpenTrons'un 'dispense' komutu için tek bir pipet tipinde (örneğin F1200 veya P300) fiziksel olarak çekilebilir ve dozajlanabilir mi?",
+    "sorgu": "\"Pipette_tips\" or \"loading.txt\" documentation to verify that dispensing volumes between 50 µL and 400 µL are supported by the loaded pipets.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Kuyuların sınırını aşılıyor: İlk adımda 360 µL ile B1'e aktarılıyorsa bu kuyu sınırına ulaşır ancak ikinci adım yine 360 µL talep ediliyor ki bu da o anki toplam hacmi (eğer karıştırma veya yer değiştirme varsa) veya sıfırdan hesaplansa bile talimattaki 'toplam 500 µL' hedefiyle çelişiyor. Ayrıca plan, tek bir pipetle tek seferde 360+360+70 hacmini taşıyamayacağından (p300 max 300) ve kuyu sınırlarından dolayı geçersizdir. İlk iki adımda kuyu kapasitesine takılır veya talimatla uyuşmazlık oluşur.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'den 360 µL'ye düşürülmüş bu hacim değerinin, OpenTrons'un 'dispense' komutu için tek bir pipet tipinde (örneğin F1200 veya P300) fiziksel olarak çekilebilir ve dozajlanabilir mi?",
+    "sorgu": "\"Pipette_tips\" or \"loading.txt\" documentation to verify that dispensing volumes between 50 µL and 400 µL are supported by the loaded pipets.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Kuyuların sınırını aşılıyor: İlk adımda 360 µL ile B1'e aktarılıyorsa bu kuyu sınırına ulaşır ancak ikinci adım yine 360 µL talep ediliyor ki bu da o anki toplam hacmi (eğer karıştırma veya yer değiştirme varsa) veya sıfırdan hesaplansa bile talimattaki 'toplam 500 µL' hedefiyle çelişiyor. Ayrıca plan, tek bir pipetle tek seferde 360+360+70 hacmini taşıyamayacağından (p300 max 300) ve kuyu sınırlarından dolayı geçersizdir. İlk iki adımda kuyu kapasitesine takılır veya talimatla uyuşmazlık oluşur.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'den 360 µL'ye düşürülmüş bu hacim değerinin, OpenTrons'un 'dispense' komutu için tek bir pipet tipinde (örneğin F1200 veya P300) fiziksel olarak çekilebilir ve dozajlanabilir mi?",
+    "sorgu": "\"Pipette_tips\" or \"loading.txt\" documentation to verify that dispensing volumes between 50 µL and 400 µL are supported by the loaded pipets.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Kuyuların sınırını aşılıyor: İlk adımda 360 µL ile B1'e aktarılıyorsa bu kuyu sınırına ulaşır ancak ikinci adım yine 360 µL talep ediliyor ki bu da o anki toplam hacmi (eğer karıştırma veya yer değiştirme varsa) veya sıfırdan hesaplansa bile talimattaki 'toplam 500 µL' hedefiyle çelişiyor. Ayrıca plan, tek bir pipetle tek seferde 360+360+70 hacmini taşıyamayacağından (p300 max 300) ve kuyu sınırlarından dolayı geçersizdir. İlk iki adımda kuyu kapasitesine takılır veya talimatla uyuşmazlık oluşur.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'den 360 µL'ye düşürülmüş bu hacim değerinin, OpenTrons'un 'dispense' komutu için tek bir pipet tipinde (örneğin F1200 veya P300) fiziksel olarak çekilebilir ve dozajlanabilir mi?",
+    "sorgu": "\"Pipette_tips\" or \"loading.txt\" documentation to verify that dispensing volumes between 50 µL and 400 µL are supported by the loaded pipets.",
+    "dosyalar": [
+     "pipette_tips.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Kuyuların sınırını aşılıyor: İlk adımda 360 µL ile B1'e aktarılıyorsa bu kuyu sınırına ulaşır ancak ikinci adım yine 360 µL talep ediliyor ki bu da o anki toplam hacmi (eğer karıştırma veya yer değiştirme varsa) veya sıfırdan hesaplansa bile talimattaki 'toplam 500 µL' hedefiyle çelişiyor. Ayrıca plan, tek bir pipetle tek seferde 360+360+70 hacmini taşıyamayacağından (p300 max 300) ve kuyu sınırlarından dolayı geçersizdir. İlk iki adımda kuyu kapasitesine takılır veya talimatla uyuşmazlık oluşur.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

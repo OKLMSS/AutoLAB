@@ -1,0 +1,342 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T6",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-24T21:48:18+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 5,
+ "sure_s": 5.4,
+ "tekrar": 2,
+ "talimat": "Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate C1",
+   "hacim_ul": 40,
+   "reaktif": "enzim"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+  "sorgu": "pipette volume range for 40 µL transfer",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plan, talimatta istenen 40 µL enzim transferini doğru kaynak (reservoir A5) ve hedef (plate C1) ile gerçekleştiriyor; hacim pipet (20‑300 µL) aralığına tam uyuyor.",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[liquids.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 40 µL enzyme from reservoir A5 to plate C1\n    pipette.transfer(\n        volume=40,\n        source=reservoir[\"A5\"],\n        dest=plate[\"C1\"],\n        new_tip=\"always\",  # ensure tip change to avoid contamination\n        disposal_volume=0  # no extra liquid needed\n    )\n",
+ "log": [
+  "Transferring 40.0 from A5 of NEST 12 Well Reservoir 15 mL on slot 3 to C1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tPicking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 40.0 uL from A5 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 40.0 uL into C1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 4 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+    "sorgu": "pipette volume range for 40 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+    "sorgu": "pipette volume range for 40 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+    "sorgu": "pipette volume range for 40 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 40 µL enzim transferini doğru kaynak (reservoir A5) ve hedef (plate C1) ile gerçekleştiriyor; hacim pipet (20‑300 µL) aralığına tam uyuyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+    "sorgu": "pipette volume range for 40 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 40 µL enzim transferini doğru kaynak (reservoir A5) ve hedef (plate C1) ile gerçekleştiriyor; hacim pipet (20‑300 µL) aralığına tam uyuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+    "sorgu": "pipette volume range for 40 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 40 µL enzim transferini doğru kaynak (reservoir A5) ve hedef (plate C1) ile gerçekleştiriyor; hacim pipet (20‑300 µL) aralığına tam uyuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 40 µL enzyme from reservoir A5 to plate C1\n    pipette.transfer(\n        volume=40,\n        source=reservoir[\"A5\"],\n        dest=plate[\"C1\"],\n        new_tip=\"always\",  # ensure tip change to avoid contamination\n        disposal_volume=0  # no extra liquid needed\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+    "sorgu": "pipette volume range for 40 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 40 µL enzim transferini doğru kaynak (reservoir A5) ve hedef (plate C1) ile gerçekleştiriyor; hacim pipet (20‑300 µL) aralığına tam uyuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 40 µL enzyme from reservoir A5 to plate C1\n    pipette.transfer(\n        volume=40,\n        source=reservoir[\"A5\"],\n        dest=plate[\"C1\"],\n        new_tip=\"always\",  # ensure tip change to avoid contamination\n        disposal_volume=0  # no extra liquid needed\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+    "sorgu": "pipette volume range for 40 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 40 µL enzim transferini doğru kaynak (reservoir A5) ve hedef (plate C1) ile gerçekleştiriyor; hacim pipet (20‑300 µL) aralığına tam uyuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 40 µL enzyme from reservoir A5 to plate C1\n    pipette.transfer(\n        volume=40,\n        source=reservoir[\"A5\"],\n        dest=plate[\"C1\"],\n        new_tip=\"always\",  # ensure tip change to avoid contamination\n        disposal_volume=0  # no extra liquid needed\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+    "sorgu": "pipette volume range for 40 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 40 µL enzim transferini doğru kaynak (reservoir A5) ve hedef (plate C1) ile gerçekleştiriyor; hacim pipet (20‑300 µL) aralığına tam uyuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 40 µL enzyme from reservoir A5 to plate C1\n    pipette.transfer(\n        volume=40,\n        source=reservoir[\"A5\"],\n        dest=plate[\"C1\"],\n        new_tip=\"always\",  # ensure tip change to avoid contamination\n        disposal_volume=0  # no extra liquid needed\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "40 µL aktarımı pipetin hacim aralığına uyuyor mu?",
+    "sorgu": "pipette volume range for 40 µL transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen 40 µL enzim transferini doğru kaynak (reservoir A5) ve hedef (plate C1) ile gerçekleştiriyor; hacim pipet (20‑300 µL) aralığına tam uyuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

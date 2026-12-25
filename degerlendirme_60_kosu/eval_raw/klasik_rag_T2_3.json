@@ -1,0 +1,606 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T2",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-09T00:08:01+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 0.941,
+ "nrmse": 0.47,
+ "neden": "reservoir A12: beklenen boş, bulunan A1:99.61+A2:0.3906",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 2,
+ "llm_istek": 5,
+ "sure_s": 16.4,
+ "tekrar": 3,
+ "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 adım olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A1",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A2",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A3",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A4",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A5",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A6",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A7",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A8",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  },
+  {
+   "adim": 9,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A1",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 10,
+   "islem": "karistir",
+   "kaynak": "plate A1",
+   "hedef": "plate A1",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate A2",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 12,
+   "islem": "karistir",
+   "kaynak": "plate A2",
+   "hedef": "plate A2",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 13,
+   "islem": "aktar",
+   "kaynak": "plate A2",
+   "hedef": "plate A3",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 14,
+   "islem": "karistir",
+   "kaynak": "plate A3",
+   "hedef": "plate A3",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 15,
+   "islem": "aktar",
+   "kaynak": "plate A3",
+   "hedef": "plate A4",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 16,
+   "islem": "karistir",
+   "kaynak": "plate A4",
+   "hedef": "plate A4",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 17,
+   "islem": "aktar",
+   "kaynak": "plate A4",
+   "hedef": "plate A5",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 18,
+   "islem": "karistir",
+   "kaynak": "plate A5",
+   "hedef": "plate A5",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 19,
+   "islem": "aktar",
+   "kaynak": "plate A5",
+   "hedef": "plate A6",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 20,
+   "islem": "karistir",
+   "kaynak": "plate A6",
+   "hedef": "plate A6",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 21,
+   "islem": "aktar",
+   "kaynak": "plate A6",
+   "hedef": "plate A7",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 22,
+   "islem": "karistir",
+   "kaynak": "plate A7",
+   "hedef": "plate A7",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 23,
+   "islem": "aktar",
+   "kaynak": "plate A7",
+   "hedef": "plate A8",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 24,
+   "islem": "karistir",
+   "kaynak": "plate A8",
+   "hedef": "plate A8",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  },
+  {
+   "adim": 25,
+   "islem": "at",
+   "kaynak": "plate A8",
+   "hedef": "atik",
+   "hacim_ul": 100,
+   "reaktif": "kırmızı boya-su karışımı"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "100 µL hacim bir pipet tipine sığıyor mu?",
+  "sorgu": "pipette maximum aspirate volume limit",
+  "dosyalar": [
+   "parameters.txt",
+   "pipette_tips.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill wells A1‑A8 with 100 µL water from reservoir A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    for i in range(1, 9):\n        well = plate[f\"A{i}\"]\n        pipette.aspirate(100, reservoir[\"A1\"])\n        pipette.dispense(100, well)\n    pipette.drop_tip()\n\n    # -----------------------------------------------------------------\n    # 9‑10: Add 100 µL red dye to well A1 and mix\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n\n    # -----------------------------------------------------------------\n    # 11‑24: Serial 1:2 dilutions across A1→A8, mixing after each transfer\n    # -----------------------------------------------------------------\n    for src_idx in range(1, 8):  # src A1‑A7\n        src_well = plate[f\"A{src_idx}\"]\n        dest_well = plate[f\"A{src_idx + 1}\"]\n        # Transfer 100 µL from source to destination\n        pipette.aspirate(100, src_well)\n        pipette.dispense(100, dest_well)\n        # Mix the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest_well)\n\n    # -----------------------------------------------------------------\n    # 25: Discard the final 100 µL from well A8 to waste\n    # -----------------------------------------------------------------\n    # VARSAYIM: waste is reservoir well A12 (last well of the 12‑well reservoir)\n    waste = reservoir[\"A12\"]\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, waste)\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 100.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Mixing 5 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A12 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 118 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "100 µL hacim bir pipet tipine sığıyor mu?",
+    "sorgu": "pipette maximum aspirate volume limit",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "100 µL hacim bir pipet tipine sığıyor mu?",
+    "sorgu": "pipette maximum aspirate volume limit",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "100 µL hacim bir pipet tipine sığıyor mu?",
+    "sorgu": "pipette maximum aspirate volume limit",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "100 µL hacim bir pipet tipine sığıyor mu?",
+    "sorgu": "pipette maximum aspirate volume limit",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill wells A1‑A8 with 100 µL water from reservoir A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    for i in range(1, 9):\n        well = plate[f\"A{i}\"]\n        pipette.aspirate(100, reservoir[\"A1\"])\n        pipette.dispense(100, well)\n    pipette.drop_tip()\n\n    # -----------------------------------------------------------------\n    # 9‑10: Add 100 µL red dye to well A1 and mix\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n\n    # -----------------------------------------------------------------\n    # 11‑24: Serial 1:2 dilutions across A1→A8, mixing after each transfer\n    # -----------------------------------------------------------------\n    for src_idx in range(1, 8):  # src A1‑A7\n        src_well = plate[f\"A{src_idx}\"]\n        dest_well = plate[f\"A{src_idx + 1}\"]\n        # Transfer 100 µL from source to destination\n        pipette.aspirate(100, src_well)\n        pipette.dispense(100, dest_well)\n        # Mix the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest_well)\n\n    # -----------------------------------------------------------------\n    # 25: Discard the final 100 µL from well A8 to waste\n    # -----------------------------------------------------------------\n    # VARSAYIM: waste is reservoir well A12 (last well of the 12‑well reservoir)\n    waste = reservoir[\"A12\"]\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, waste)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "100 µL hacim bir pipet tipine sığıyor mu?",
+    "sorgu": "pipette maximum aspirate volume limit",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill wells A1‑A8 with 100 µL water from reservoir A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    for i in range(1, 9):\n        well = plate[f\"A{i}\"]\n        pipette.aspirate(100, reservoir[\"A1\"])\n        pipette.dispense(100, well)\n    pipette.drop_tip()\n\n    # -----------------------------------------------------------------\n    # 9‑10: Add 100 µL red dye to well A1 and mix\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n\n    # -----------------------------------------------------------------\n    # 11‑24: Serial 1:2 dilutions across A1→A8, mixing after each transfer\n    # -----------------------------------------------------------------\n    for src_idx in range(1, 8):  # src A1‑A7\n        src_well = plate[f\"A{src_idx}\"]\n        dest_well = plate[f\"A{src_idx + 1}\"]\n        # Transfer 100 µL from source to destination\n        pipette.aspirate(100, src_well)\n        pipette.dispense(100, dest_well)\n        # Mix the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest_well)\n\n    # -----------------------------------------------------------------\n    # 25: Discard the final 100 µL from well A8 to waste\n    # -----------------------------------------------------------------\n    # VARSAYIM: waste is reservoir well A12 (last well of the 12‑well reservoir)\n    waste = reservoir[\"A12\"]\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, waste)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "100 µL hacim bir pipet tipine sığıyor mu?",
+    "sorgu": "pipette maximum aspirate volume limit",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill wells A1‑A8 with 100 µL water from reservoir A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    for i in range(1, 9):\n        well = plate[f\"A{i}\"]\n        pipette.aspirate(100, reservoir[\"A1\"])\n        pipette.dispense(100, well)\n    pipette.drop_tip()\n\n    # -----------------------------------------------------------------\n    # 9‑10: Add 100 µL red dye to well A1 and mix\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n\n    # -----------------------------------------------------------------\n    # 11‑24: Serial 1:2 dilutions across A1→A8, mixing after each transfer\n    # -----------------------------------------------------------------\n    for src_idx in range(1, 8):  # src A1‑A7\n        src_well = plate[f\"A{src_idx}\"]\n        dest_well = plate[f\"A{src_idx + 1}\"]\n        # Transfer 100 µL from source to destination\n        pipette.aspirate(100, src_well)\n        pipette.dispense(100, dest_well)\n        # Mix the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest_well)\n\n    # -----------------------------------------------------------------\n    # 25: Discard the final 100 µL from well A8 to waste\n    # -----------------------------------------------------------------\n    # VARSAYIM: waste is reservoir well A12 (last well of the 12‑well reservoir)\n    waste = reservoir[\"A12\"]\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, waste)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "100 µL hacim bir pipet tipine sığıyor mu?",
+    "sorgu": "pipette maximum aspirate volume limit",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -----------------------------------------------------------------\n    # 1‑8: Fill wells A1‑A8 with 100 µL water from reservoir A1\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    for i in range(1, 9):\n        well = plate[f\"A{i}\"]\n        pipette.aspirate(100, reservoir[\"A1\"])\n        pipette.dispense(100, well)\n    pipette.drop_tip()\n\n    # -----------------------------------------------------------------\n    # 9‑10: Add 100 µL red dye to well A1 and mix\n    # -----------------------------------------------------------------\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A2\"])\n    pipette.dispense(100, plate[\"A1\"])\n    pipette.mix(repetitions=5, volume=100, location=plate[\"A1\"])\n\n    # -----------------------------------------------------------------\n    # 11‑24: Serial 1:2 dilutions across A1→A8, mixing after each transfer\n    # -----------------------------------------------------------------\n    for src_idx in range(1, 8):  # src A1‑A7\n        src_well = plate[f\"A{src_idx}\"]\n        dest_well = plate[f\"A{src_idx + 1}\"]\n        # Transfer 100 µL from source to destination\n        pipette.aspirate(100, src_well)\n        pipette.dispense(100, dest_well)\n        # Mix the destination well\n        pipette.mix(repetitions=5, volume=100, location=dest_well)\n\n    # -----------------------------------------------------------------\n    # 25: Discard the final 100 µL from well A8 to waste\n    # -----------------------------------------------------------------\n    # VARSAYIM: waste is reservoir well A12 (last well of the 12‑well reservoir)\n    waste = reservoir[\"A12\"]\n    pipette.aspirate(100, plate[\"A8\"])\n    pipette.dispense(100, waste)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "100 µL hacim bir pipet tipine sığıyor mu?",
+    "sorgu": "pipette maximum aspirate volume limit",
+    "dosyalar": [
+     "parameters.txt",
+     "pipette_tips.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

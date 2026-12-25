@@ -1,0 +1,373 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T1",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-23T21:59:46+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 2,
+ "llm_istek": 4,
+ "sure_s": 4.4,
+ "tekrar": 1,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu 50 µL hacim seçilen pipet için uygun mu?",
+  "sorgu": "Does the 50 µL transfer fit within the pipette's volume range and which command should be used?",
+  "dosyalar": [
+   "liquids.txt",
+   "parameters.txt",
+   "order_operations.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[order_operations.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]  # su\n    for well_name in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.aspirate(volume=50, location=source)\n        pipette.dispense(volume=50, location=plate[well_name])\n        # Optional: blow out to ensure full dispense\n        pipette.blow_out()\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B4 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B5 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B6 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B7 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B8 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 26 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu 50 µL hacim seçilen pipet için uygun mu?",
+    "sorgu": "Does the 50 µL transfer fit within the pipette's volume range and which command should be used?",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu 50 µL hacim seçilen pipet için uygun mu?",
+    "sorgu": "Does the 50 µL transfer fit within the pipette's volume range and which command should be used?",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu 50 µL hacim seçilen pipet için uygun mu?",
+    "sorgu": "Does the 50 µL transfer fit within the pipette's volume range and which command should be used?",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu 50 µL hacim seçilen pipet için uygun mu?",
+    "sorgu": "Does the 50 µL transfer fit within the pipette's volume range and which command should be used?",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]  # su\n    for well_name in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.aspirate(volume=50, location=source)\n        pipette.dispense(volume=50, location=plate[well_name])\n        # Optional: blow out to ensure full dispense\n        pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu 50 µL hacim seçilen pipet için uygun mu?",
+    "sorgu": "Does the 50 µL transfer fit within the pipette's volume range and which command should be used?",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]  # su\n    for well_name in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.aspirate(volume=50, location=source)\n        pipette.dispense(volume=50, location=plate[well_name])\n        # Optional: blow out to ensure full dispense\n        pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu 50 µL hacim seçilen pipet için uygun mu?",
+    "sorgu": "Does the 50 µL transfer fit within the pipette's volume range and which command should be used?",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]  # su\n    for well_name in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.aspirate(volume=50, location=source)\n        pipette.dispense(volume=50, location=plate[well_name])\n        # Optional: blow out to ensure full dispense\n        pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu 50 µL hacim seçilen pipet için uygun mu?",
+    "sorgu": "Does the 50 µL transfer fit within the pipette's volume range and which command should be used?",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Transfer 50 µL water from reservoir A1 to plate wells B1‑B8\n    pipette.pick_up_tip()\n    source = reservoir[\"A1\"]  # su\n    for well_name in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.aspirate(volume=50, location=source)\n        pipette.dispense(volume=50, location=plate[well_name])\n        # Optional: blow out to ensure full dispense\n        pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu 50 µL hacim seçilen pipet için uygun mu?",
+    "sorgu": "Does the 50 µL transfer fit within the pipette's volume range and which command should be used?",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

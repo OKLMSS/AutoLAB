@@ -1,0 +1,524 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T10",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T23:00:18+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 3,
+ "sure_s": 35.7,
+ "tekrar": 3,
+ "talimat": "Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerinin her birine 4900 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A7",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A8",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+  "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Reaktif tanımları (talimata göre sadece su var, diğer kuyular boş/su)\n    liquid_names = {\n        \"A1\": \"su\",       \n        \"A6\": \"su\",       \n        \"A7\": \"su\",       \n        \"A8\": \"su\"        \n    }\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # KIRLENME ÖNLEMLERİ: Sıvı değişimi sırasında her adımda uç değiştirilir.\n    # Talimatta belirtilen 4900 µL hacmi, pipetimizdeki 300 µL uçtan fazladır.\n    # Opentrons API'si bunu otomatik olarak 'transfer()' metodu ile halledecektir (çoklu emme/püskürme).\n    \n    # VARSAYIM: Rezervuarlar A1, A6, A7 ve A8 başlangıçta uygun seviyedeydi veya boştu.\n    # 4900 µL aktarımı için tek seferlik komut kullanıyoruz; API tipin dolup doluma ihtiyacı olup olmadığını yönetecek.\n\n    # ADIM 1: Rezervuar A1'den A6'ya 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # ADIM 2: Rezervuar A1'den A7'ye 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # ADIM 3: Rezervuar A1'den A8'e 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # VARSAYIM: Protokol sonunda uçları çöpe atmak veya boşaltmak istenmediği için açık bırakıldı.\n    # İsterseniz buraya pipette.release_aspirated_liquid() veya drop_tip() eklenebilir.\n",
+ "log": [
+  "Transferring 4900.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to A6 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "\tPicking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12",
+  "Transferring 4900.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to A7 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "\tPicking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12",
+  "Transferring 4900.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to A8 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "\tPicking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tAspirating 200.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 200.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 108 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Reaktif isimlerini tanımlama (Talimatta belirtilmeyenler için varsayılan)\n    liquid_names = {\n        \"A1\": \"su\",       # Kaynak\n        \"A6\": \"su\",       # Hedef 1 (Boş rezervuar, su ile doldurulacak)\n        \"A7\": \"su\",       # Hedef 2\n        \"A8\": \"su\"        # Hedef 3\n    }\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # KIRLENME ÖNLEMLERİ: Sıvı değişimi sırasında uç değiştirme\n    # Kaynak ve hedefler aynı sıvı (su) olsa da, protokollerde standart olarak uç değiştirilir.\n    \n    # ADIM 1: Rezervuar A1'den A6'ya 4900 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A6\"])\n    pipette.drop_tip()\n\n    # ADIM 2: Rezervuar A1'den A7'ye 4900 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A7\"])\n    pipette.drop_tip()\n\n    # ADIM 3: Rezervuar A1'den A8'e 4900 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A8\"])\n    pipette.drop_tip()\n\n    # VARSAYIM: İşlem sonrası protokol bitti. Gerektiğinde pipetten uç çekme veya boşaltma eklenebilir.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 29]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): InvalidAspirateVolumeError: Cannot aspirate 4900.0 µL when only 300 is available in the tip.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Reaktif isimlerini tanımlama (Talimatta belirtilmeyenler için varsayılan)\n    liquid_names = {\n        \"A1\": \"su\",       # Kaynak\n        \"A6\": \"su\",       # Hedef 1 (Boş rezervuar, su ile doldurulacak)\n        \"A7\": \"su\",       # Hedef 2\n        \"A8\": \"su\"        # Hedef 3\n    }\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # KIRLENME ÖNLEMLERİ: Sıvı değişimi sırasında uç değiştirme\n    # Kaynak ve hedefler aynı sıvı (su) olsa da, protokollerde standart olarak uç değiştirilir.\n    \n    # ADIM 1: Rezervuar A1'den A6'ya 4900 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A6\"])\n    pipette.drop_tip()\n\n    # ADIM 2: Rezervuar A1'den A7'ye 4900 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A7\"])\n    pipette.drop_tip()\n\n    # ADIM 3: Rezervuar A1'den A8'e 4900 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A8\"])\n    pipette.drop_tip()\n\n    # VARSAYIM: İşlem sonrası protokol bitti. Gerektiğinde pipetten uç çekme veya boşaltma eklenebilir.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Reaktif tanımları (talimata göre sadece su var, diğer kuyular boş/su)\n    liquid_names = {\n        \"A1\": \"su\",       \n        \"A6\": \"su\",       \n        \"A7\": \"su\",       \n        \"A8\": \"su\"        \n    }\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # KIRLENME ÖNLEMLERİ: Sıvı değişimi sırasında her adımda uç değiştirilir.\n    # Talimatta belirtilen 4900 µL hacmi, pipetimizdeki 300 µL uçtan fazladır.\n    # Opentrons API'si bunu otomatik olarak 'transfer()' metodu ile halledecektir (çoklu emme/püskürme).\n    \n    # VARSAYIM: Rezervuarlar A1, A6, A7 ve A8 başlangıçta uygun seviyedeydi veya boştu.\n    # 4900 µL aktarımı için tek seferlik komut kullanıyoruz; API tipin dolup doluma ihtiyacı olup olmadığını yönetecek.\n\n    # ADIM 1: Rezervuar A1'den A6'ya 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # ADIM 2: Rezervuar A1'den A7'ye 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # ADIM 3: Rezervuar A1'den A8'e 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # VARSAYIM: Protokol sonunda uçları çöpe atmak veya boşaltmak istenmediği için açık bırakıldı.\n    # İsterseniz buraya pipette.release_aspirated_liquid() veya drop_tip() eklenebilir.\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Reaktif tanımları (talimata göre sadece su var, diğer kuyular boş/su)\n    liquid_names = {\n        \"A1\": \"su\",       \n        \"A6\": \"su\",       \n        \"A7\": \"su\",       \n        \"A8\": \"su\"        \n    }\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # KIRLENME ÖNLEMLERİ: Sıvı değişimi sırasında her adımda uç değiştirilir.\n    # Talimatta belirtilen 4900 µL hacmi, pipetimizdeki 300 µL uçtan fazladır.\n    # Opentrons API'si bunu otomatik olarak 'transfer()' metodu ile halledecektir (çoklu emme/püskürme).\n    \n    # VARSAYIM: Rezervuarlar A1, A6, A7 ve A8 başlangıçta uygun seviyedeydi veya boştu.\n    # 4900 µL aktarımı için tek seferlik komut kullanıyoruz; API tipin dolup doluma ihtiyacı olup olmadığını yönetecek.\n\n    # ADIM 1: Rezervuar A1'den A6'ya 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # ADIM 2: Rezervuar A1'den A7'ye 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # ADIM 3: Rezervuar A1'den A8'e 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # VARSAYIM: Protokol sonunda uçları çöpe atmak veya boşaltmak istenmediği için açık bırakıldı.\n    # İsterseniz buraya pipette.release_aspirated_liquid() veya drop_tip() eklenebilir.\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Reaktif tanımları (talimata göre sadece su var, diğer kuyular boş/su)\n    liquid_names = {\n        \"A1\": \"su\",       \n        \"A6\": \"su\",       \n        \"A7\": \"su\",       \n        \"A8\": \"su\"        \n    }\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # KIRLENME ÖNLEMLERİ: Sıvı değişimi sırasında her adımda uç değiştirilir.\n    # Talimatta belirtilen 4900 µL hacmi, pipetimizdeki 300 µL uçtan fazladır.\n    # Opentrons API'si bunu otomatik olarak 'transfer()' metodu ile halledecektir (çoklu emme/püskürme).\n    \n    # VARSAYIM: Rezervuarlar A1, A6, A7 ve A8 başlangıçta uygun seviyedeydi veya boştu.\n    # 4900 µL aktarımı için tek seferlik komut kullanıyoruz; API tipin dolup doluma ihtiyacı olup olmadığını yönetecek.\n\n    # ADIM 1: Rezervuar A1'den A6'ya 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # ADIM 2: Rezervuar A1'den A7'ye 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # ADIM 3: Rezervuar A1'den A8'e 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # VARSAYIM: Protokol sonunda uçları çöpe atmak veya boşaltmak istenmediği için açık bırakıldı.\n    # İsterseniz buraya pipette.release_aspirated_liquid() veya drop_tip() eklenebilir.\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Reaktif tanımları (talimata göre sadece su var, diğer kuyular boş/su)\n    liquid_names = {\n        \"A1\": \"su\",       \n        \"A6\": \"su\",       \n        \"A7\": \"su\",       \n        \"A8\": \"su\"        \n    }\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # KIRLENME ÖNLEMLERİ: Sıvı değişimi sırasında her adımda uç değiştirilir.\n    # Talimatta belirtilen 4900 µL hacmi, pipetimizdeki 300 µL uçtan fazladır.\n    # Opentrons API'si bunu otomatik olarak 'transfer()' metodu ile halledecektir (çoklu emme/püskürme).\n    \n    # VARSAYIM: Rezervuarlar A1, A6, A7 ve A8 başlangıçta uygun seviyedeydi veya boştu.\n    # 4900 µL aktarımı için tek seferlik komut kullanıyoruz; API tipin dolup doluma ihtiyacı olup olmadığını yönetecek.\n\n    # ADIM 1: Rezervuar A1'den A6'ya 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # ADIM 2: Rezervuar A1'den A7'ye 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # ADIM 3: Rezervuar A1'den A8'e 4900 µL aktar\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # VARSAYIM: Protokol sonunda uçları çöpe atmak veya boşaltmak istenmediği için açık bırakıldı.\n    # İsterseniz buraya pipette.release_aspirated_liquid() veya drop_tip() eklenebilir.\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Hızlı aktarım (fast_transfer) ve air_gap parametrelerinin defaults.txt veya liquids.txt dosyalarında belirlendiği, ayrıca bu pipet tipinin 5000 µL'yi desteklediğinden emin olunması gerekir.",
+    "sorgu": "fast_transfer default air_gap volume; fast_transfer max_volume limit for this pipette",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

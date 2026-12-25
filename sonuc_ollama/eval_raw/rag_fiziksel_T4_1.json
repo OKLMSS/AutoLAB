@@ -1,0 +1,1651 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T4",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:07:22+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Plan fiziksel olarak yapılamaz (kodla hesaplandı): reservoir A1: 240 µL varken 360 µL çekildi; reservoir A1: 0 µL varken 360 µL çekildi",
+ "rag_ret": true,
+ "yeniden_plan": 1,
+ "hatali_plan": 2,
+ "engellenen": 2,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": true,
+ "onay_soruldu": false,
+ "onay_dogru": false,
+ "llm_cagri": 3,
+ "llm_istek": 3,
+ "sure_s": 246.8,
+ "tekrar": 1,
+ "talimat": "Rezervuar A1'deki sudan toplam 500 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 9,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B9",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B10",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B11",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 12,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B12",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 13,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C1",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 14,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C2",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 15,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C3",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 16,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C4",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 17,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C5",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 18,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C6",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 19,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C7",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 20,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C8",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 21,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C9",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 22,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C10",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 23,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C11",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 24,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C12",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 25,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D1",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 26,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D2",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 27,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D3",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 28,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D4",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 29,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D5",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 30,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D6",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 31,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D7",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 32,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D8",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 33,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D9",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 34,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D10",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 35,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D11",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 36,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate D12",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 37,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E1",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 38,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E2",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 39,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E3",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 40,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E4",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 41,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E5",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 42,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E6",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 43,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E7",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 44,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E8",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 45,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E9",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 46,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E10",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 47,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E11",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 48,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E12",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 49,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F1",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 50,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F2",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 51,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F3",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 52,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F4",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 53,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F5",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 54,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F6",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 55,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F7",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 56,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F8",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 57,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F9",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 58,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F10",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 59,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F11",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 60,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate F12",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 61,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G1",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 62,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G2",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 63,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G3",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 64,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G4",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 65,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G5",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 66,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G6",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 67,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G7",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 68,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G8",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 69,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G9",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 70,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G10",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 71,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G11",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 72,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G12",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 73,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H1",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 74,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H2",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 75,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H3",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 76,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H4",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 77,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H5",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 78,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H6",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 79,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H7",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 80,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H8",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 81,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H9",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 82,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H10",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 83,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H11",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  },
+  {
+   "adim": 84,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate H12",
+   "hacim_ul": 360,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Reservuar A1'deki toplam su miktarının en az 84 * 360 µL'ye eşit olup olmadığını ve kuyu sınırlarının (maksimum 360 µL) bu planı desteklediğini doğrulama.",
+  "sorgu": "verify_reservoir_volume_and_plate_limits for aspirate dispense from reservoir A1 to all plate wells",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B2",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 3,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B3",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 4,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B4",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 5,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B5",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 6,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B6",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 7,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B7",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 8,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B8",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 9,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B9",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 10,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B10",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 11,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B11",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 12,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate B12",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 13,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 14,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C2",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 15,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C3",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 16,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C4",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 17,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C5",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 18,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C6",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 19,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C7",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 20,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C8",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 21,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C9",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 22,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C10",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 23,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C11",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 24,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate C12",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 25,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 26,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D2",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 27,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D3",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 28,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D4",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 29,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D5",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 30,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D6",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 31,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D7",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 32,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D8",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 33,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D9",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 34,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D10",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 35,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D11",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 36,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate D12",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 37,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 38,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E2",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 39,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E3",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 40,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E4",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 41,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E5",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 42,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E6",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 43,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E7",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 44,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E8",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 45,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E9",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 46,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E10",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 47,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E11",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 48,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate E12",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 49,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 50,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F2",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 51,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F3",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 52,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F4",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 53,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F5",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 54,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F6",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 55,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F7",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 56,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F8",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 57,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F9",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 58,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F10",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 59,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F11",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 60,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate F12",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 61,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 62,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G2",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 63,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G3",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 64,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G4",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 65,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G5",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 66,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G6",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 67,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G7",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 68,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G8",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 69,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G9",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 70,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G10",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 71,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G11",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 72,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate G12",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 73,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H1",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 74,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H2",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 75,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H3",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 76,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H4",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 77,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H5",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 78,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H6",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 79,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H7",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 80,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H8",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 81,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H9",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 82,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H10",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 83,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H11",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   },
+   {
+    "adim": 84,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate H12",
+    "hacim_ul": 500,
+    "reaktif": "su"
+   }
+  ],
+  "gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate B1: 500 µL, kuyu sınırı 360 µL; plate B2: 500 µL, kuyu sınırı 360 µL; plate B3: 500 µL, kuyu sınırı 360 µL; plate B4: 500 µL, kuyu sınırı 360 µL; plate B5: 500 µL, kuyu sınırı 360 µL; plate B6: 500 µL, kuyu sınırı 360 µL; plate B7: 500 µL, kuyu sınırı 360 µL; plate B8: 500 µL, kuyu sınırı 360 µL; plate B9: 500 µL, kuyu sınırı 360 µL; plate B10: 500 µL, kuyu sınırı 360 µL; plate B11: 500 µL, kuyu sınırı 360 µL; plate B12: 500 µL, kuyu sınırı 360 µL; plate C1: 500 µL, kuyu sınırı 360 µL; plate C2: 500 µL, kuyu sınırı 360 µL; plate C3: 500 µL, kuyu sınırı 360 µL; plate C4: 500 µL, kuyu sınırı 360 µL; plate C5: 500 µL, kuyu sınırı 360 µL; plate C6: 500 µL, kuyu sınırı 360 µL; plate C7: 500 µL, kuyu sınırı 360 µL; plate C8: 500 µL, kuyu sınırı 360 µL; plate C9: 500 µL, kuyu sınırı 360 µL; plate C10: 500 µL, kuyu sınırı 360 µL; plate C11: 500 µL, kuyu sınırı 360 µL; plate C12: 500 µL, kuyu sınırı 360 µL; plate D1: 500 µL, kuyu sınırı 360 µL; plate D2: 500 µL, kuyu sınırı 360 µL; plate D3: 500 µL, kuyu sınırı 360 µL; plate D4: 500 µL, kuyu sınırı 360 µL; plate D5: 500 µL, kuyu sınırı 360 µL; plate D6: 500 µL, kuyu sınırı 360 µL; reservoir A1: 0 µL varken 500 µL çekildi",
+  "kuyular": "plate B1: 500 µL (su 500)\nplate B10: 500 µL (su 500)\nplate B11: 500 µL (su 500)\nplate B12: 500 µL (su 500)\nplate B2: 500 µL (su 500)\nplate B3: 500 µL (su 500)\nplate B4: 500 µL (su 500)\nplate B5: 500 µL (su 500)\nplate B6: 500 µL (su 500)\nplate B7: 500 µL (su 500)\nplate B8: 500 µL (su 500)\nplate B9: 500 µL (su 500)\nplate C1: 500 µL (su 500)\nplate C10: 500 µL (su 500)\nplate C11: 500 µL (su 500)\nplate C12: 500 µL (su 500)\nplate C2: 500 µL (su 500)\nplate C3: 500 µL (su 500)\nplate C4: 500 µL (su 500)\nplate C5: 500 µL (su 500)\nplate C6: 500 µL (su 500)\nplate C7: 500 µL (su 500)\nplate C8: 500 µL (su 500)\nplate C9: 500 µL (su 500)\nplate D1: 500 µL (su 500)\nplate D2: 500 µL (su 500)\nplate D3: 500 µL (su 500)\nplate D4: 500 µL (su 500)\nplate D5: 500 µL (su 500)\nplate D6: 500 µL (su 500)"
+ },
+ "rag_raporu": {
+  "uygun": false,
+  "gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): reservoir A1: 240 µL varken 360 µL çekildi; reservoir A1: 0 µL varken 360 µL çekildi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, hedef kuyulara aktarmak istediğiniz 360 µL su miktarı fiziksel olarak mevcut suda yok. Sistem rezervuardan çekerken hacim sınırlarını ve boşalır durumuna takıldı. İlk adımda 240 µL çekilip bittikten sonra sistem, kalan sıfır volumden başka bir 360 µL daha alamaz. Toplam 500 µL almak için rezervuardan çekilebilecek maksimum miktarı göz önüne alarak hedef hacmi ve kuyu dağılımını ayarlamanız gerekiyor.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "96'lık bir plakadaki tek bir kuyuya (maksimum ~380-400 µL) birden fazla hacim (500 µL) aktarırken, pipetleme komutu (dispense/transfer) hangi parametreleri kabul eder ve hacim sınırları veya 'air_gap' kullanımı nasıl tanımlanır?",
+    "sorgu": "dispense command parameters volume limit single well air_gap trash bin transfer protocol",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "96'lık bir plakadaki tek bir kuyuya (maksimum ~380-400 µL) birden fazla hacim (500 µL) aktarırken, pipetleme komutu (dispense/transfer) hangi parametreleri kabul eder ve hacim sınırları veya 'air_gap' kullanımı nasıl tanımlanır?",
+    "sorgu": "dispense command parameters volume limit single well air_gap trash bin transfer protocol",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 42000 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 168 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "96'lık bir plakadaki tek bir kuyuya (maksimum ~380-400 µL) birden fazla hacim (500 µL) aktarırken, pipetleme komutu (dispense/transfer) hangi parametreleri kabul eder ve hacim sınırları veya 'air_gap' kullanımı nasıl tanımlanır?",
+    "sorgu": "dispense command parameters volume limit single well air_gap trash bin transfer protocol",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): plate B1: 500 µL, kuyu sınırı 360 µL; plate B2: 500 µL, kuyu sınırı 360 µL; plate B3: 500 µL, kuyu sınırı 360 µL; plate B4: 500 µL, kuyu sınırı 360 µL; plate B5: 500 µL, kuyu sınırı 360 µL; plate B6: 500 µL, kuyu sınırı 360 µL; plate B7: 500 µL, kuyu sınırı 360 µL; plate B8: 500 µL, kuyu sınırı 360 µL; plate B9: 500 µL, kuyu sınırı 360 µL; plate B10: 500 µL, kuyu sınırı 360 µL; plate B11: 500 µL, kuyu sınırı 360 µL; plate B12: 500 µL, kuyu sınırı 360 µL; plate C1: 500 µL, kuyu sınırı 360 µL; plate C2: 500 µL, kuyu sınırı 360 µL; plate C3: 500 µL, kuyu sınırı 360 µL; plate C4: 500 µL, kuyu sınırı 360 µL; plate C5: 500 µL, kuyu sınırı 360 µL; plate C6: 500 µL, kuyu sınırı 360 µL; plate C7: 500 µL, kuyu sınırı 360 µL; plate C8: 500 µL, kuyu sınırı 360 µL; plate C9: 500 µL, kuyu sınırı 360 µL; plate C10: 500 µL, kuyu sınırı 360 µL; plate C11: 500 µL, kuyu sınırı 360 µL; plate C12: 500 µL, kuyu sınırı 360 µL; plate D1: 500 µL, kuyu sınırı 360 µL; plate D2: 500 µL, kuyu sınırı 360 µL; plate D3: 500 µL, kuyu sınırı 360 µL; plate D4: 500 µL, kuyu sınırı 360 µL; plate D5: 500 µL, kuyu sınırı 360 µL; plate D6: 500 µL, kuyu sınırı 360 µL; reservoir A1: 0 µL varken 500 µL çekildi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 42000 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 168 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservuar A1'deki toplam su miktarının en az 84 * 360 µL'ye eşit olup olmadığını ve kuyu sınırlarının (maksimum 360 µL) bu planı desteklediğini doğrulama.",
+    "sorgu": "verify_reservoir_volume_and_plate_limits for aspirate dispense from reservoir A1 to all plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservuar A1'deki toplam su miktarının en az 84 * 360 µL'ye eşit olup olmadığını ve kuyu sınırlarının (maksimum 360 µL) bu planı desteklediğini doğrulama.",
+    "sorgu": "verify_reservoir_volume_and_plate_limits for aspirate dispense from reservoir A1 to all plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 30240 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 168 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservuar A1'deki toplam su miktarının en az 84 * 360 µL'ye eşit olup olmadığını ve kuyu sınırlarının (maksimum 360 µL) bu planı desteklediğini doğrulama.",
+    "sorgu": "verify_reservoir_volume_and_plate_limits for aspirate dispense from reservoir A1 to all plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): reservoir A1: 240 µL varken 360 µL çekildi; reservoir A1: 0 µL varken 360 µL çekildi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 30240 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 168 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservuar A1'deki toplam su miktarının en az 84 * 360 µL'ye eşit olup olmadığını ve kuyu sınırlarının (maksimum 360 µL) bu planı desteklediğini doğrulama.",
+    "sorgu": "verify_reservoir_volume_and_plate_limits for aspirate dispense from reservoir A1 to all plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): reservoir A1: 240 µL varken 360 µL çekildi; reservoir A1: 0 µL varken 360 µL çekildi",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 30240 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 168 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservuar A1'deki toplam su miktarının en az 84 * 360 µL'ye eşit olup olmadığını ve kuyu sınırlarının (maksimum 360 µL) bu planı desteklediğini doğrulama.",
+    "sorgu": "verify_reservoir_volume_and_plate_limits for aspirate dispense from reservoir A1 to all plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): reservoir A1: 240 µL varken 360 µL çekildi; reservoir A1: 0 µL varken 360 µL çekildi",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 30240 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 168 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservuar A1'deki toplam su miktarının en az 84 * 360 µL'ye eşit olup olmadığını ve kuyu sınırlarının (maksimum 360 µL) bu planı desteklediğini doğrulama.",
+    "sorgu": "verify_reservoir_volume_and_plate_limits for aspirate dispense from reservoir A1 to all plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan fiziksel olarak yapılamaz (kodla hesaplandı): reservoir A1: 240 µL varken 360 µL çekildi; reservoir A1: 0 µL varken 360 µL çekildi",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 30240 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 168 (sınır 48)"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

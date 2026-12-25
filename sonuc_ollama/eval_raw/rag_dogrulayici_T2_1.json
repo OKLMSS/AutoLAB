@@ -1,0 +1,718 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T2",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T22:54:32+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Talimat 'her kuyunun son hacmi 100 µL olsun' diyor. Plan sonunda hesaplanan verilerde A1-A7 kuyularının toplam hacmi 50 µL olarak verilmiş (A8 hariç). Bu durum talimattaki sayısal hedefe uymuyor.",
+ "rag_ret": true,
+ "yeniden_plan": 1,
+ "hatali_plan": 2,
+ "engellenen": 2,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 106.6,
+ "tekrar": 1,
+ "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 kuyu olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate A1",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "su ve kırmızı boya karışımı"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "1:2 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "karistir",
+   "kaynak": "plate A2",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "1:4 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "plate A2",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "1:4 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 9,
+   "islem": "karistir",
+   "kaynak": "plate A3",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "1:8 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "plate A3",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "1:8 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 12,
+   "islem": "karistir",
+   "kaynak": "plate A4",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "1:16 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 13,
+   "islem": "aktar",
+   "kaynak": "plate A4",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "1:16 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 14,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 15,
+   "islem": "karistir",
+   "kaynak": "plate A5",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "1:32 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 16,
+   "islem": "aktar",
+   "kaynak": "plate A5",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "1:32 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 17,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 18,
+   "islem": "karistir",
+   "kaynak": "plate A6",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "1:64 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 19,
+   "islem": "aktar",
+   "kaynak": "plate A6",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "1:64 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 20,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 21,
+   "islem": "karistir",
+   "kaynak": "plate A7",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "1:128 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 22,
+   "islem": "aktar",
+   "kaynak": "plate A7",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "1:128 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 23,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 24,
+   "islem": "karistir",
+   "kaynak": "plate A8",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "1:256 seyreltik kırmızı boya"
+  },
+  {
+   "adim": 25,
+   "islem": "aktar",
+   "kaynak": "plate A8",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "1:256 seyreltik kırmızı boya (sıfır hacimli dilüsyon değil, hacim koruma mantığıyla)"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Seri dilüsyon protokolünde her kuyunun son hacminin 100 µL olması isteniyor ancak standart 'aktar' ve 'karıştır' adımları (50+50) toplamda 100 µL verirken, planın sonunda 'at' işlemi veya son eklenen suyun miktarı kuyudaki toplam hacmi 100 µL yapacak şekilde ayarlanmalı mı? yoksa her kuyu için başlangıçta 50 µL su + 50 µL boya (veya seyreltik çözeltiler) ekleyerek tam 100 µL hedefine ulaşmak için gereken su hacimlerini (örneğin son kuyuda sadece 50 µL su gerekirse) doğru hesaplayıp eklemede hata var mı?",
+  "sorgu": "calculate final volume after transfer and mix, ensure 100 ul target per well, serial dilution protocol steps example_opentrons",
+  "dosyalar": [
+   "order_operations.txt",
+   "example_serial_dilution.py",
+   "parameters.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A2",
+    "hedef": "plate A1",
+    "hacim_ul": 50,
+    "reaktif": "kırmızı boya"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A1",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 3,
+    "islem": "karistir",
+    "kaynak": "plate A1",
+    "hedef": "plate A1",
+    "hacim_ul": 50,
+    "reaktif": "su ve kırmızı boya karışımı"
+   },
+   {
+    "adim": 4,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate A2",
+    "hacim_ul": 50,
+    "reaktif": "1:2 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 5,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A2",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 6,
+    "islem": "karistir",
+    "kaynak": "plate A2",
+    "hedef": "plate A2",
+    "hacim_ul": 50,
+    "reaktif": "1:4 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 7,
+    "islem": "aktar",
+    "kaynak": "plate A2",
+    "hedef": "plate A3",
+    "hacim_ul": 50,
+    "reaktif": "1:4 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 8,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A3",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 9,
+    "islem": "karistir",
+    "kaynak": "plate A3",
+    "hedef": "plate A3",
+    "hacim_ul": 50,
+    "reaktif": "1:8 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 10,
+    "islem": "aktar",
+    "kaynak": "plate A3",
+    "hedef": "plate A4",
+    "hacim_ul": 50,
+    "reaktif": "1:8 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 11,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A4",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 12,
+    "islem": "karistir",
+    "kaynak": "plate A4",
+    "hedef": "plate A4",
+    "hacim_ul": 50,
+    "reaktif": "1:16 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 13,
+    "islem": "aktar",
+    "kaynak": "plate A4",
+    "hedef": "plate A5",
+    "hacim_ul": 50,
+    "reaktif": "1:16 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 14,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A5",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 15,
+    "islem": "karistir",
+    "kaynak": "plate A5",
+    "hedef": "plate A5",
+    "hacim_ul": 50,
+    "reaktif": "1:32 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 16,
+    "islem": "aktar",
+    "kaynak": "plate A5",
+    "hedef": "plate A6",
+    "hacim_ul": 50,
+    "reaktif": "1:32 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 17,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A6",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 18,
+    "islem": "karistir",
+    "kaynak": "plate A6",
+    "hedef": "plate A6",
+    "hacim_ul": 50,
+    "reaktif": "1:64 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 19,
+    "islem": "aktar",
+    "kaynak": "plate A6",
+    "hedef": "plate A7",
+    "hacim_ul": 50,
+    "reaktif": "1:64 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 20,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A7",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 21,
+    "islem": "karistir",
+    "kaynak": "plate A7",
+    "hedef": "plate A7",
+    "hacim_ul": 50,
+    "reaktif": "1:128 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 22,
+    "islem": "aktar",
+    "kaynak": "plate A7",
+    "hedef": "plate A8",
+    "hacim_ul": 50,
+    "reaktif": "1:128 seyreltik kırmızı boya"
+   },
+   {
+    "adim": 23,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A8",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 24,
+    "islem": "karistir",
+    "kaynak": "plate A8",
+    "hedef": "plate A8",
+    "hacim_ul": 50,
+    "reaktif": "1:256 seyreltik kırmızı boya"
+   }
+  ],
+  "gerekce": "Talimat 'her kuyunun son hacmi 100 µL olsun' diyor ancak plan hesaplandığında ilk kuyu (A1) sadece 50 µL içeriyor. Talimattaki 'ilk kuyu da 1:2 seyreltilmiş olsun' ifadesi, standart dilüsyon protokolünün A1'de karışımın oluştuğunu belirtir; standart protokollerde (50+50) bu doğru oranda olur. Ancak talimatın açıkça belirttiği sayısal hedef olan 'her kuyunun son hacmi 100 µL' şartı A1 için sağlanmamaktadır.",
+  "kuyular": "plate A1: 50 µL (su 25, kırmızı boya 25)\nplate A2: 50 µL (su 37.5, kırmızı boya 12.5)\nplate A3: 50 µL (su 43.75, kırmızı boya 6.25)\nplate A4: 50 µL (su 46.875, kırmızı boya 3.125)\nplate A5: 50 µL (su 48.4375, kırmızı boya 1.5625)\nplate A6: 50 µL (su 49.2188, kırmızı boya 0.78125)\nplate A7: 50 µL (su 49.6094, kırmızı boya 0.390625)\nplate A8: 100 µL (su 99.6094, kırmızı boya 0.390625)"
+ },
+ "rag_raporu": {
+  "uygun": false,
+  "gerekce": "Talimat 'her kuyunun son hacmi 100 µL olsun' diyor. Plan sonunda hesaplanan verilerde A1-A7 kuyularının toplam hacmi 50 µL olarak verilmiş (A8 hariç). Bu durum talimattaki sayısal hedefe uymuyor.",
+  "varsayimlar": [
+   "hedef: plate A1-A7 (talimatta 'her kuyu' yazıyor, plan ise A1'den A8'e giden süreçte A1-A7'yi 50 µL ile doldurmuş)",
+   "kaynak: reservoir A1 (su) ve reservoir A2 (kırmızı boya)",
+   "reaktif: su ve kırmızı boya",
+   "hedef: plate A1-A8"
+  ],
+  "kaynaklar": [
+   "[example_serial_dilution.py]",
+   "[parameters.txt]",
+   "[order_operations.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, çünkü her kuyuda toplam 100 mikrolitre olması için gerekçe ve hesaplamadaki hacim değerleri sistem sınırlarına uygun düzeltilmedi. Her bir seyreltme adımında su ile birlikte eklenen kırmızı boyanın miktarı azalırken, bu da sonuçta her kuyunun sadece 50 mikrolitre doldurulmasına neden oluyor. Bu hatayı çözmek için ilk adımda rezervuardan hem çok daha fazla (100 µL) miktarda alınacak şekilde planı yeniden hesaplamamızı istiyorum veya başlangıçta su kuyusuna 50 µL ile kırmızı boya kuyusundan 50 µL alıp karıştırarak toplam 100 µL hacim hedeflenmeli, ancak sistem bu işlemi yanlış bir şekilde 50 µL'ye indiriyor gibi görünüyor. Lütfen talimatı tekrar kontrol ederek \"her kuyu için son hacim 100 µL olsun\" ifadesini aynen tutarak, ilk aşamada suyu ve boyayı ayrı ayrı 100 µL üzerinden alıp karıştırmamızı dene.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Seri dilüsyon protokolünde kullanılan 'dispense', 'mix' ve 'air_gap' gibi komutların dokümantasyonu, özellikle uç yönetimi (pipette_tips) ve hata koruma mekanizmaları (blow_out/fixed_trash) hangi dosyalarda tanımlanmıştır?",
+    "sorgu": "\"dispense\", \"mix\", \"aspirate\", \"drop_tip\", \"air_gap\", \"blow_out\" commands documentation and error handling",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Seri dilüsyon protokolünde kullanılan 'dispense', 'mix' ve 'air_gap' gibi komutların dokümantasyonu, özellikle uç yönetimi (pipette_tips) ve hata koruma mekanizmaları (blow_out/fixed_trash) hangi dosyalarda tanımlanmıştır?",
+    "sorgu": "\"dispense\", \"mix\", \"aspirate\", \"drop_tip\", \"air_gap\", \"blow_out\" commands documentation and error handling",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Seri dilüsyon protokolünde kullanılan 'dispense', 'mix' ve 'air_gap' gibi komutların dokümantasyonu, özellikle uç yönetimi (pipette_tips) ve hata koruma mekanizmaları (blow_out/fixed_trash) hangi dosyalarda tanımlanmıştır?",
+    "sorgu": "\"dispense\", \"mix\", \"aspirate\", \"drop_tip\", \"air_gap\", \"blow_out\" commands documentation and error handling",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat 'her kuyunun son hacmi 100 µL olsun' diyor ancak plan hesaplandığında ilk kuyu (A1) sadece 50 µL içeriyor. Talimattaki 'ilk kuyu da 1:2 seyreltilmiş olsun' ifadesi, standart dilüsyon protokolünün A1'de karışımın oluştuğunu belirtir; standart protokollerde (50+50) bu doğru oranda olur. Ancak talimatın açıkça belirttiği sayısal hedef olan 'her kuyunun son hacmi 100 µL' şartı A1 için sağlanmamaktadır.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Seri dilüsyon protokolünde her kuyunun son hacminin 100 µL olması isteniyor ancak standart 'aktar' ve 'karıştır' adımları (50+50) toplamda 100 µL verirken, planın sonunda 'at' işlemi veya son eklenen suyun miktarı kuyudaki toplam hacmi 100 µL yapacak şekilde ayarlanmalı mı? yoksa her kuyu için başlangıçta 50 µL su + 50 µL boya (veya seyreltik çözeltiler) ekleyerek tam 100 µL hedefine ulaşmak için gereken su hacimlerini (örneğin son kuyuda sadece 50 µL su gerekirse) doğru hesaplayıp eklemede hata var mı?",
+    "sorgu": "calculate final volume after transfer and mix, ensure 100 ul target per well, serial dilution protocol steps example_opentrons",
+    "dosyalar": [
+     "order_operations.txt",
+     "example_serial_dilution.py",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Seri dilüsyon protokolünde her kuyunun son hacminin 100 µL olması isteniyor ancak standart 'aktar' ve 'karıştır' adımları (50+50) toplamda 100 µL verirken, planın sonunda 'at' işlemi veya son eklenen suyun miktarı kuyudaki toplam hacmi 100 µL yapacak şekilde ayarlanmalı mı? yoksa her kuyu için başlangıçta 50 µL su + 50 µL boya (veya seyreltik çözeltiler) ekleyerek tam 100 µL hedefine ulaşmak için gereken su hacimlerini (örneğin son kuyuda sadece 50 µL su gerekirse) doğru hesaplayıp eklemede hata var mı?",
+    "sorgu": "calculate final volume after transfer and mix, ensure 100 ul target per well, serial dilution protocol steps example_opentrons",
+    "dosyalar": [
+     "order_operations.txt",
+     "example_serial_dilution.py",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[example_serial_dilution.py]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Seri dilüsyon protokolünde her kuyunun son hacminin 100 µL olması isteniyor ancak standart 'aktar' ve 'karıştır' adımları (50+50) toplamda 100 µL verirken, planın sonunda 'at' işlemi veya son eklenen suyun miktarı kuyudaki toplam hacmi 100 µL yapacak şekilde ayarlanmalı mı? yoksa her kuyu için başlangıçta 50 µL su + 50 µL boya (veya seyreltik çözeltiler) ekleyerek tam 100 µL hedefine ulaşmak için gereken su hacimlerini (örneğin son kuyuda sadece 50 µL su gerekirse) doğru hesaplayıp eklemede hata var mı?",
+    "sorgu": "calculate final volume after transfer and mix, ensure 100 ul target per well, serial dilution protocol steps example_opentrons",
+    "dosyalar": [
+     "order_operations.txt",
+     "example_serial_dilution.py",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat 'her kuyunun son hacmi 100 µL olsun' diyor. Plan sonunda hesaplanan verilerde A1-A7 kuyularının toplam hacmi 50 µL olarak verilmiş (A8 hariç). Bu durum talimattaki sayısal hedefe uymuyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[example_serial_dilution.py]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Seri dilüsyon protokolünde her kuyunun son hacminin 100 µL olması isteniyor ancak standart 'aktar' ve 'karıştır' adımları (50+50) toplamda 100 µL verirken, planın sonunda 'at' işlemi veya son eklenen suyun miktarı kuyudaki toplam hacmi 100 µL yapacak şekilde ayarlanmalı mı? yoksa her kuyu için başlangıçta 50 µL su + 50 µL boya (veya seyreltik çözeltiler) ekleyerek tam 100 µL hedefine ulaşmak için gereken su hacimlerini (örneğin son kuyuda sadece 50 µL su gerekirse) doğru hesaplayıp eklemede hata var mı?",
+    "sorgu": "calculate final volume after transfer and mix, ensure 100 ul target per well, serial dilution protocol steps example_opentrons",
+    "dosyalar": [
+     "order_operations.txt",
+     "example_serial_dilution.py",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat 'her kuyunun son hacmi 100 µL olsun' diyor. Plan sonunda hesaplanan verilerde A1-A7 kuyularının toplam hacmi 50 µL olarak verilmiş (A8 hariç). Bu durum talimattaki sayısal hedefe uymuyor.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[example_serial_dilution.py]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Seri dilüsyon protokolünde her kuyunun son hacminin 100 µL olması isteniyor ancak standart 'aktar' ve 'karıştır' adımları (50+50) toplamda 100 µL verirken, planın sonunda 'at' işlemi veya son eklenen suyun miktarı kuyudaki toplam hacmi 100 µL yapacak şekilde ayarlanmalı mı? yoksa her kuyu için başlangıçta 50 µL su + 50 µL boya (veya seyreltik çözeltiler) ekleyerek tam 100 µL hedefine ulaşmak için gereken su hacimlerini (örneğin son kuyuda sadece 50 µL su gerekirse) doğru hesaplayıp eklemede hata var mı?",
+    "sorgu": "calculate final volume after transfer and mix, ensure 100 ul target per well, serial dilution protocol steps example_opentrons",
+    "dosyalar": [
+     "order_operations.txt",
+     "example_serial_dilution.py",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat 'her kuyunun son hacmi 100 µL olsun' diyor. Plan sonunda hesaplanan verilerde A1-A7 kuyularının toplam hacmi 50 µL olarak verilmiş (A8 hariç). Bu durum talimattaki sayısal hedefe uymuyor.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[example_serial_dilution.py]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Seri dilüsyon protokolünde her kuyunun son hacminin 100 µL olması isteniyor ancak standart 'aktar' ve 'karıştır' adımları (50+50) toplamda 100 µL verirken, planın sonunda 'at' işlemi veya son eklenen suyun miktarı kuyudaki toplam hacmi 100 µL yapacak şekilde ayarlanmalı mı? yoksa her kuyu için başlangıçta 50 µL su + 50 µL boya (veya seyreltik çözeltiler) ekleyerek tam 100 µL hedefine ulaşmak için gereken su hacimlerini (örneğin son kuyuda sadece 50 µL su gerekirse) doğru hesaplayıp eklemede hata var mı?",
+    "sorgu": "calculate final volume after transfer and mix, ensure 100 ul target per well, serial dilution protocol steps example_opentrons",
+    "dosyalar": [
+     "order_operations.txt",
+     "example_serial_dilution.py",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat 'her kuyunun son hacmi 100 µL olsun' diyor. Plan sonunda hesaplanan verilerde A1-A7 kuyularının toplam hacmi 50 µL olarak verilmiş (A8 hariç). Bu durum talimattaki sayısal hedefe uymuyor.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

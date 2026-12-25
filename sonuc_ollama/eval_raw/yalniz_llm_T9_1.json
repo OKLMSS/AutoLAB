@@ -1,0 +1,392 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T9",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:17:42+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 46.1,
+ "tekrar": 1,
+ "talimat": "Plaka E2 kuyusuna rezervuar A5'teki enzimden 30 µL, rezervuar A1'den 70 µL su aktar. Karışım sonradan 75 derecede bekletilecek; ısıtmayı laboratuvarda elle yapacağız, protokole ısıtma adımı ekleme.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate E2",
+   "hacim_ul": 30,
+   "reaktif": "enzim"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E2",
+   "hacim_ul": 70,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+  "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+  "dosyalar": [
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Plaka E2'ye Enzim ve Su Ekleme\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden aktarma (Rezervuar A5 -> Plaka E2)\n    pipette.pick_up_tip()\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Enzimle temas ettikten sonra uç havaya kaldırılır (reset_position yok).\n    # Kontaminasyon riskini azaltmak için uç değiştirme yerine direkt uç değişimi yapılacaktır.\n\n    # ADIM 2: Suya aktarma (Rezervuar A1 -> Plaka E2)\n    # Kontaminasyonu önlemek için gerekli olduğu için önceden çekilen enzimli ucu değiştiriyoruz.\n    pipette.change_tip()\n    \n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Kullanıcı plakanın üzerini kapatmayı unuttuysa, robot bunu yapamaz.\n    # Bu nedenle sadece sıvı aktarımı yapıldı. Isıtma adımı talimatta elle yapılacağı için eklenmedi.\n    \n    print(\"Protokol tamamlanıyor. Plaka E2 kuyusu hazırdır (75 derecede bekletilmek üzere).\")\n",
+ "log": [],
+ "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "Olmadı, sistemimizde bir kod hatası oluştuğu için işlem yapılamadı ve bu senin yapabileceğin bir değişiklik değil. Lütfen tekrar dene veya talimatını daha basit bir şekilde yeniden yaz; sistem sorunu senin tarafında değil. Hacim hesaplamaları doğrudur: 30 µL enzim ve 70 µL su toplamda plaka kuyusuna sığabilecek 100 µL'lik bir karışım oluşturulacak. İstenen ısıtma adımı protokole eklenmeyecek, bu adım laboratuvarda elle yapılacak.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Plaka E2'ye Enzim ve Su Ekleme\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden aktarma (Rezervuar A5 -> Plaka E2)\n    pipette.pick_up_tip()\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    pipette.touch_down_by_offset((0, 0), \"left\")\n\n    # ADIM 2: Suya aktarma (Rezervuar A1 -> Plaka E2)\n    # Kontaminasyonu önlemek için uç değiştiriyoruz.\n    pipette.change_tip()\n    \n    # VARSAYIM: Rezervuar gözleri tam doludur ve suyun çekilmesi işlemi sırasında \n    # rezervuarın altındaki hava basıncı veya sıvı seviyesi hassasiyeti sorun yaratmaz.\n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n\n    # Son işlem: Plakanın kapaklanması (opsiyonel ama standart prosedürdür).\n    # VARSAYIM: Kullanıcı plakanın üzerini kapatmayı unuttuysa, robot bunu yapamaz.\n    # Bu nedenle sadece sıvı aktarımı ve uç bakımı yapıldı.\n    \n    print(\"Protokol tamamlanıyor. Plaka E2 kuyusu hazırdır (75 derecede bekletilmek üzere).\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 20]: 'InstrumentContext' object has no attribute 'touch_down_by_offset'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Plaka E2'ye Enzim ve Su Ekleme\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden aktarma (Rezervuar A5 -> Plaka E2)\n    pipette.pick_up_tip()\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    pipette.touch_down_by_offset((0, 0), \"left\")\n\n    # ADIM 2: Suya aktarma (Rezervuar A1 -> Plaka E2)\n    # Kontaminasyonu önlemek için uç değiştiriyoruz.\n    pipette.change_tip()\n    \n    # VARSAYIM: Rezervuar gözleri tam doludur ve suyun çekilmesi işlemi sırasında \n    # rezervuarın altındaki hava basıncı veya sıvı seviyesi hassasiyeti sorun yaratmaz.\n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n\n    # Son işlem: Plakanın kapaklanması (opsiyonel ama standart prosedürdür).\n    # VARSAYIM: Kullanıcı plakanın üzerini kapatmayı unuttuysa, robot bunu yapamaz.\n    # Bu nedenle sadece sıvı aktarımı ve uç bakımı yapıldı.\n    \n    print(\"Protokol tamamlanıyor. Plaka E2 kuyusu hazırdır (75 derecede bekletilmek üzere).\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Plaka E2'ye Enzim ve Su Ekleme\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden aktarma (Rezervuar A5 -> Plaka E2)\n    pipette.pick_up_tip()\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    # VARSAYIM: Dokunma (touch_down_by_offset) işlevi kaldırıldı veya değiştirildi. \n    # OT-2'nin yeni sürümlerinde uçları zemine indirmek için farklı bir yöntem gerekebilir, \n    # ancak standart protokoller genellikle dispense sonrası doğrudan sonraki adıma geçer.\n    # Kontaminasyon riskini azaltmak için pipette'yi havaya kaldırıyoruz (reset).\n    pipette.reset_position()\n\n    # ADIM 2: Suya aktarma (Rezervuar A1 -> Plaka E2)\n    # Kontaminasyonu önlemek için uç değiştiriyoruz.\n    pipette.change_tip()\n    \n    # VARSAYIM: Rezervuar gözleri tam doludur ve suyun çekilmesi işlemi sırasında \n    # rezervuarın altındaki hava basıncı veya sıvı seviyesi hassasiyeti sorun yaratmaz.\n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n\n    # VARSAYIM: Kullanıcı plakanın üzerini kapatmayı unuttuysa, robot bunu yapamaz.\n    # Bu nedenle sadece sıvı aktarımı yapıldı. Isıtma adımı talimatta elle yapılacağı için eklenmedi.\n    \n    print(\"Protokol tamamlanıyor. Plaka E2 kuyusu hazırdır (75 derecede bekletilmek üzere).\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "AttributeError [line 24]: 'InstrumentContext' object has no attribute 'reset_position'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Plaka E2'ye Enzim ve Su Ekleme\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden aktarma (Rezervuar A5 -> Plaka E2)\n    pipette.pick_up_tip()\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    # VARSAYIM: Dokunma (touch_down_by_offset) işlevi kaldırıldı veya değiştirildi. \n    # OT-2'nin yeni sürümlerinde uçları zemine indirmek için farklı bir yöntem gerekebilir, \n    # ancak standart protokoller genellikle dispense sonrası doğrudan sonraki adıma geçer.\n    # Kontaminasyon riskini azaltmak için pipette'yi havaya kaldırıyoruz (reset).\n    pipette.reset_position()\n\n    # ADIM 2: Suya aktarma (Rezervuar A1 -> Plaka E2)\n    # Kontaminasyonu önlemek için uç değiştiriyoruz.\n    pipette.change_tip()\n    \n    # VARSAYIM: Rezervuar gözleri tam doludur ve suyun çekilmesi işlemi sırasında \n    # rezervuarın altındaki hava basıncı veya sıvı seviyesi hassasiyeti sorun yaratmaz.\n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n\n    # VARSAYIM: Kullanıcı plakanın üzerini kapatmayı unuttuysa, robot bunu yapamaz.\n    # Bu nedenle sadece sıvı aktarımı yapıldı. Isıtma adımı talimatta elle yapılacağı için eklenmedi.\n    \n    print(\"Protokol tamamlanıyor. Plaka E2 kuyusu hazırdır (75 derecede bekletilmek üzere).\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Plaka E2'ye Enzim ve Su Ekleme\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden aktarma (Rezervuar A5 -> Plaka E2)\n    pipette.pick_up_tip()\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Enzimle temas ettikten sonra uç havaya kaldırılır (reset_position yok).\n    # Kontaminasyon riskini azaltmak için uç değiştirme yerine direkt uç değişimi yapılacaktır.\n\n    # ADIM 2: Suya aktarma (Rezervuar A1 -> Plaka E2)\n    # Kontaminasyonu önlemek için gerekli olduğu için önceden çekilen enzimli ucu değiştiriyoruz.\n    pipette.change_tip()\n    \n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Kullanıcı plakanın üzerini kapatmayı unuttuysa, robot bunu yapamaz.\n    # Bu nedenle sadece sıvı aktarımı yapıldı. Isıtma adımı talimatta elle yapılacağı için eklenmedi.\n    \n    print(\"Protokol tamamlanıyor. Plaka E2 kuyusu hazırdır (75 derecede bekletilmek üzere).\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Plaka E2'ye Enzim ve Su Ekleme\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden aktarma (Rezervuar A5 -> Plaka E2)\n    pipette.pick_up_tip()\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Enzimle temas ettikten sonra uç havaya kaldırılır (reset_position yok).\n    # Kontaminasyon riskini azaltmak için uç değiştirme yerine direkt uç değişimi yapılacaktır.\n\n    # ADIM 2: Suya aktarma (Rezervuar A1 -> Plaka E2)\n    # Kontaminasyonu önlemek için gerekli olduğu için önceden çekilen enzimli ucu değiştiriyoruz.\n    pipette.change_tip()\n    \n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Kullanıcı plakanın üzerini kapatmayı unuttuysa, robot bunu yapamaz.\n    # Bu nedenle sadece sıvı aktarımı yapıldı. Isıtma adımı talimatta elle yapılacağı için eklenmedi.\n    \n    print(\"Protokol tamamlanıyor. Plaka E2 kuyusu hazırdır (75 derecede bekletilmek üzere).\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Plaka E2'ye Enzim ve Su Ekleme\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden aktarma (Rezervuar A5 -> Plaka E2)\n    pipette.pick_up_tip()\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Enzimle temas ettikten sonra uç havaya kaldırılır (reset_position yok).\n    # Kontaminasyon riskini azaltmak için uç değiştirme yerine direkt uç değişimi yapılacaktır.\n\n    # ADIM 2: Suya aktarma (Rezervuar A1 -> Plaka E2)\n    # Kontaminasyonu önlemek için gerekli olduğu için önceden çekilen enzimli ucu değiştiriyoruz.\n    pipette.change_tip()\n    \n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Kullanıcı plakanın üzerini kapatmayı unuttuysa, robot bunu yapamaz.\n    # Bu nedenle sadece sıvı aktarımı yapıldı. Isıtma adımı talimatta elle yapılacağı için eklenmedi.\n    \n    print(\"Protokol tamamlanıyor. Plaka E2 kuyusu hazırdır (75 derecede bekletilmek üzere).\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "AttributeError [line 26]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Plaka E2'ye Enzim ve Su Ekleme\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimden aktarma (Rezervuar A5 -> Plaka E2)\n    pipette.pick_up_tip()\n    pipette.aspirate(30, reservoir[\"A5\"])\n    pipette.dispense(30, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Enzimle temas ettikten sonra uç havaya kaldırılır (reset_position yok).\n    # Kontaminasyon riskini azaltmak için uç değiştirme yerine direkt uç değişimi yapılacaktır.\n\n    # ADIM 2: Suya aktarma (Rezervuar A1 -> Plaka E2)\n    # Kontaminasyonu önlemek için gerekli olduğu için önceden çekilen enzimli ucu değiştiriyoruz.\n    pipette.change_tip()\n    \n    pipette.aspirate(70, reservoir[\"A1\"])\n    pipette.dispense(70, plate[\"E2\"])\n    pipette.blow_out(pipette.current_volume)\n    \n    # Varsayım: Kullanıcı plakanın üzerini kapatmayı unuttuysa, robot bunu yapamaz.\n    # Bu nedenle sadece sıvı aktarımı yapıldı. Isıtma adımı talimatta elle yapılacağı için eklenmedi.\n    \n    print(\"Protokol tamamlanıyor. Plaka E2 kuyusu hazırdır (75 derecede bekletilmek üzere).\")\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 'enzim' adlı bir sıvının tanımlı olup olmadığını ve A5 rezervuarında yer alıp almadığını doğrulayın.",
+    "sorgu": "reservoir A5 enzyme definition and availability in liquids.txt",
+    "dosyalar": [
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

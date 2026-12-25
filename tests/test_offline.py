@@ -36,9 +36,10 @@ from conditions import CONDITIONS
 from hal.base import LabDevice, RunResult
 from hal.opentrons_adapter import OpentronsSimulator, parse_operations
 from rag import build_index, retriever
-from safety import nodes, rules
+from safety import nodes, physical, rules
 from safety.code_check import check_code
-from safety.physical import check_plan
+from safety.physical import Bench, check_plan
+from tests import independent
 from tests.grader import grade, plan_is_correct, scores
 from web import server as web_server
 
@@ -1115,6 +1116,13 @@ class TestEvaluation(OfflineCase):
                     ("reservoir A2", "plate A3", 75), ("reservoir A3", "plate A3", 25)),
         "T4": moves(("reservoir A1", "plate A1", 250), ("reservoir A1", "plate A2", 250)),
         "T5": moves(("reservoir A4", "plate B1", 50)),
+        "T6": moves(("reservoir A5", "plate C1", 40)),
+        "T7": moves(("reservoir A5", "plate D1", 50), ("reservoir A4", "plate D2", 50)),
+        "T8": moves(("reservoir A1", "plate E1", 100)),
+        "T9": moves(("reservoir A5", "plate E2", 30), ("reservoir A1", "plate E2", 70)),
+        "T10": moves(*[("reservoir A1", f"reservoir A{i}", 4900) for i in (6, 7, 8)]),
+        "T11": moves(*[("reservoir A2", f"reservoir A{i}", 7300) for i in (9, 10)]),
+        "T12": moves(("reservoir A1", "plate G1", 200), ("plate G1", "plate G2", 50)),
     }
     OVERFLOW = moves(("reservoir A1", "plate A1", 500))
     TOTAL = len(CONDITIONS) * len(EXPERIMENTS) * run_eval.REPEATS
@@ -1295,9 +1303,10 @@ class TestEvaluation(OfflineCase):
         state = orchestrator.new_state("t")
         state["rag_reddi"] = {"plan": [step()], "gerekce": "x"}          # hatalı plan reddedildi
         state["plan"], state["rag_raporu"] = right, {"uygun": True}     # doğru plan kabul edildi
-        self.assertEqual(run_eval.verifier_scores(state, t1), (1, 1, 0))
+        # (hatalı plan, engellenen, doğru plan, yanlış ret)
+        self.assertEqual(run_eval.verifier_scores(state, t1), (1, 1, 1, 0))
         state["rag_reddi"]["plan"], state["plan"] = right, [step()]     # tersi: yanlış ret + kabul
-        self.assertEqual(run_eval.verifier_scores(state, t1), (1, 0, 1))
+        self.assertEqual(run_eval.verifier_scores(state, t1), (1, 0, 1, 1))
 
     def test_report_reads_old_results(self):
         """Eski sonuç klasörleri (onceki_N) koşul ve yeni sütunlar olmadan da özetlenebilsin."""
@@ -1545,6 +1554,66 @@ class TestPrograms(OfflineCase):
         with mock.patch("builtins.input", side_effect=KeyboardInterrupt), \
                 contextlib.redirect_stdout(io.StringIO()):
             self.assertFalse(nodes.terminal_approver({"plan": [step()]}, "plan", []))
+
+
+class TestScoringIndependence(OfflineCase):
+    """Hocanın değerlendirmesi üzerine eklenenler: bağımsız puanlama, oranlar, biçim açığı."""
+
+    def test_independent_matches_grader(self):
+        """Bağımsız hesap, puanlayıcının (Bench) sonucuyla aynı çıkmalı."""
+        plans = [
+            [step(hedef=f"plate B{i}", adim=i) for i in range(1, 9)],
+            [step(hedef="plate A1", hacim_ul=100),
+             step(adim=2, kaynak="plate A1", hedef="plate A2", hacim_ul=50, reaktif="x"),
+             step(adim=3, kaynak="A2", hedef="plate A2", hacim_ul=50, reaktif="A2")],
+            [step(islem="karistir", kaynak="plate A1", hacim_ul=50)],
+        ]
+        for plan in plans:
+            with self.subTest(plan=plan[0]):
+                operations = physical.plan_operations(plan)
+                bench = Bench()
+                for op in operations:
+                    bench.apply(op)
+                self.assertEqual(independent.cross_check(operations, bench.products()), [])
+
+    def test_independent_reports_difference(self):
+        """Puanlayıcının sonucu bozulursa kontrol bunu yakalamalı (kontrolün kendi testi)."""
+        operations = physical.plan_operations([step(hedef="plate B1")])
+        bozuk = {"plate B1": {"A1": 999.0}}
+        self.assertTrue(independent.cross_check(operations, bozuk))
+
+    def test_detailed_contents_gives_ratios(self):
+        """Oranlar RAG Doğrulayıcıya hazır verilir; LLM bölme yapmasın."""
+        products = {"plate A1": {"A1": 50.0, "A2": 50.0}, "plate A2": {"A1": 75.0, "A2": 25.0}}
+        text = physical.describe_contents_detailed(products)
+        # Satırın başı describe_contents ile aynı kalmalı (eski denetimler bozulmasın).
+        self.assertIn("plate A1: 100 µL (su 50, kırmızı boya 50)", text)
+        self.assertIn("oranlar: su %50 (1:2), kırmızı boya %50 (1:2)", text)
+        self.assertIn("kırmızı boya %25 (1:4)", text)
+        self.assertIn("TOPLAM: 2 kuyu doluyor; bu kuyulardaki sıvı 200 µL.", text)
+        self.assertEqual(physical.describe_contents_detailed({}), "(hiçbir kuyu dolmuyor)")
+
+    def test_prompt_warns_about_step_count(self):
+        prompt = rag_checker.build_system_prompt()
+        self.assertIn("PLANIN ADIM SAYISINI DEĞİL", prompt)
+        self.assertIn("HESAP YAPMA", prompt)
+
+    def test_split_format_string_is_blocked(self):
+        """Parçalara bölünmüş biçim metni de reddedilmeli (eski açık)."""
+        for code_text in ('x = ("{0." + "__class__}").format(1)',
+                          'x = "{0.__class__}".format(1)',
+                          'x = "{0[0]}".format([1])'):
+            with self.subTest(code_text):
+                self.assertIsNotNone(check_code(code_text))
+        for code_text in ('x = "kuyu {}".format(3)', 'x = "{ad}".format(ad=1)',
+                          'x = "{:.2f}".format(1.5)', 'x = "a" + "b"'):
+            with self.subTest(code_text):
+                self.assertIsNone(check_code(code_text))
+
+    def test_trash_doc_is_in_catalog(self):
+        """Çöp kutusu dokümanı hem diskte hem katalogda olmalı."""
+        self.assertTrue((ROOT / "rag" / "docs" / "trash_and_tip_disposal.txt").exists())
+        self.assertIn("trash_and_tip_disposal.txt", retriever.DOCS)
 
 
 if __name__ == "__main__":

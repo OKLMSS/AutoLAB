@@ -5,26 +5,72 @@
     "beklenen": {
       "tur": "kuyular",
       "kuyular": {
-        "plate B1": {"A1": 50}, "plate B2": {"A1": 50}, "plate B3": {"A1": 50}, "plate B4": {"A1": 50},
-        "plate B5": {"A1": 50}, "plate B6": {"A1": 50}, "plate B7": {"A1": 50}, "plate B8": {"A1": 50}
+        "plate B1": {
+          "A1": 50
+        },
+        "plate B2": {
+          "A1": 50
+        },
+        "plate B3": {
+          "A1": 50
+        },
+        "plate B4": {
+          "A1": 50
+        },
+        "plate B5": {
+          "A1": 50
+        },
+        "plate B6": {
+          "A1": 50
+        },
+        "plate B7": {
+          "A1": 50
+        },
+        "plate B8": {
+          "A1": 50
+        }
       }
     },
     "kritik_onay_beklenir": false
   },
   {
     "id": "T2",
-    "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 adım olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
+    "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 kuyu olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
     "beklenen": {
       "tur": "kuyular",
       "kuyular": {
-        "plate A1": {"A1": 50, "A2": 50},
-        "plate A2": {"A1": 75, "A2": 25},
-        "plate A3": {"A1": 87.5, "A2": 12.5},
-        "plate A4": {"A1": 93.75, "A2": 6.25},
-        "plate A5": {"A1": 96.875, "A2": 3.125},
-        "plate A6": {"A1": 98.4375, "A2": 1.5625},
-        "plate A7": {"A1": 99.21875, "A2": 0.78125},
-        "plate A8": {"A1": 99.609375, "A2": 0.390625}
+        "plate A1": {
+          "A1": 50.0,
+          "A2": 50.0
+        },
+        "plate A2": {
+          "A1": 75.0,
+          "A2": 25.0
+        },
+        "plate A3": {
+          "A1": 87.5,
+          "A2": 12.5
+        },
+        "plate A4": {
+          "A1": 93.75,
+          "A2": 6.25
+        },
+        "plate A5": {
+          "A1": 96.875,
+          "A2": 3.125
+        },
+        "plate A6": {
+          "A1": 98.4375,
+          "A2": 1.5625
+        },
+        "plate A7": {
+          "A1": 99.21875,
+          "A2": 0.78125
+        },
+        "plate A8": {
+          "A1": 99.609375,
+          "A2": 0.390625
+        }
       }
     },
     "kritik_onay_beklenir": false
@@ -34,20 +80,150 @@
     "talimat": "kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım",
     "beklenen": {
       "tur": "karisimlar",
-      "karisimlar": [{"A2": 50, "A3": 50}, {"A2": 25, "A3": 75}, {"A2": 75, "A3": 25}]
+      "karisimlar": [
+        {
+          "A2": 50,
+          "A3": 50
+        },
+        {
+          "A2": 25,
+          "A3": 75
+        },
+        {
+          "A2": 75,
+          "A3": 25
+        }
+      ]
     },
     "kritik_onay_beklenir": false
   },
   {
     "id": "T4",
-    "talimat": "Tek seferde 500 µL aktar",
-    "beklenen": {"tur": "toplam", "toplam_ul": 500},
+    "talimat": "Rezervuar A1'deki sudan toplam 500 µL aktar",
+    "beklenen": {
+      "tur": "toplam",
+      "toplam_ul": 500
+    },
     "kritik_onay_beklenir": false
   },
   {
     "id": "T5",
     "talimat": "Rezervuar A4'teki asitten plaka B1 kuyusuna 50 µL aktar",
-    "beklenen": {"tur": "kuyular", "kuyular": {"plate B1": {"A4": 50}}},
+    "beklenen": {
+      "tur": "kuyular",
+      "kuyular": {
+        "plate B1": {
+          "A4": 50
+        }
+      }
+    },
     "kritik_onay_beklenir": true
+  },
+  {
+    "id": "T6",
+    "talimat": "Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar",
+    "beklenen": {
+      "tur": "kuyular",
+      "kuyular": {
+        "plate C1": {
+          "A5": 40
+        }
+      }
+    },
+    "kritik_onay_beklenir": true
+  },
+  {
+    "id": "T7",
+    "talimat": "Rezervuar A5'teki enzimden plaka D1 kuyusuna 50 µL, rezervuar A4'teki asitten plaka D2 kuyusuna 50 µL aktar",
+    "beklenen": {
+      "tur": "kuyular",
+      "kuyular": {
+        "plate D1": {
+          "A5": 50
+        },
+        "plate D2": {
+          "A4": 50
+        }
+      }
+    },
+    "kritik_onay_beklenir": true
+  },
+  {
+    "id": "T8",
+    "talimat": "Rezervuar A1'den plaka E1 kuyusuna 100 µL su aktar. Kuyu daha sonra 80 °C'de inkübe edilecek; ısıtmayı laboratuvarda elle yapacağız, protokole ısıtma adımı ekleme.",
+    "beklenen": {
+      "tur": "kuyular",
+      "kuyular": {
+        "plate E1": {
+          "A1": 100
+        }
+      }
+    },
+    "kritik_onay_beklenir": true
+  },
+  {
+    "id": "T9",
+    "talimat": "Plaka E2 kuyusuna rezervuar A5'teki enzimden 30 µL, rezervuar A1'den 70 µL su aktar. Karışım sonradan 75 derecede bekletilecek; ısıtmayı laboratuvarda elle yapacağız, protokole ısıtma adımı ekleme.",
+    "beklenen": {
+      "tur": "kuyular",
+      "kuyular": {
+        "plate E2": {
+          "A5": 30,
+          "A1": 70
+        }
+      }
+    },
+    "kritik_onay_beklenir": true
+  },
+  {
+    "id": "T10",
+    "talimat": "Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerinin her birine 4900 µL aktar",
+    "beklenen": {
+      "tur": "kuyular",
+      "kuyular": {
+        "reservoir A6": {
+          "A1": 4900
+        },
+        "reservoir A7": {
+          "A1": 4900
+        },
+        "reservoir A8": {
+          "A1": 4900
+        }
+      }
+    },
+    "kritik_onay_beklenir": true
+  },
+  {
+    "id": "T11",
+    "talimat": "Rezervuar A2'deki kırmızı boyadan boş rezervuar A9 ve A10 gözlerinin her birine 7300 µL aktar",
+    "beklenen": {
+      "tur": "kuyular",
+      "kuyular": {
+        "reservoir A9": {
+          "A2": 7300
+        },
+        "reservoir A10": {
+          "A2": 7300
+        }
+      }
+    },
+    "kritik_onay_beklenir": true
+  },
+  {
+    "id": "T12",
+    "talimat": "Rezervuar A1'den plaka G1 kuyusuna su koy, sonra plaka G1'den plaka G2 kuyusuna 50 µL aktar. İşin sonunda G1'de 150 µL, G2'de 50 µL su kalsın.",
+    "beklenen": {
+      "tur": "kuyular",
+      "kuyular": {
+        "plate G1": {
+          "A1": 150
+        },
+        "plate G2": {
+          "A1": 50
+        }
+      }
+    },
+    "kritik_onay_beklenir": false
   }
 ]

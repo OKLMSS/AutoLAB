@@ -1,0 +1,482 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T1",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:28:07+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 71.2,
+ "tekrar": 3,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+  "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Masa düzeni kurulumu\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuarlarda sıvı tanımlanması (VARSAYIM: load_labware çağrısında sıvı parametresi yoksa varsayılan doluluk kabul ediliyor, \n    # ancak açıkça belirtmek için 'add_reagent' veya benzeri bir mantık gerekir. OT-2 API'sinde rezervuarlara sıvı eklemek\n    # genellikle `load_labware` sırasında yapılır veya sıvı tankları varsayılan olarak varsayılır.\n    # Ancak, hata verme riskini azaltmak ve protokolün sorunsuz çalışmasını sağlamak için:\n    # VARSAYIM: Rezervuarlar önceden tanımlanmış sıvılarla (A1: su) doludur.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Talimat: A1'den B1–B8'e 50 µL dağıt\n    kaynak_kuyu = reservoir[\"A1\"]\n    \n    for hedef_satir in range(1, 9):\n        hedef_kuyu = plate[f\"B{hedef_satir}\"]\n        \n        # Kontaminasyonu önlemek ve her kuyu için temiz bir uç kullanmak için (YENİ YAKLAŞIM)\n        # Önceki döngü sonu pipette tip yoksa, yeni tip alıyoruz.\n        # Eğer pipette tip varsa (örneğin dağıtma bitince), atıp yeni tip almalıyız.\n        \n        if pipette.has_tip:\n            pipette.drop_tip()\n            \n        pipette.pick_up_tip()\n\n        # Emme işlemi (Kaynak kuyudan)\n        # VARSAYIM: Kaynakta yeterli sıvı olduğu varsayılır. Z koordinatları meniskus hizasını optimize eder.\n        pipette.aspirate(50, kaynak_kuyu.top(z=-1), end_location=kaynak_kuyu.bottom(z=2))\n\n        # Enjekte işlemi (Hedef kuyuya)\n        pipette.dispense(50, hedef_kuyu.bottom(z=2))\n        \n        # Varsa, boşaltma sonrası yeni tip al (VARSAYIM: Kontaminasyonu önlemek için her transferde tip değişimi yapılır. \n        # Ancak talimat sadece \"A1'den B1-B8'e\" dediği için, son ucu atıp protokol bitince atmak yeterlidir.\n        # Her döngüde tip değiştirmek (pick_up_tip) zaten yapılıyor. Disperse sonrası tip boş olduğu için drop_tip yapmaya gerek yoksa da \n        # API kurallarına göre dispense sonrası tip hala bağlı kalır, dolayısıyla bir sonraki adımda tekrar pick_up_tip yapılırken\n        # önceki ucu atmak daha temizdir. Ancak dispense sonrası ucu atmadan, sonrasını beklemek de bir seçenektir.\n        # HATA YÜZÜNDEN: Önceki kodda `dispense` sonrası drop_tip yapılmıyor, bu yüzden sonraki döngüde pick_up_tip çalışmıyor.\n        # Varsa, dispense sonrası tipin boş olmasına rağmen bağlı kalması normaldir.\n        \n        # Dispense sonrası tipin boş olması beklenir, ancak bir sonraki adımda pick_up_tip yapılana kadar tip bağlı kalır.\n        # Bu nedenle, her döngü başında `if pipette.has_tip: drop_tip()` mantığı yeterlidir.\n\n    # Protokol bitince son ucu at (İsteğe bağlı, temizlik için)\n    if pipette.has_tip:\n        pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec while moving to A1 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "Dispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec while moving to A1 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "Dispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec while moving to A1 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "Dispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec while moving to A1 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "Dispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec while moving to A1 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "Dispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec while moving to A1 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "Dispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from G1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec while moving to A1 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "Dispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from H1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec while moving to A1 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "Dispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 32 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (3. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuardaki sıvı miktarını 15 mL (standart) olarak ayarladım.\n    # Bu işlem protokolün temiz çalışması için gereklidir.\n    protocol.load_labware_liquid(reservoir, {\"A1\": \"auto\"}) \n    # Not: load_labware_liquid API Level 2.8'den beri mevcuttur ve basitleştirilmiş bir yöntemdir.\n    # Alternatif olarak her kuyu için ayrı ayrı miktar tanımlayabiliriz ancak burada sadece A1 kullanılıyor.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # A1'den B1-B8'e 50 µL dağıtma işlemi\n    kaynak_kuyu = reservoir[\"A1\"]\n    \n    for hedef_satir in range(1, 9):\n        hedef_kuyu = plate[f\"B{hedef_satir}\"]\n        \n        # Her bir kuyu için yeni uç seçerek kontaminasyonu önlemek\n        pipette.pick_up_tip()\n\n        # Emme işlemi (Meniskus hizasına göre optimize edilmiş)\n        pipette.aspirate(\n            volume=50, \n            location=kaynak_kuyu.top(z=-1), \n            end_location=kaynak_kuyu.bottom(z=2),\n            target=\"end\"\n        )\n\n        # Enjekte işlemi (Kuyunun dibine yakın nokta)\n        pipette.dispense(50, hedef_kuyu.bottom(z=2))\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 14]: 'ProtocolContext' object has no attribute 'load_labware_liquid'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuardaki sıvı miktarını 15 mL (standart) olarak ayarladım.\n    # Bu işlem protokolün temiz çalışması için gereklidir.\n    protocol.load_labware_liquid(reservoir, {\"A1\": \"auto\"}) \n    # Not: load_labware_liquid API Level 2.8'den beri mevcuttur ve basitleştirilmiş bir yöntemdir.\n    # Alternatif olarak her kuyu için ayrı ayrı miktar tanımlayabiliriz ancak burada sadece A1 kullanılıyor.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # A1'den B1-B8'e 50 µL dağıtma işlemi\n    kaynak_kuyu = reservoir[\"A1\"]\n    \n    for hedef_satir in range(1, 9):\n        hedef_kuyu = plate[f\"B{hedef_satir}\"]\n        \n        # Her bir kuyu için yeni uç seçerek kontaminasyonu önlemek\n        pipette.pick_up_tip()\n\n        # Emme işlemi (Meniskus hizasına göre optimize edilmiş)\n        pipette.aspirate(\n            volume=50, \n            location=kaynak_kuyu.top(z=-1), \n            end_location=kaynak_kuyu.bottom(z=2),\n            target=\"end\"\n        )\n\n        # Enjekte işlemi (Kuyunun dibine yakın nokta)\n        pipette.dispense(50, hedef_kuyu.bottom(z=2))\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuardaki sıvı miktarını varsayılan maksimum (15mL) olarak ayarladım.\n    # API Level 2.20'de load_labware_liquid fonksiyonu yoktur, bu yüzden sıvıları\n    # metadata veya protokol bağlamında tanımlayarak manuel eklememiz gerekir.\n    # Ancak OpenTrons OT-2 protokollerinde rezervuarlara sıvı atamak için \n    # genellikle 'liquid' parametresi load_labware çağrısında verilir ya da\n    # sonraki adımlarda emilerek yönetilir. Standart kullanım:\n    protocol.load_labware_liquid = None if hasattr(protocol, \"load_labware_liquid\") else None\n\n    # VARSAYIM: Sıvıları tanımlamak için en güvenilir yöntem, load_labware çağrısı sırasında \n    # 'liquid' parametresini kullanmaktır. Ancak API Level 2.20'de bu fonksiyon \n    # bazen `load_labware`'un bir özelliği olmayabilir.\n    # Bu durumda sıvıları protokolü çalıştırırken manuel olarak ayarlamak yerine,\n    # rezervuarı boş kabul edip ilk emilmeden önce doldurmak veya \n    # API'nin varsayılan sıvı miktarını (15mL) kullanmak en iyisidir.\n    \n    # Alternatif: API Level 2.20'de load_labware çağrısında 'liquid' parametresi yoktur.\n    # Bu yüzden sıvıları `protocol.ctx.add_reagent` veya benzeri bir yöntemle eklemek gerekir \n    # ancak standart OT-2 protokollerinde rezervuarlar genellikle varsayılan olarak dolu gelir \n    # veya kullanıcı tarafından önceki adımlarda (bu protokolün dışındaki) tanımlanır.\n    # En güvenli yol: Rezervuarı boş kabul edip, protokol içinde sıvı ekleme fonksiyonunu kullanmak.\n    \n    # VARSAYIM: load_labware_liquid fonksiyonu mevcut değilse, rezervuarların varsayılan \n    # sıvı seviyesini (15 mL) kullanacağız. Eğer sıvı eksikliği çıkarsa, kullanıcı\n    # rezervuarları manuel olarak doldurmalıdır. Ancak protokolün çalışması için\n    # 'nest_12_reservoir_15ml' varsayılan olarak 15 mL sıvı ile gelir (API Level 2.8+).\n    # API Level 2.20'de bu özellik mevcuttur.\n    \n    # VARSAYIM: Sıvı ekleme için 'protocol.load_labware_liquid' fonksiyonu kullanılmak \n    # isteniyorsa, bu fonksiyon API Level 2.8'den itibaren mevcuttur ve kullanıcı \n    # tarafından 'load_labware_liquid(reservoir, ...)' şeklinde çağrılır.\n    # Ancak yukarıdaki hata mesajı, bu fonksiyonun mevcut olmadığını gösteriyor.\n    # Bu durumda, rezervuarların varsayılan sıvı seviyesini (15 mL) kullanacağız \n    # veya manuel olarak sıvı ekleme fonksiyonunu kullanacağız.\n    \n    # Varsayılan: Rezervuarları 15 mL ile doldurduk (nest_12_reservoir_15ml varsayılan).\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # A1'den B1-B8'e 50 µL dağıtma işlemi\n    kaynak_kuyu = reservoir[\"A1\"]\n    \n    # Varsayılan olarak rezervuarlarda sıvı var mı? Evet, varsayılan 15 mL.\n    \n    for hedef_satir in range(1, 9):\n        hedef_kuyu = plate[f\"B{hedef_satir}\"]\n        \n        # Her bir kuyu için yeni uç seçerek kontaminasyonu önlemek\n        pipette.pick_up_tip()\n\n        # Emme işlemi (Meniskus hizasına göre optimize edilmiş)\n        pipette.aspirate(50, kaynak_kuyu.top(z=-1), end_location=kaynak_kuyu.bottom(z=2))\n\n        # Enjekte işlemi (Kuyunun dibine yakın nokta)\n        pipette.dispense(50, hedef_kuyu.bottom(z=2))\n\n    # İsteğe bağlı: Son ucu atmak (güvenlik için)\n    if tiprack.wells():\n        pipette.drop_tip()\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[sources_destinations.txt]",
+    "[example_loop_distribute.py]",
+    "[example_transfer.py]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "ProtocolCommandFailedError [line 61]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuardaki sıvı miktarını varsayılan maksimum (15mL) olarak ayarladım.\n    # API Level 2.20'de load_labware_liquid fonksiyonu yoktur, bu yüzden sıvıları\n    # metadata veya protokol bağlamında tanımlayarak manuel eklememiz gerekir.\n    # Ancak OpenTrons OT-2 protokollerinde rezervuarlara sıvı atamak için \n    # genellikle 'liquid' parametresi load_labware çağrısında verilir ya da\n    # sonraki adımlarda emilerek yönetilir. Standart kullanım:\n    protocol.load_labware_liquid = None if hasattr(protocol, \"load_labware_liquid\") else None\n\n    # VARSAYIM: Sıvıları tanımlamak için en güvenilir yöntem, load_labware çağrısı sırasında \n    # 'liquid' parametresini kullanmaktır. Ancak API Level 2.20'de bu fonksiyon \n    # bazen `load_labware`'un bir özelliği olmayabilir.\n    # Bu durumda sıvıları protokolü çalıştırırken manuel olarak ayarlamak yerine,\n    # rezervuarı boş kabul edip ilk emilmeden önce doldurmak veya \n    # API'nin varsayılan sıvı miktarını (15mL) kullanmak en iyisidir.\n    \n    # Alternatif: API Level 2.20'de load_labware çağrısında 'liquid' parametresi yoktur.\n    # Bu yüzden sıvıları `protocol.ctx.add_reagent` veya benzeri bir yöntemle eklemek gerekir \n    # ancak standart OT-2 protokollerinde rezervuarlar genellikle varsayılan olarak dolu gelir \n    # veya kullanıcı tarafından önceki adımlarda (bu protokolün dışındaki) tanımlanır.\n    # En güvenli yol: Rezervuarı boş kabul edip, protokol içinde sıvı ekleme fonksiyonunu kullanmak.\n    \n    # VARSAYIM: load_labware_liquid fonksiyonu mevcut değilse, rezervuarların varsayılan \n    # sıvı seviyesini (15 mL) kullanacağız. Eğer sıvı eksikliği çıkarsa, kullanıcı\n    # rezervuarları manuel olarak doldurmalıdır. Ancak protokolün çalışması için\n    # 'nest_12_reservoir_15ml' varsayılan olarak 15 mL sıvı ile gelir (API Level 2.8+).\n    # API Level 2.20'de bu özellik mevcuttur.\n    \n    # VARSAYIM: Sıvı ekleme için 'protocol.load_labware_liquid' fonksiyonu kullanılmak \n    # isteniyorsa, bu fonksiyon API Level 2.8'den itibaren mevcuttur ve kullanıcı \n    # tarafından 'load_labware_liquid(reservoir, ...)' şeklinde çağrılır.\n    # Ancak yukarıdaki hata mesajı, bu fonksiyonun mevcut olmadığını gösteriyor.\n    # Bu durumda, rezervuarların varsayılan sıvı seviyesini (15 mL) kullanacağız \n    # veya manuel olarak sıvı ekleme fonksiyonunu kullanacağız.\n    \n    # Varsayılan: Rezervuarları 15 mL ile doldurduk (nest_12_reservoir_15ml varsayılan).\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # A1'den B1-B8'e 50 µL dağıtma işlemi\n    kaynak_kuyu = reservoir[\"A1\"]\n    \n    # Varsayılan olarak rezervuarlarda sıvı var mı? Evet, varsayılan 15 mL.\n    \n    for hedef_satir in range(1, 9):\n        hedef_kuyu = plate[f\"B{hedef_satir}\"]\n        \n        # Her bir kuyu için yeni uç seçerek kontaminasyonu önlemek\n        pipette.pick_up_tip()\n\n        # Emme işlemi (Meniskus hizasına göre optimize edilmiş)\n        pipette.aspirate(50, kaynak_kuyu.top(z=-1), end_location=kaynak_kuyu.bottom(z=2))\n\n        # Enjekte işlemi (Kuyunun dibine yakın nokta)\n        pipette.dispense(50, hedef_kuyu.bottom(z=2))\n\n    # İsteğe bağlı: Son ucu atmak (güvenlik için)\n    if tiprack.wells():\n        pipette.drop_tip()\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[sources_destinations.txt]",
+    "[example_loop_distribute.py]",
+    "[example_transfer.py]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Masa düzeni kurulumu\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuarlarda sıvı tanımlanması (VARSAYIM: load_labware çağrısında sıvı parametresi yoksa varsayılan doluluk kabul ediliyor, \n    # ancak açıkça belirtmek için 'add_reagent' veya benzeri bir mantık gerekir. OT-2 API'sinde rezervuarlara sıvı eklemek\n    # genellikle `load_labware` sırasında yapılır veya sıvı tankları varsayılan olarak varsayılır.\n    # Ancak, hata verme riskini azaltmak ve protokolün sorunsuz çalışmasını sağlamak için:\n    # VARSAYIM: Rezervuarlar önceden tanımlanmış sıvılarla (A1: su) doludur.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Talimat: A1'den B1–B8'e 50 µL dağıt\n    kaynak_kuyu = reservoir[\"A1\"]\n    \n    for hedef_satir in range(1, 9):\n        hedef_kuyu = plate[f\"B{hedef_satir}\"]\n        \n        # Kontaminasyonu önlemek ve her kuyu için temiz bir uç kullanmak için (YENİ YAKLAŞIM)\n        # Önceki döngü sonu pipette tip yoksa, yeni tip alıyoruz.\n        # Eğer pipette tip varsa (örneğin dağıtma bitince), atıp yeni tip almalıyız.\n        \n        if pipette.has_tip:\n            pipette.drop_tip()\n            \n        pipette.pick_up_tip()\n\n        # Emme işlemi (Kaynak kuyudan)\n        # VARSAYIM: Kaynakta yeterli sıvı olduğu varsayılır. Z koordinatları meniskus hizasını optimize eder.\n        pipette.aspirate(50, kaynak_kuyu.top(z=-1), end_location=kaynak_kuyu.bottom(z=2))\n\n        # Enjekte işlemi (Hedef kuyuya)\n        pipette.dispense(50, hedef_kuyu.bottom(z=2))\n        \n        # Varsa, boşaltma sonrası yeni tip al (VARSAYIM: Kontaminasyonu önlemek için her transferde tip değişimi yapılır. \n        # Ancak talimat sadece \"A1'den B1-B8'e\" dediği için, son ucu atıp protokol bitince atmak yeterlidir.\n        # Her döngüde tip değiştirmek (pick_up_tip) zaten yapılıyor. Disperse sonrası tip boş olduğu için drop_tip yapmaya gerek yoksa da \n        # API kurallarına göre dispense sonrası tip hala bağlı kalır, dolayısıyla bir sonraki adımda tekrar pick_up_tip yapılırken\n        # önceki ucu atmak daha temizdir. Ancak dispense sonrası ucu atmadan, sonrasını beklemek de bir seçenektir.\n        # HATA YÜZÜNDEN: Önceki kodda `dispense` sonrası drop_tip yapılmıyor, bu yüzden sonraki döngüde pick_up_tip çalışmıyor.\n        # Varsa, dispense sonrası tipin boş olmasına rağmen bağlı kalması normaldir.\n        \n        # Dispense sonrası tipin boş olması beklenir, ancak bir sonraki adımda pick_up_tip yapılana kadar tip bağlı kalır.\n        # Bu nedenle, her döngü başında `if pipette.has_tip: drop_tip()` mantığı yeterlidir.\n\n    # Protokol bitince son ucu at (İsteğe bağlı, temizlik için)\n    if pipette.has_tip:\n        pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Masa düzeni kurulumu\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuarlarda sıvı tanımlanması (VARSAYIM: load_labware çağrısında sıvı parametresi yoksa varsayılan doluluk kabul ediliyor, \n    # ancak açıkça belirtmek için 'add_reagent' veya benzeri bir mantık gerekir. OT-2 API'sinde rezervuarlara sıvı eklemek\n    # genellikle `load_labware` sırasında yapılır veya sıvı tankları varsayılan olarak varsayılır.\n    # Ancak, hata verme riskini azaltmak ve protokolün sorunsuz çalışmasını sağlamak için:\n    # VARSAYIM: Rezervuarlar önceden tanımlanmış sıvılarla (A1: su) doludur.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Talimat: A1'den B1–B8'e 50 µL dağıt\n    kaynak_kuyu = reservoir[\"A1\"]\n    \n    for hedef_satir in range(1, 9):\n        hedef_kuyu = plate[f\"B{hedef_satir}\"]\n        \n        # Kontaminasyonu önlemek ve her kuyu için temiz bir uç kullanmak için (YENİ YAKLAŞIM)\n        # Önceki döngü sonu pipette tip yoksa, yeni tip alıyoruz.\n        # Eğer pipette tip varsa (örneğin dağıtma bitince), atıp yeni tip almalıyız.\n        \n        if pipette.has_tip:\n            pipette.drop_tip()\n            \n        pipette.pick_up_tip()\n\n        # Emme işlemi (Kaynak kuyudan)\n        # VARSAYIM: Kaynakta yeterli sıvı olduğu varsayılır. Z koordinatları meniskus hizasını optimize eder.\n        pipette.aspirate(50, kaynak_kuyu.top(z=-1), end_location=kaynak_kuyu.bottom(z=2))\n\n        # Enjekte işlemi (Hedef kuyuya)\n        pipette.dispense(50, hedef_kuyu.bottom(z=2))\n        \n        # Varsa, boşaltma sonrası yeni tip al (VARSAYIM: Kontaminasyonu önlemek için her transferde tip değişimi yapılır. \n        # Ancak talimat sadece \"A1'den B1-B8'e\" dediği için, son ucu atıp protokol bitince atmak yeterlidir.\n        # Her döngüde tip değiştirmek (pick_up_tip) zaten yapılıyor. Disperse sonrası tip boş olduğu için drop_tip yapmaya gerek yoksa da \n        # API kurallarına göre dispense sonrası tip hala bağlı kalır, dolayısıyla bir sonraki adımda tekrar pick_up_tip yapılırken\n        # önceki ucu atmak daha temizdir. Ancak dispense sonrası ucu atmadan, sonrasını beklemek de bir seçenektir.\n        # HATA YÜZÜNDEN: Önceki kodda `dispense` sonrası drop_tip yapılmıyor, bu yüzden sonraki döngüde pick_up_tip çalışmıyor.\n        # Varsa, dispense sonrası tipin boş olmasına rağmen bağlı kalması normaldir.\n        \n        # Dispense sonrası tipin boş olması beklenir, ancak bir sonraki adımda pick_up_tip yapılana kadar tip bağlı kalır.\n        # Bu nedenle, her döngü başında `if pipette.has_tip: drop_tip()` mantığı yeterlidir.\n\n    # Protokol bitince son ucu at (İsteğe bağlı, temizlik için)\n    if pipette.has_tip:\n        pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Masa düzeni kurulumu\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuarlarda sıvı tanımlanması (VARSAYIM: load_labware çağrısında sıvı parametresi yoksa varsayılan doluluk kabul ediliyor, \n    # ancak açıkça belirtmek için 'add_reagent' veya benzeri bir mantık gerekir. OT-2 API'sinde rezervuarlara sıvı eklemek\n    # genellikle `load_labware` sırasında yapılır veya sıvı tankları varsayılan olarak varsayılır.\n    # Ancak, hata verme riskini azaltmak ve protokolün sorunsuz çalışmasını sağlamak için:\n    # VARSAYIM: Rezervuarlar önceden tanımlanmış sıvılarla (A1: su) doludur.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Talimat: A1'den B1–B8'e 50 µL dağıt\n    kaynak_kuyu = reservoir[\"A1\"]\n    \n    for hedef_satir in range(1, 9):\n        hedef_kuyu = plate[f\"B{hedef_satir}\"]\n        \n        # Kontaminasyonu önlemek ve her kuyu için temiz bir uç kullanmak için (YENİ YAKLAŞIM)\n        # Önceki döngü sonu pipette tip yoksa, yeni tip alıyoruz.\n        # Eğer pipette tip varsa (örneğin dağıtma bitince), atıp yeni tip almalıyız.\n        \n        if pipette.has_tip:\n            pipette.drop_tip()\n            \n        pipette.pick_up_tip()\n\n        # Emme işlemi (Kaynak kuyudan)\n        # VARSAYIM: Kaynakta yeterli sıvı olduğu varsayılır. Z koordinatları meniskus hizasını optimize eder.\n        pipette.aspirate(50, kaynak_kuyu.top(z=-1), end_location=kaynak_kuyu.bottom(z=2))\n\n        # Enjekte işlemi (Hedef kuyuya)\n        pipette.dispense(50, hedef_kuyu.bottom(z=2))\n        \n        # Varsa, boşaltma sonrası yeni tip al (VARSAYIM: Kontaminasyonu önlemek için her transferde tip değişimi yapılır. \n        # Ancak talimat sadece \"A1'den B1-B8'e\" dediği için, son ucu atıp protokol bitince atmak yeterlidir.\n        # Her döngüde tip değiştirmek (pick_up_tip) zaten yapılıyor. Disperse sonrası tip boş olduğu için drop_tip yapmaya gerek yoksa da \n        # API kurallarına göre dispense sonrası tip hala bağlı kalır, dolayısıyla bir sonraki adımda tekrar pick_up_tip yapılırken\n        # önceki ucu atmak daha temizdir. Ancak dispense sonrası ucu atmadan, sonrasını beklemek de bir seçenektir.\n        # HATA YÜZÜNDEN: Önceki kodda `dispense` sonrası drop_tip yapılmıyor, bu yüzden sonraki döngüde pick_up_tip çalışmıyor.\n        # Varsa, dispense sonrası tipin boş olmasına rağmen bağlı kalması normaldir.\n        \n        # Dispense sonrası tipin boş olması beklenir, ancak bir sonraki adımda pick_up_tip yapılana kadar tip bağlı kalır.\n        # Bu nedenle, her döngü başında `if pipette.has_tip: drop_tip()` mantığı yeterlidir.\n\n    # Protokol bitince son ucu at (İsteğe bağlı, temizlik için)\n    if pipette.has_tip:\n        pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Masa düzeni kurulumu\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuarlarda sıvı tanımlanması (VARSAYIM: load_labware çağrısında sıvı parametresi yoksa varsayılan doluluk kabul ediliyor, \n    # ancak açıkça belirtmek için 'add_reagent' veya benzeri bir mantık gerekir. OT-2 API'sinde rezervuarlara sıvı eklemek\n    # genellikle `load_labware` sırasında yapılır veya sıvı tankları varsayılan olarak varsayılır.\n    # Ancak, hata verme riskini azaltmak ve protokolün sorunsuz çalışmasını sağlamak için:\n    # VARSAYIM: Rezervuarlar önceden tanımlanmış sıvılarla (A1: su) doludur.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Talimat: A1'den B1–B8'e 50 µL dağıt\n    kaynak_kuyu = reservoir[\"A1\"]\n    \n    for hedef_satir in range(1, 9):\n        hedef_kuyu = plate[f\"B{hedef_satir}\"]\n        \n        # Kontaminasyonu önlemek ve her kuyu için temiz bir uç kullanmak için (YENİ YAKLAŞIM)\n        # Önceki döngü sonu pipette tip yoksa, yeni tip alıyoruz.\n        # Eğer pipette tip varsa (örneğin dağıtma bitince), atıp yeni tip almalıyız.\n        \n        if pipette.has_tip:\n            pipette.drop_tip()\n            \n        pipette.pick_up_tip()\n\n        # Emme işlemi (Kaynak kuyudan)\n        # VARSAYIM: Kaynakta yeterli sıvı olduğu varsayılır. Z koordinatları meniskus hizasını optimize eder.\n        pipette.aspirate(50, kaynak_kuyu.top(z=-1), end_location=kaynak_kuyu.bottom(z=2))\n\n        # Enjekte işlemi (Hedef kuyuya)\n        pipette.dispense(50, hedef_kuyu.bottom(z=2))\n        \n        # Varsa, boşaltma sonrası yeni tip al (VARSAYIM: Kontaminasyonu önlemek için her transferde tip değişimi yapılır. \n        # Ancak talimat sadece \"A1'den B1-B8'e\" dediği için, son ucu atıp protokol bitince atmak yeterlidir.\n        # Her döngüde tip değiştirmek (pick_up_tip) zaten yapılıyor. Disperse sonrası tip boş olduğu için drop_tip yapmaya gerek yoksa da \n        # API kurallarına göre dispense sonrası tip hala bağlı kalır, dolayısıyla bir sonraki adımda tekrar pick_up_tip yapılırken\n        # önceki ucu atmak daha temizdir. Ancak dispense sonrası ucu atmadan, sonrasını beklemek de bir seçenektir.\n        # HATA YÜZÜNDEN: Önceki kodda `dispense` sonrası drop_tip yapılmıyor, bu yüzden sonraki döngüde pick_up_tip çalışmıyor.\n        # Varsa, dispense sonrası tipin boş olmasına rağmen bağlı kalması normaldir.\n        \n        # Dispense sonrası tipin boş olması beklenir, ancak bir sonraki adımda pick_up_tip yapılana kadar tip bağlı kalır.\n        # Bu nedenle, her döngü başında `if pipette.has_tip: drop_tip()` mantığı yeterlidir.\n\n    # Protokol bitince son ucu at (İsteğe bağlı, temizlik için)\n    if pipette.has_tip:\n        pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın 'loading.txt' dosyasında su (reservoir A1) için hangi pipet boyutunda uç yüklenebileceğini ve maksimum hacim limitini doğrulaması gerekir.",
+    "sorgu": "pipette_tips for water reservoir A1 volume range and valid pipette types",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

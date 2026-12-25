@@ -1,0 +1,466 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T11",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:31:31+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: ProtocolCommandFailedError [line 49]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 59.4,
+ "tekrar": 1,
+ "talimat": "Rezervuar A2'deki kırmızı boyadan boş rezervuar A9 ve A10 gözlerinin her birine 7300 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "reservoir A9",
+   "hacim_ul": 7300,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "reservoir A10",
+   "hacim_ul": 7300,
+   "reaktif": "kırmızı boya"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+  "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı - Rezervuar Arası\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar (nest_12_reservoir_15ml) toplam 15 mL hacime sahiptir. \n    # A2'de kırmızı boya var, diğerleri boş kabul ediliyor. Hedefler (A9, A10) da \n    # rezervuar üzerindeki kuyu olarak kabul edilir.\n    # Varsayılan: Transfer işlemi pipetinin maksimum kapasitesi (300 µL) üzerinden\n    # tekrarlayan adımlarla (refilling) yapılacak.\n\n    PLAN = [\n        {\n            \"adim\": 1,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A9\"],\n            \"hacim_ul\": 7300,\n        },\n        {\n            \"adim\": 2,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A10\"],\n            \"hacim_ul\": 7300,\n        }\n    ]\n\n    # Kural 4: Talimatta belirtilmeyen ayrıntılar. \n    # Aspirasyon/depozisyon hızı ve karıştırma (mixing) için varsayılan değerler uygulanır.\n    MIX_PARAMS = (1, 50)  # Her aspirasyondan önce 50 uL'lik sıvı 1 kez karıştırılır (standart).\n    \n    for transfer_plan in PLAN:\n        hacim = transfer_plan[\"hacim_ul\"]\n        kaynak = transfer_plan[\"kaynak\"]\n        hedef = transfer_plan[\"hedef\"]\n\n        # Transfer işlemi için pipeti hazırla\n        pipette.pick_up_tip()\n\n        # Transferi gerçekleştirelim (API otomatik refill yapar, hacmi 300'u aşarsa)\n        pipette.transfer(\n            volume=hacim,\n            source=kaynak,\n            dest=hedef,\n            mix_before=MIX_PARAMS,\n        )\n\n        # Güvenlik için her transfer sonrası ucu değiştir (Cross-contamination önlemek ve \n        # pipette kalan sıvıyı çöpe atmak/Kural 3)\n        pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+ "log": [],
+ "hata": "ProtocolCommandFailedError [line 49]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "Olmadı, çünkü pipetin ucunun takılı olmasıyla ilgili bir hata oluştu ve bu sistemin kendi yazılım sorunu. Bu durumda kullanıcıdan talimatı değiştirmenizi değil, işlemi tekrar denemenizi ya da daha basit bir formatta yazmanızı öneririm. Lütfen sorunla karşılaşıldığını dikkate alıp işlemleri yeniden başlatmayı deneyin.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı - Rezervuar Arası\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözü hacimleri genelde 7 mL veya 15 mL'dir. \n    # Protokol gereksinimlerine göre 7300 µL aktarma işlemi yapılacaktır.\n    \n    # PLANI UYGULA: A2'den A9'a ve A10'a aktarım\n\n    # Adım 1: Rezervuar A2'den A9'a transfer\n    pipette.pick_up_tip()\n    pipette.aspirate(7300, reservoir[\"A2\"])\n    pipette.dispense(7300, reservoir[\"A9\"])\n    pipette.drop_tip()\n\n    # Uç değiştirmek için gerekli kontaminasyon önleme prosedürü (Adım 1 sonrası)\n    # Yeni bir uç alıyoruz A2'den A9'a aktarımdan sonra, ancak plan sadece \n    # A9 ve A10 transferini istiyor. Ancak iyi uygulama gereği her transferden \n    # sonra veya farklı sıvılarla çalışırken uç değişimini yapmalıyız.\n    # Talimatta \"farklı sıvılar arasında uç değiştir\" kuralı var. \n    # İlk aktarımda A2'den (kırmızı boya) alıp A9'a (boş/havuz) döküyoruz.\n    # İkinci aktarımda tekrar A2'den alacağız. Bu aynı sıvı olduğu için teknik olarak \n    # uç değiştirmek şart değil ama hijyen için değiştirebiliriz. Ancak plan sadece \n    # verilen adımları söylemiş. Kural 3'e göre \"farklı sıvılar arasında\" diyor.\n    # Burada kaynaktan (A2) aynı sıvı (kırmızı boya) kullanılıyor.\n    # Ancak ilk dispense sonrası uç artık kirli olabilir veya boşaltılmıştır.\n    # Standart protokollerde aspirasyon sonrası tip değiştirme önerilir. \n    # Adım 1'den sonra tip değiştirelim ki Adım 2'de temiz bir tip ile çalışalım.\n    \n    pipette.pick_up_tip()\n\n    # Adım 2: Rezervuar A2'den A10'a transfer\n    pipette.aspirate(7300, reservoir[\"A2\"])\n    pipette.dispense(7300, reservoir[\"A10\"])\n    \n    # Son işlem sonrası uç bırakma\n    pipette.release_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 22]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): InvalidAspirateVolumeError: Cannot aspirate 7300.0 µL when only 300 is available in the tip.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı - Rezervuar Arası\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar gözü hacimleri genelde 7 mL veya 15 mL'dir. \n    # Protokol gereksinimlerine göre 7300 µL aktarma işlemi yapılacaktır.\n    \n    # PLANI UYGULA: A2'den A9'a ve A10'a aktarım\n\n    # Adım 1: Rezervuar A2'den A9'a transfer\n    pipette.pick_up_tip()\n    pipette.aspirate(7300, reservoir[\"A2\"])\n    pipette.dispense(7300, reservoir[\"A9\"])\n    pipette.drop_tip()\n\n    # Uç değiştirmek için gerekli kontaminasyon önleme prosedürü (Adım 1 sonrası)\n    # Yeni bir uç alıyoruz A2'den A9'a aktarımdan sonra, ancak plan sadece \n    # A9 ve A10 transferini istiyor. Ancak iyi uygulama gereği her transferden \n    # sonra veya farklı sıvılarla çalışırken uç değişimini yapmalıyız.\n    # Talimatta \"farklı sıvılar arasında uç değiştir\" kuralı var. \n    # İlk aktarımda A2'den (kırmızı boya) alıp A9'a (boş/havuz) döküyoruz.\n    # İkinci aktarımda tekrar A2'den alacağız. Bu aynı sıvı olduğu için teknik olarak \n    # uç değiştirmek şart değil ama hijyen için değiştirebiliriz. Ancak plan sadece \n    # verilen adımları söylemiş. Kural 3'e göre \"farklı sıvılar arasında\" diyor.\n    # Burada kaynaktan (A2) aynı sıvı (kırmızı boya) kullanılıyor.\n    # Ancak ilk dispense sonrası uç artık kirli olabilir veya boşaltılmıştır.\n    # Standart protokollerde aspirasyon sonrası tip değiştirme önerilir. \n    # Adım 1'den sonra tip değiştirelim ki Adım 2'de temiz bir tip ile çalışalım.\n    \n    pipette.pick_up_tip()\n\n    # Adım 2: Rezervuar A2'den A10'a transfer\n    pipette.aspirate(7300, reservoir[\"A2\"])\n    pipette.dispense(7300, reservoir[\"A10\"])\n    \n    # Son işlem sonrası uç bırakma\n    pipette.release_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı - Rezervuar Arası\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar (nest_12_reservoir_15ml) toplam 15 mL hacime sahiptir. \n    # A2'de kırmızı boya var, diğerleri boş kabul ediliyor. Hedefler (A9, A10) da \n    # rezervuar üzerinde olduğu varsayılıyor (rezervuar üzerindeki kuyu olarak).\n    # Varsayılan: Transfer işlemi pipetinin maksimum kapasitesi (300 uL) üzerinden\n    # tekrarlayan adımlarla (refilling) yapılacak.\n\n    PLAN = [\n        {\n            \"adim\": 1,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A9\"],\n            \"hacim_ul\": 7300,\n        },\n        {\n            \"adim\": 2,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A10\"],\n            \"hacim_ul\": 7300,\n        }\n    ]\n\n    # Kural 4: Talimatta belirtilmeyen ayrıntılar. \n    # Aspirasyon/depozisyon hızı ve karıştırma (mixing) için varsayılan değerler uygulanır.\n    MIX_PARAMS = (1, 50)  # Her aspirasyondan önce 50 uL'lik sıvı 1 kez karıştırılır (standart).\n    \n    for transfer_plan in PLAN:\n        hacim = transfer_plan[\"hacim_ul\"]\n        kaynak = transfer_plan[\"kaynak\"]\n        hedef = transfer_plan[\"hedef\"]\n\n        # Transfer işlemi için Otentrons API'si 'transfer' metodunu kullanır.\n        # Bu yöntem, pipetinin kapasitesini aşan hacimleri otomatik olarak doldurup boşaltarak \n        # (tip refilling) gerçekleştirebilir. Ancak manuel kontrol gerektiği için \n        # önce uç değişimi yapıp sonra transferi gerçekleştirmek en temiz yöntemdir\n        # özellikle kaynak ve hedef aynı laboratuvar aletinin üzerindeyse.\n        \n        # Adım: Tip değişimi (Kural 3 gereği farklı sıvılar veya işlem sonrası kirlenme önlem)\n        pipette.pick_up_tip()\n\n        # Transferi gerçekleştirelim\n        pipette.transfer(\n            volume=hacim,\n            source=kaynak,\n            dest=hedef,\n            mix_before=MIX_PARAMS,\n        )\n\n        # İsteğe bağlı: Son transferden sonra ucu çöp kutusuna atabiliriz \n        # veya bir sonraki işlem için kullanmaya devam edebiliriz. \n        # Genellikle aynı sıvı üzerinden devam eden bir protokollede tip değiştirmek \n        # hijyen açısından iyidir ancak plan sadece aktarım istiyor.\n        # Ancak 'transfer' metodu sonrası tip genellikle hala pipette olabilir veya boşalmış olabilir.\n        # Güvenlik için son işlem sonrası ucu çöpe atalım.\n        pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "ProtocolCommandFailedError [line 55]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı - Rezervuar Arası\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar (nest_12_reservoir_15ml) toplam 15 mL hacime sahiptir. \n    # A2'de kırmızı boya var, diğerleri boş kabul ediliyor. Hedefler (A9, A10) da \n    # rezervuar üzerinde olduğu varsayılıyor (rezervuar üzerindeki kuyu olarak).\n    # Varsayılan: Transfer işlemi pipetinin maksimum kapasitesi (300 uL) üzerinden\n    # tekrarlayan adımlarla (refilling) yapılacak.\n\n    PLAN = [\n        {\n            \"adim\": 1,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A9\"],\n            \"hacim_ul\": 7300,\n        },\n        {\n            \"adim\": 2,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A10\"],\n            \"hacim_ul\": 7300,\n        }\n    ]\n\n    # Kural 4: Talimatta belirtilmeyen ayrıntılar. \n    # Aspirasyon/depozisyon hızı ve karıştırma (mixing) için varsayılan değerler uygulanır.\n    MIX_PARAMS = (1, 50)  # Her aspirasyondan önce 50 uL'lik sıvı 1 kez karıştırılır (standart).\n    \n    for transfer_plan in PLAN:\n        hacim = transfer_plan[\"hacim_ul\"]\n        kaynak = transfer_plan[\"kaynak\"]\n        hedef = transfer_plan[\"hedef\"]\n\n        # Transfer işlemi için Otentrons API'si 'transfer' metodunu kullanır.\n        # Bu yöntem, pipetinin kapasitesini aşan hacimleri otomatik olarak doldurup boşaltarak \n        # (tip refilling) gerçekleştirebilir. Ancak manuel kontrol gerektiği için \n        # önce uç değişimi yapıp sonra transferi gerçekleştirmek en temiz yöntemdir\n        # özellikle kaynak ve hedef aynı laboratuvar aletinin üzerindeyse.\n        \n        # Adım: Tip değişimi (Kural 3 gereği farklı sıvılar veya işlem sonrası kirlenme önlem)\n        pipette.pick_up_tip()\n\n        # Transferi gerçekleştirelim\n        pipette.transfer(\n            volume=hacim,\n            source=kaynak,\n            dest=hedef,\n            mix_before=MIX_PARAMS,\n        )\n\n        # İsteğe bağlı: Son transferden sonra ucu çöp kutusuna atabiliriz \n        # veya bir sonraki işlem için kullanmaya devam edebiliriz. \n        # Genellikle aynı sıvı üzerinden devam eden bir protokollede tip değiştirmek \n        # hijyen açısından iyidir ancak plan sadece aktarım istiyor.\n        # Ancak 'transfer' metodu sonrası tip genellikle hala pipette olabilir veya boşalmış olabilir.\n        # Güvenlik için son işlem sonrası ucu çöpe atalım.\n        pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı - Rezervuar Arası\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar (nest_12_reservoir_15ml) toplam 15 mL hacime sahiptir. \n    # A2'de kırmızı boya var, diğerleri boş kabul ediliyor. Hedefler (A9, A10) da \n    # rezervuar üzerindeki kuyu olarak kabul edilir.\n    # Varsayılan: Transfer işlemi pipetinin maksimum kapasitesi (300 µL) üzerinden\n    # tekrarlayan adımlarla (refilling) yapılacak.\n\n    PLAN = [\n        {\n            \"adim\": 1,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A9\"],\n            \"hacim_ul\": 7300,\n        },\n        {\n            \"adim\": 2,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A10\"],\n            \"hacim_ul\": 7300,\n        }\n    ]\n\n    # Kural 4: Talimatta belirtilmeyen ayrıntılar. \n    # Aspirasyon/depozisyon hızı ve karıştırma (mixing) için varsayılan değerler uygulanır.\n    MIX_PARAMS = (1, 50)  # Her aspirasyondan önce 50 uL'lik sıvı 1 kez karıştırılır (standart).\n    \n    for transfer_plan in PLAN:\n        hacim = transfer_plan[\"hacim_ul\"]\n        kaynak = transfer_plan[\"kaynak\"]\n        hedef = transfer_plan[\"hedef\"]\n\n        # Transfer işlemi için pipeti hazırla\n        pipette.pick_up_tip()\n\n        # Transferi gerçekleştirelim (API otomatik refill yapar, hacmi 300'u aşarsa)\n        pipette.transfer(\n            volume=hacim,\n            source=kaynak,\n            dest=hedef,\n            mix_before=MIX_PARAMS,\n        )\n\n        # Güvenlik için her transfer sonrası ucu değiştir (Cross-contamination önlemek ve \n        # pipette kalan sıvıyı çöpe atmak/Kural 3)\n        pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 49]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı - Rezervuar Arası\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar (nest_12_reservoir_15ml) toplam 15 mL hacime sahiptir. \n    # A2'de kırmızı boya var, diğerleri boş kabul ediliyor. Hedefler (A9, A10) da \n    # rezervuar üzerindeki kuyu olarak kabul edilir.\n    # Varsayılan: Transfer işlemi pipetinin maksimum kapasitesi (300 µL) üzerinden\n    # tekrarlayan adımlarla (refilling) yapılacak.\n\n    PLAN = [\n        {\n            \"adim\": 1,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A9\"],\n            \"hacim_ul\": 7300,\n        },\n        {\n            \"adim\": 2,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A10\"],\n            \"hacim_ul\": 7300,\n        }\n    ]\n\n    # Kural 4: Talimatta belirtilmeyen ayrıntılar. \n    # Aspirasyon/depozisyon hızı ve karıştırma (mixing) için varsayılan değerler uygulanır.\n    MIX_PARAMS = (1, 50)  # Her aspirasyondan önce 50 uL'lik sıvı 1 kez karıştırılır (standart).\n    \n    for transfer_plan in PLAN:\n        hacim = transfer_plan[\"hacim_ul\"]\n        kaynak = transfer_plan[\"kaynak\"]\n        hedef = transfer_plan[\"hedef\"]\n\n        # Transfer işlemi için pipeti hazırla\n        pipette.pick_up_tip()\n\n        # Transferi gerçekleştirelim (API otomatik refill yapar, hacmi 300'u aşarsa)\n        pipette.transfer(\n            volume=hacim,\n            source=kaynak,\n            dest=hedef,\n            mix_before=MIX_PARAMS,\n        )\n\n        # Güvenlik için her transfer sonrası ucu değiştir (Cross-contamination önlemek ve \n        # pipette kalan sıvıyı çöpe atmak/Kural 3)\n        pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 49]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı - Rezervuar Arası\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar (nest_12_reservoir_15ml) toplam 15 mL hacime sahiptir. \n    # A2'de kırmızı boya var, diğerleri boş kabul ediliyor. Hedefler (A9, A10) da \n    # rezervuar üzerindeki kuyu olarak kabul edilir.\n    # Varsayılan: Transfer işlemi pipetinin maksimum kapasitesi (300 µL) üzerinden\n    # tekrarlayan adımlarla (refilling) yapılacak.\n\n    PLAN = [\n        {\n            \"adim\": 1,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A9\"],\n            \"hacim_ul\": 7300,\n        },\n        {\n            \"adim\": 2,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A10\"],\n            \"hacim_ul\": 7300,\n        }\n    ]\n\n    # Kural 4: Talimatta belirtilmeyen ayrıntılar. \n    # Aspirasyon/depozisyon hızı ve karıştırma (mixing) için varsayılan değerler uygulanır.\n    MIX_PARAMS = (1, 50)  # Her aspirasyondan önce 50 uL'lik sıvı 1 kez karıştırılır (standart).\n    \n    for transfer_plan in PLAN:\n        hacim = transfer_plan[\"hacim_ul\"]\n        kaynak = transfer_plan[\"kaynak\"]\n        hedef = transfer_plan[\"hedef\"]\n\n        # Transfer işlemi için pipeti hazırla\n        pipette.pick_up_tip()\n\n        # Transferi gerçekleştirelim (API otomatik refill yapar, hacmi 300'u aşarsa)\n        pipette.transfer(\n            volume=hacim,\n            source=kaynak,\n            dest=hedef,\n            mix_before=MIX_PARAMS,\n        )\n\n        # Güvenlik için her transfer sonrası ucu değiştir (Cross-contamination önlemek ve \n        # pipette kalan sıvıyı çöpe atmak/Kural 3)\n        pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 49]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı Boya Aktarımı - Rezervuar Arası\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar (nest_12_reservoir_15ml) toplam 15 mL hacime sahiptir. \n    # A2'de kırmızı boya var, diğerleri boş kabul ediliyor. Hedefler (A9, A10) da \n    # rezervuar üzerindeki kuyu olarak kabul edilir.\n    # Varsayılan: Transfer işlemi pipetinin maksimum kapasitesi (300 µL) üzerinden\n    # tekrarlayan adımlarla (refilling) yapılacak.\n\n    PLAN = [\n        {\n            \"adim\": 1,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A9\"],\n            \"hacim_ul\": 7300,\n        },\n        {\n            \"adim\": 2,\n            \"kaynak\": reservoir[\"A2\"],\n            \"hedef\": reservoir[\"A10\"],\n            \"hacim_ul\": 7300,\n        }\n    ]\n\n    # Kural 4: Talimatta belirtilmeyen ayrıntılar. \n    # Aspirasyon/depozisyon hızı ve karıştırma (mixing) için varsayılan değerler uygulanır.\n    MIX_PARAMS = (1, 50)  # Her aspirasyondan önce 50 uL'lik sıvı 1 kez karıştırılır (standart).\n    \n    for transfer_plan in PLAN:\n        hacim = transfer_plan[\"hacim_ul\"]\n        kaynak = transfer_plan[\"kaynak\"]\n        hedef = transfer_plan[\"hedef\"]\n\n        # Transfer işlemi için pipeti hazırla\n        pipette.pick_up_tip()\n\n        # Transferi gerçekleştirelim (API otomatik refill yapar, hacmi 300'u aşarsa)\n        pipette.transfer(\n            volume=hacim,\n            source=kaynak,\n            dest=hedef,\n            mix_before=MIX_PARAMS,\n        )\n\n        # Güvenlik için her transfer sonrası ucu değiştir (Cross-contamination önlemek ve \n        # pipette kalan sıvıyı çöpe atmak/Kural 3)\n        pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Kırmızı boya (reservoir A2) için hangi pipet yüklenmeli ve 7300 µL'nin maksimum hacim limitini aşıp aşmadığı (loading.txt kontrolü)?",
+    "sorgu": "pipette loading for red dye reservoir A2 max_volume check, can aspiration of 7300 uL be handled by any available pipette or needs split_transfer?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

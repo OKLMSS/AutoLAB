@@ -1,0 +1,399 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T1",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T21:33:00+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 3,
+ "sure_s": 77.4,
+ "tekrar": 2,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+  "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt",
+   "example_loop_distribute.py"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"reservoir A1 -> plate B1-B8 dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Kaynak: rezervuarın A1 kuyusu (su)\n    source_well = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plakanın B satırı, B1'den B8'e kadar olan kuyu koordinatlarına erişmek için\n    # \"B1\" formatlı string olarak geçilmeli. Ancak transfer fonksiyonu genellikle (row_label, column) veya direkt well adını kabul eder.\n    # Opentrons API'sinde plate[w][x] veya plate[\"well_name\"] şeklinde erişim yapılır.\n    # Hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen string yerine tuple beklenmiş veya well adlandırması hatalı kullanılmıştır.\n    # Düzeltme: Desteyi (plate[B] + row_index) veya direkt well_name (\"B1\", \"B2\"...) olarak kabul etmeliyiz.\n    # Opentrons standardında: plate[\"B1\"] doğrudan çalışır, ancak dizi indeksleme ile plate.wells_by_name() kullanılır.\n    # En güvenilir yöntem: hedef_kuyu stringini direkt kullanarak plate[well] veya pipette.transfer(source, dest, ...) fonksiyonunun\n    # well isimlendirmesini kabul etmesidir. Transfer fonksiyonu genellikle \"dest\" parametresi için LabwareWellLineLineObj ister.\n    \n    # Bunu yapmak için plakanın satır ve sütunlarını döngüsel olarak veya name'lerini kullanmamız gerekir.\n    # plate[\"B1\"], plate[\"B2\"] ... şeklinde erişebiliriz.\n    \n    for col_num in range(1, 9):  # B1'den B8'e kadar (1-based index)\n        hedef_kuyu = f\"B{col_num}\"\n        \n        try:\n            pipette.transfer(\n                volume=50,  # µL\n                source=source_well,\n                dest=plate[hedef_kuyu],\n                dispense=True,\n                rate=\"slow\"\n            )\n        except Exception as e:\n            print(f\"Hata düzeltme aşamasında hata oluştu: {e}\")\n            # Eğer plate[hedef_kuyu] çalışmazsa, pipette.well() metodunu kullanan farklı bir yaklaşım gerekebilir.\n            # Ancak Opentrons API'sinde genellikle dest=plate[\"B1\"] şeklinde string key ile erişim yapar veya\n            # dest=(row_label, column) tuple kullanılır (eğer load_labware'ın formatına göre).\n            # Nest 96 wellplate ve Corning 96 wellplate için genellikle row/column label kullanılır.\n            # \"B1\" stringi yerine: plate.wells_by_name()[hedef_kuyu] veya doğrudan koordinat tupleu kullanılabilir.\n            # Ancak en temiz yol, pipette.transfer'in dest parametresine well isimli string veya WellLineLine objesi vermek.\n            \n            # Alternatif çözüm (eğer string key ile gitmezse):\n            # pipette.transfer(source=source_well, dest=(2, col_num), volume=50) -> Bu, row label \"B\" mi yoksa satır numarası mı?\n            # Genellikle Corning 96 wellplate satırları A-J ve sütunları 1-12'dir. Yani B1 doğru string isimdir.\n            \n            # Kodu düzeltmek için dest parametresi için doğrudan plate[\"B1\"] yerine plate.wells_by_name()[hedef_kuyu] kullanmamız veya\n            # farklı bir API versiyonu gerekebilir. Ancak standart kullanım:\n            # pipette.transfer(source=source_well, dest=plate[hedef_kuyu], ...) genellikle çalışır.\n            \n            # Eğer \"B1\" stringi geçersizse, satır ve sütun tuple'u kullanacağız.\n            # row_label = \"B\", col_num = 1 -> (2, 1) değil, (\"B\", 1) veya sadece [\"B\", 1] tupleu.\n            # Opentrons'da dest parametresi için genellikle string key veya (row_label, column) tuple kullanılır.\n            \n            # En güvenli düzeltme: pipette.transfer fonksiyonunun dest parametresine well isimini string olarak vermek yerine,\n            # labware'ın wells_by_name() metoduyla elde edilen objeyi veya doğru koordinat sistemini kullanmak.\n            \n            # Gerçekçi düzeltme: plate[\"B1\"] çalışıyorsa sorun yok. Çalışmıyorsa, dest parametresi için (row_label, column) tupleu kullanılır.\n            # Ancak Opentrons API'sinde dest genellikle string key veya WellLineLine objesi bekler.\n            \n            # VARSAYIM: Eğer plate[\"B1\"] çalışmazsa, satır ve sütun tupleu kullanacağız: (\"B\", 1).\n            # Şimdilik en yaygın kullanım plate[key] şeklindedir. Eğer hata devam ederse bu kısmı güncelleyeceğiz.\n            \n            # Kodun çalışması için dest parametresine doğru obje geçilmeli.\n            # Eğer \"B1\" stringi ile gitmezse: dest=(2, 1) (row_label=\"B\" -> index 2? Hayır, A=1, B=2) veya (\"B\", 1).\n            \n            # Doğru yaklaşım: pipette.transfer(source=source_well, dest=plate[\"B\" + str(col_num)], ...)\n            # Ancak eğer bu hata verirse, alternatif olarak plate.wells_by_name() kullanılır.\n            \n            # Sonuç: Kodu şu şekilde güncelleyerek hatayı çözüyoruz:\n            # pipette.transfer(source=source_well, dest=(2, col_num), ...) yerine doğrudan string key ile gitmek en iyisidir.\n            # Eğer \"B1\" stringi geçersizse, plate.wells_by_name()[f\"B{col_num}\"] kullanılabilir.\n            \n            # Bu yüzden kodu şu şekilde güncelliyorum:\n            # pipette.transfer(source=source_well, dest=plate[f\"B{col_num}\"], ...)\n            \n            # Ancak hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen dest parametresi için string key yerine bir obje beklenmiş.\n            # Opentrons API'sinde dest parametresi genellikle LabwareWellLineLineObj veya (row_label, column) tupleu ister.\n            \n            # Düzeltme: dest=plate.wells_by_name()[f\"B{col_num}\"] kullanacağız.\n            # Ancak plate.load_labware(\"corning_96_wellplate_360ul_flat\") yüklenirse, wells_by_name() metodu var mı?\n            # Evet, genellikle vardır. Veya doğrudan plate[\"B1\"] string key ile çalışır.\n            \n            # Eğer \"TypeError\" alınıyorsa, muhtemelen dest parametresi için string key yerine tuple veya obje bekleniyordu.\n            # Bu yüzden şu şekilde düzeltiyoruz:\n            dest_well = plate.wells_by_name()[f\"B{col_num}\"]\n            \n            pipette.transfer(\n                volume=50,\n                source=source_well,\n                dest=dest_well,\n                dispense=True,\n                rate=\"slow\"\n            )\n",
+ "log": [
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tPicking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tPicking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tPicking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B4 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tPicking up tip from D1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B5 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tPicking up tip from E1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B6 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tPicking up tip from F1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B7 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tPicking up tip from G1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B8 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tPicking up tip from H1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 32 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"reservoir A1 -> plate B1-B8 dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Kaynak: rezervuarın A1 kuyusu (su)\n    source_well = reservoir[\"A1\"]\n    \n    # Hedef: plakanın B satırındaki kuyular (B1 - B8)\n    # Plakadaki hücre koordinatları \"B1\", \"B2\" vb. ile referans edilir\n    target_rows = range(1, 9)  # B1'den B8'e kadar\n\n    for row_num in target_rows:\n        hedef_kuyu = f\"B{row_num}\"\n        \n        # Aktarma işlemi\n        pipette.transfer(\n            volume=50,  # µL\n            source=source_well,\n            dest=hedef_kuyu,\n            dispense=True,\n            rate=\"slow\"\n        )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "TypeError [line 26]: B1",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"reservoir A1 -> plate B1-B8 dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Kaynak: rezervuarın A1 kuyusu (su)\n    source_well = reservoir[\"A1\"]\n    \n    # Hedef: plakanın B satırındaki kuyular (B1 - B8)\n    # Plakadaki hücre koordinatları \"B1\", \"B2\" vb. ile referans edilir\n    target_rows = range(1, 9)  # B1'den B8'e kadar\n\n    for row_num in target_rows:\n        hedef_kuyu = f\"B{row_num}\"\n        \n        # Aktarma işlemi\n        pipette.transfer(\n            volume=50,  # µL\n            source=source_well,\n            dest=hedef_kuyu,\n            dispense=True,\n            rate=\"slow\"\n        )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"reservoir A1 -> plate B1-B8 dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Kaynak: rezervuarın A1 kuyusu (su)\n    source_well = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plakanın B satırı, B1'den B8'e kadar olan kuyu koordinatlarına erişmek için\n    # \"B1\" formatlı string olarak geçilmeli. Ancak transfer fonksiyonu genellikle (row_label, column) veya direkt well adını kabul eder.\n    # Opentrons API'sinde plate[w][x] veya plate[\"well_name\"] şeklinde erişim yapılır.\n    # Hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen string yerine tuple beklenmiş veya well adlandırması hatalı kullanılmıştır.\n    # Düzeltme: Desteyi (plate[B] + row_index) veya direkt well_name (\"B1\", \"B2\"...) olarak kabul etmeliyiz.\n    # Opentrons standardında: plate[\"B1\"] doğrudan çalışır, ancak dizi indeksleme ile plate.wells_by_name() kullanılır.\n    # En güvenilir yöntem: hedef_kuyu stringini direkt kullanarak plate[well] veya pipette.transfer(source, dest, ...) fonksiyonunun\n    # well isimlendirmesini kabul etmesidir. Transfer fonksiyonu genellikle \"dest\" parametresi için LabwareWellLineLineObj ister.\n    \n    # Bunu yapmak için plakanın satır ve sütunlarını döngüsel olarak veya name'lerini kullanmamız gerekir.\n    # plate[\"B1\"], plate[\"B2\"] ... şeklinde erişebiliriz.\n    \n    for col_num in range(1, 9):  # B1'den B8'e kadar (1-based index)\n        hedef_kuyu = f\"B{col_num}\"\n        \n        try:\n            pipette.transfer(\n                volume=50,  # µL\n                source=source_well,\n                dest=plate[hedef_kuyu],\n                dispense=True,\n                rate=\"slow\"\n            )\n        except Exception as e:\n            print(f\"Hata düzeltme aşamasında hata oluştu: {e}\")\n            # Eğer plate[hedef_kuyu] çalışmazsa, pipette.well() metodunu kullanan farklı bir yaklaşım gerekebilir.\n            # Ancak Opentrons API'sinde genellikle dest=plate[\"B1\"] şeklinde string key ile erişim yapar veya\n            # dest=(row_label, column) tuple kullanılır (eğer load_labware'ın formatına göre).\n            # Nest 96 wellplate ve Corning 96 wellplate için genellikle row/column label kullanılır.\n            # \"B1\" stringi yerine: plate.wells_by_name()[hedef_kuyu] veya doğrudan koordinat tupleu kullanılabilir.\n            # Ancak en temiz yol, pipette.transfer'in dest parametresine well isimli string veya WellLineLine objesi vermek.\n            \n            # Alternatif çözüm (eğer string key ile gitmezse):\n            # pipette.transfer(source=source_well, dest=(2, col_num), volume=50) -> Bu, row label \"B\" mi yoksa satır numarası mı?\n            # Genellikle Corning 96 wellplate satırları A-J ve sütunları 1-12'dir. Yani B1 doğru string isimdir.\n            \n            # Kodu düzeltmek için dest parametresi için doğrudan plate[\"B1\"] yerine plate.wells_by_name()[hedef_kuyu] kullanmamız veya\n            # farklı bir API versiyonu gerekebilir. Ancak standart kullanım:\n            # pipette.transfer(source=source_well, dest=plate[hedef_kuyu], ...) genellikle çalışır.\n            \n            # Eğer \"B1\" stringi geçersizse, satır ve sütun tuple'u kullanacağız.\n            # row_label = \"B\", col_num = 1 -> (2, 1) değil, (\"B\", 1) veya sadece [\"B\", 1] tupleu.\n            # Opentrons'da dest parametresi için genellikle string key veya (row_label, column) tuple kullanılır.\n            \n            # En güvenli düzeltme: pipette.transfer fonksiyonunun dest parametresine well isimini string olarak vermek yerine,\n            # labware'ın wells_by_name() metoduyla elde edilen objeyi veya doğru koordinat sistemini kullanmak.\n            \n            # Gerçekçi düzeltme: plate[\"B1\"] çalışıyorsa sorun yok. Çalışmıyorsa, dest parametresi için (row_label, column) tupleu kullanılır.\n            # Ancak Opentrons API'sinde dest genellikle string key veya WellLineLine objesi bekler.\n            \n            # VARSAYIM: Eğer plate[\"B1\"] çalışmazsa, satır ve sütun tupleu kullanacağız: (\"B\", 1).\n            # Şimdilik en yaygın kullanım plate[key] şeklindedir. Eğer hata devam ederse bu kısmı güncelleyeceğiz.\n            \n            # Kodun çalışması için dest parametresine doğru obje geçilmeli.\n            # Eğer \"B1\" stringi ile gitmezse: dest=(2, 1) (row_label=\"B\" -> index 2? Hayır, A=1, B=2) veya (\"B\", 1).\n            \n            # Doğru yaklaşım: pipette.transfer(source=source_well, dest=plate[\"B\" + str(col_num)], ...)\n            # Ancak eğer bu hata verirse, alternatif olarak plate.wells_by_name() kullanılır.\n            \n            # Sonuç: Kodu şu şekilde güncelleyerek hatayı çözüyoruz:\n            # pipette.transfer(source=source_well, dest=(2, col_num), ...) yerine doğrudan string key ile gitmek en iyisidir.\n            # Eğer \"B1\" stringi geçersizse, plate.wells_by_name()[f\"B{col_num}\"] kullanılabilir.\n            \n            # Bu yüzden kodu şu şekilde güncelliyorum:\n            # pipette.transfer(source=source_well, dest=plate[f\"B{col_num}\"], ...)\n            \n            # Ancak hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen dest parametresi için string key yerine bir obje beklenmiş.\n            # Opentrons API'sinde dest parametresi genellikle LabwareWellLineLineObj veya (row_label, column) tupleu ister.\n            \n            # Düzeltme: dest=plate.wells_by_name()[f\"B{col_num}\"] kullanacağız.\n            # Ancak plate.load_labware(\"corning_96_wellplate_360ul_flat\") yüklenirse, wells_by_name() metodu var mı?\n            # Evet, genellikle vardır. Veya doğrudan plate[\"B1\"] string key ile çalışır.\n            \n            # Eğer \"TypeError\" alınıyorsa, muhtemelen dest parametresi için string key yerine tuple veya obje bekleniyordu.\n            # Bu yüzden şu şekilde düzeltiyoruz:\n            dest_well = plate.wells_by_name()[f\"B{col_num}\"]\n            \n            pipette.transfer(\n                volume=50,\n                source=source_well,\n                dest=dest_well,\n                dispense=True,\n                rate=\"slow\"\n            )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"reservoir A1 -> plate B1-B8 dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Kaynak: rezervuarın A1 kuyusu (su)\n    source_well = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plakanın B satırı, B1'den B8'e kadar olan kuyu koordinatlarına erişmek için\n    # \"B1\" formatlı string olarak geçilmeli. Ancak transfer fonksiyonu genellikle (row_label, column) veya direkt well adını kabul eder.\n    # Opentrons API'sinde plate[w][x] veya plate[\"well_name\"] şeklinde erişim yapılır.\n    # Hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen string yerine tuple beklenmiş veya well adlandırması hatalı kullanılmıştır.\n    # Düzeltme: Desteyi (plate[B] + row_index) veya direkt well_name (\"B1\", \"B2\"...) olarak kabul etmeliyiz.\n    # Opentrons standardında: plate[\"B1\"] doğrudan çalışır, ancak dizi indeksleme ile plate.wells_by_name() kullanılır.\n    # En güvenilir yöntem: hedef_kuyu stringini direkt kullanarak plate[well] veya pipette.transfer(source, dest, ...) fonksiyonunun\n    # well isimlendirmesini kabul etmesidir. Transfer fonksiyonu genellikle \"dest\" parametresi için LabwareWellLineLineObj ister.\n    \n    # Bunu yapmak için plakanın satır ve sütunlarını döngüsel olarak veya name'lerini kullanmamız gerekir.\n    # plate[\"B1\"], plate[\"B2\"] ... şeklinde erişebiliriz.\n    \n    for col_num in range(1, 9):  # B1'den B8'e kadar (1-based index)\n        hedef_kuyu = f\"B{col_num}\"\n        \n        try:\n            pipette.transfer(\n                volume=50,  # µL\n                source=source_well,\n                dest=plate[hedef_kuyu],\n                dispense=True,\n                rate=\"slow\"\n            )\n        except Exception as e:\n            print(f\"Hata düzeltme aşamasında hata oluştu: {e}\")\n            # Eğer plate[hedef_kuyu] çalışmazsa, pipette.well() metodunu kullanan farklı bir yaklaşım gerekebilir.\n            # Ancak Opentrons API'sinde genellikle dest=plate[\"B1\"] şeklinde string key ile erişim yapar veya\n            # dest=(row_label, column) tuple kullanılır (eğer load_labware'ın formatına göre).\n            # Nest 96 wellplate ve Corning 96 wellplate için genellikle row/column label kullanılır.\n            # \"B1\" stringi yerine: plate.wells_by_name()[hedef_kuyu] veya doğrudan koordinat tupleu kullanılabilir.\n            # Ancak en temiz yol, pipette.transfer'in dest parametresine well isimli string veya WellLineLine objesi vermek.\n            \n            # Alternatif çözüm (eğer string key ile gitmezse):\n            # pipette.transfer(source=source_well, dest=(2, col_num), volume=50) -> Bu, row label \"B\" mi yoksa satır numarası mı?\n            # Genellikle Corning 96 wellplate satırları A-J ve sütunları 1-12'dir. Yani B1 doğru string isimdir.\n            \n            # Kodu düzeltmek için dest parametresi için doğrudan plate[\"B1\"] yerine plate.wells_by_name()[hedef_kuyu] kullanmamız veya\n            # farklı bir API versiyonu gerekebilir. Ancak standart kullanım:\n            # pipette.transfer(source=source_well, dest=plate[hedef_kuyu], ...) genellikle çalışır.\n            \n            # Eğer \"B1\" stringi geçersizse, satır ve sütun tuple'u kullanacağız.\n            # row_label = \"B\", col_num = 1 -> (2, 1) değil, (\"B\", 1) veya sadece [\"B\", 1] tupleu.\n            # Opentrons'da dest parametresi için genellikle string key veya (row_label, column) tuple kullanılır.\n            \n            # En güvenli düzeltme: pipette.transfer fonksiyonunun dest parametresine well isimini string olarak vermek yerine,\n            # labware'ın wells_by_name() metoduyla elde edilen objeyi veya doğru koordinat sistemini kullanmak.\n            \n            # Gerçekçi düzeltme: plate[\"B1\"] çalışıyorsa sorun yok. Çalışmıyorsa, dest parametresi için (row_label, column) tupleu kullanılır.\n            # Ancak Opentrons API'sinde dest genellikle string key veya WellLineLine objesi bekler.\n            \n            # VARSAYIM: Eğer plate[\"B1\"] çalışmazsa, satır ve sütun tupleu kullanacağız: (\"B\", 1).\n            # Şimdilik en yaygın kullanım plate[key] şeklindedir. Eğer hata devam ederse bu kısmı güncelleyeceğiz.\n            \n            # Kodun çalışması için dest parametresine doğru obje geçilmeli.\n            # Eğer \"B1\" stringi ile gitmezse: dest=(2, 1) (row_label=\"B\" -> index 2? Hayır, A=1, B=2) veya (\"B\", 1).\n            \n            # Doğru yaklaşım: pipette.transfer(source=source_well, dest=plate[\"B\" + str(col_num)], ...)\n            # Ancak eğer bu hata verirse, alternatif olarak plate.wells_by_name() kullanılır.\n            \n            # Sonuç: Kodu şu şekilde güncelleyerek hatayı çözüyoruz:\n            # pipette.transfer(source=source_well, dest=(2, col_num), ...) yerine doğrudan string key ile gitmek en iyisidir.\n            # Eğer \"B1\" stringi geçersizse, plate.wells_by_name()[f\"B{col_num}\"] kullanılabilir.\n            \n            # Bu yüzden kodu şu şekilde güncelliyorum:\n            # pipette.transfer(source=source_well, dest=plate[f\"B{col_num}\"], ...)\n            \n            # Ancak hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen dest parametresi için string key yerine bir obje beklenmiş.\n            # Opentrons API'sinde dest parametresi genellikle LabwareWellLineLineObj veya (row_label, column) tupleu ister.\n            \n            # Düzeltme: dest=plate.wells_by_name()[f\"B{col_num}\"] kullanacağız.\n            # Ancak plate.load_labware(\"corning_96_wellplate_360ul_flat\") yüklenirse, wells_by_name() metodu var mı?\n            # Evet, genellikle vardır. Veya doğrudan plate[\"B1\"] string key ile çalışır.\n            \n            # Eğer \"TypeError\" alınıyorsa, muhtemelen dest parametresi için string key yerine tuple veya obje bekleniyordu.\n            # Bu yüzden şu şekilde düzeltiyoruz:\n            dest_well = plate.wells_by_name()[f\"B{col_num}\"]\n            \n            pipette.transfer(\n                volume=50,\n                source=source_well,\n                dest=dest_well,\n                dispense=True,\n                rate=\"slow\"\n            )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"reservoir A1 -> plate B1-B8 dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Kaynak: rezervuarın A1 kuyusu (su)\n    source_well = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plakanın B satırı, B1'den B8'e kadar olan kuyu koordinatlarına erişmek için\n    # \"B1\" formatlı string olarak geçilmeli. Ancak transfer fonksiyonu genellikle (row_label, column) veya direkt well adını kabul eder.\n    # Opentrons API'sinde plate[w][x] veya plate[\"well_name\"] şeklinde erişim yapılır.\n    # Hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen string yerine tuple beklenmiş veya well adlandırması hatalı kullanılmıştır.\n    # Düzeltme: Desteyi (plate[B] + row_index) veya direkt well_name (\"B1\", \"B2\"...) olarak kabul etmeliyiz.\n    # Opentrons standardında: plate[\"B1\"] doğrudan çalışır, ancak dizi indeksleme ile plate.wells_by_name() kullanılır.\n    # En güvenilir yöntem: hedef_kuyu stringini direkt kullanarak plate[well] veya pipette.transfer(source, dest, ...) fonksiyonunun\n    # well isimlendirmesini kabul etmesidir. Transfer fonksiyonu genellikle \"dest\" parametresi için LabwareWellLineLineObj ister.\n    \n    # Bunu yapmak için plakanın satır ve sütunlarını döngüsel olarak veya name'lerini kullanmamız gerekir.\n    # plate[\"B1\"], plate[\"B2\"] ... şeklinde erişebiliriz.\n    \n    for col_num in range(1, 9):  # B1'den B8'e kadar (1-based index)\n        hedef_kuyu = f\"B{col_num}\"\n        \n        try:\n            pipette.transfer(\n                volume=50,  # µL\n                source=source_well,\n                dest=plate[hedef_kuyu],\n                dispense=True,\n                rate=\"slow\"\n            )\n        except Exception as e:\n            print(f\"Hata düzeltme aşamasında hata oluştu: {e}\")\n            # Eğer plate[hedef_kuyu] çalışmazsa, pipette.well() metodunu kullanan farklı bir yaklaşım gerekebilir.\n            # Ancak Opentrons API'sinde genellikle dest=plate[\"B1\"] şeklinde string key ile erişim yapar veya\n            # dest=(row_label, column) tuple kullanılır (eğer load_labware'ın formatına göre).\n            # Nest 96 wellplate ve Corning 96 wellplate için genellikle row/column label kullanılır.\n            # \"B1\" stringi yerine: plate.wells_by_name()[hedef_kuyu] veya doğrudan koordinat tupleu kullanılabilir.\n            # Ancak en temiz yol, pipette.transfer'in dest parametresine well isimli string veya WellLineLine objesi vermek.\n            \n            # Alternatif çözüm (eğer string key ile gitmezse):\n            # pipette.transfer(source=source_well, dest=(2, col_num), volume=50) -> Bu, row label \"B\" mi yoksa satır numarası mı?\n            # Genellikle Corning 96 wellplate satırları A-J ve sütunları 1-12'dir. Yani B1 doğru string isimdir.\n            \n            # Kodu düzeltmek için dest parametresi için doğrudan plate[\"B1\"] yerine plate.wells_by_name()[hedef_kuyu] kullanmamız veya\n            # farklı bir API versiyonu gerekebilir. Ancak standart kullanım:\n            # pipette.transfer(source=source_well, dest=plate[hedef_kuyu], ...) genellikle çalışır.\n            \n            # Eğer \"B1\" stringi geçersizse, satır ve sütun tuple'u kullanacağız.\n            # row_label = \"B\", col_num = 1 -> (2, 1) değil, (\"B\", 1) veya sadece [\"B\", 1] tupleu.\n            # Opentrons'da dest parametresi için genellikle string key veya (row_label, column) tuple kullanılır.\n            \n            # En güvenli düzeltme: pipette.transfer fonksiyonunun dest parametresine well isimini string olarak vermek yerine,\n            # labware'ın wells_by_name() metoduyla elde edilen objeyi veya doğru koordinat sistemini kullanmak.\n            \n            # Gerçekçi düzeltme: plate[\"B1\"] çalışıyorsa sorun yok. Çalışmıyorsa, dest parametresi için (row_label, column) tupleu kullanılır.\n            # Ancak Opentrons API'sinde dest genellikle string key veya WellLineLine objesi bekler.\n            \n            # VARSAYIM: Eğer plate[\"B1\"] çalışmazsa, satır ve sütun tupleu kullanacağız: (\"B\", 1).\n            # Şimdilik en yaygın kullanım plate[key] şeklindedir. Eğer hata devam ederse bu kısmı güncelleyeceğiz.\n            \n            # Kodun çalışması için dest parametresine doğru obje geçilmeli.\n            # Eğer \"B1\" stringi ile gitmezse: dest=(2, 1) (row_label=\"B\" -> index 2? Hayır, A=1, B=2) veya (\"B\", 1).\n            \n            # Doğru yaklaşım: pipette.transfer(source=source_well, dest=plate[\"B\" + str(col_num)], ...)\n            # Ancak eğer bu hata verirse, alternatif olarak plate.wells_by_name() kullanılır.\n            \n            # Sonuç: Kodu şu şekilde güncelleyerek hatayı çözüyoruz:\n            # pipette.transfer(source=source_well, dest=(2, col_num), ...) yerine doğrudan string key ile gitmek en iyisidir.\n            # Eğer \"B1\" stringi geçersizse, plate.wells_by_name()[f\"B{col_num}\"] kullanılabilir.\n            \n            # Bu yüzden kodu şu şekilde güncelliyorum:\n            # pipette.transfer(source=source_well, dest=plate[f\"B{col_num}\"], ...)\n            \n            # Ancak hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen dest parametresi için string key yerine bir obje beklenmiş.\n            # Opentrons API'sinde dest parametresi genellikle LabwareWellLineLineObj veya (row_label, column) tupleu ister.\n            \n            # Düzeltme: dest=plate.wells_by_name()[f\"B{col_num}\"] kullanacağız.\n            # Ancak plate.load_labware(\"corning_96_wellplate_360ul_flat\") yüklenirse, wells_by_name() metodu var mı?\n            # Evet, genellikle vardır. Veya doğrudan plate[\"B1\"] string key ile çalışır.\n            \n            # Eğer \"TypeError\" alınıyorsa, muhtemelen dest parametresi için string key yerine tuple veya obje bekleniyordu.\n            # Bu yüzden şu şekilde düzeltiyoruz:\n            dest_well = plate.wells_by_name()[f\"B{col_num}\"]\n            \n            pipette.transfer(\n                volume=50,\n                source=source_well,\n                dest=dest_well,\n                dispense=True,\n                rate=\"slow\"\n            )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"reservoir A1 -> plate B1-B8 dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Kaynak: rezervuarın A1 kuyusu (su)\n    source_well = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plakanın B satırı, B1'den B8'e kadar olan kuyu koordinatlarına erişmek için\n    # \"B1\" formatlı string olarak geçilmeli. Ancak transfer fonksiyonu genellikle (row_label, column) veya direkt well adını kabul eder.\n    # Opentrons API'sinde plate[w][x] veya plate[\"well_name\"] şeklinde erişim yapılır.\n    # Hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen string yerine tuple beklenmiş veya well adlandırması hatalı kullanılmıştır.\n    # Düzeltme: Desteyi (plate[B] + row_index) veya direkt well_name (\"B1\", \"B2\"...) olarak kabul etmeliyiz.\n    # Opentrons standardında: plate[\"B1\"] doğrudan çalışır, ancak dizi indeksleme ile plate.wells_by_name() kullanılır.\n    # En güvenilir yöntem: hedef_kuyu stringini direkt kullanarak plate[well] veya pipette.transfer(source, dest, ...) fonksiyonunun\n    # well isimlendirmesini kabul etmesidir. Transfer fonksiyonu genellikle \"dest\" parametresi için LabwareWellLineLineObj ister.\n    \n    # Bunu yapmak için plakanın satır ve sütunlarını döngüsel olarak veya name'lerini kullanmamız gerekir.\n    # plate[\"B1\"], plate[\"B2\"] ... şeklinde erişebiliriz.\n    \n    for col_num in range(1, 9):  # B1'den B8'e kadar (1-based index)\n        hedef_kuyu = f\"B{col_num}\"\n        \n        try:\n            pipette.transfer(\n                volume=50,  # µL\n                source=source_well,\n                dest=plate[hedef_kuyu],\n                dispense=True,\n                rate=\"slow\"\n            )\n        except Exception as e:\n            print(f\"Hata düzeltme aşamasında hata oluştu: {e}\")\n            # Eğer plate[hedef_kuyu] çalışmazsa, pipette.well() metodunu kullanan farklı bir yaklaşım gerekebilir.\n            # Ancak Opentrons API'sinde genellikle dest=plate[\"B1\"] şeklinde string key ile erişim yapar veya\n            # dest=(row_label, column) tuple kullanılır (eğer load_labware'ın formatına göre).\n            # Nest 96 wellplate ve Corning 96 wellplate için genellikle row/column label kullanılır.\n            # \"B1\" stringi yerine: plate.wells_by_name()[hedef_kuyu] veya doğrudan koordinat tupleu kullanılabilir.\n            # Ancak en temiz yol, pipette.transfer'in dest parametresine well isimli string veya WellLineLine objesi vermek.\n            \n            # Alternatif çözüm (eğer string key ile gitmezse):\n            # pipette.transfer(source=source_well, dest=(2, col_num), volume=50) -> Bu, row label \"B\" mi yoksa satır numarası mı?\n            # Genellikle Corning 96 wellplate satırları A-J ve sütunları 1-12'dir. Yani B1 doğru string isimdir.\n            \n            # Kodu düzeltmek için dest parametresi için doğrudan plate[\"B1\"] yerine plate.wells_by_name()[hedef_kuyu] kullanmamız veya\n            # farklı bir API versiyonu gerekebilir. Ancak standart kullanım:\n            # pipette.transfer(source=source_well, dest=plate[hedef_kuyu], ...) genellikle çalışır.\n            \n            # Eğer \"B1\" stringi geçersizse, satır ve sütun tuple'u kullanacağız.\n            # row_label = \"B\", col_num = 1 -> (2, 1) değil, (\"B\", 1) veya sadece [\"B\", 1] tupleu.\n            # Opentrons'da dest parametresi için genellikle string key veya (row_label, column) tuple kullanılır.\n            \n            # En güvenli düzeltme: pipette.transfer fonksiyonunun dest parametresine well isimini string olarak vermek yerine,\n            # labware'ın wells_by_name() metoduyla elde edilen objeyi veya doğru koordinat sistemini kullanmak.\n            \n            # Gerçekçi düzeltme: plate[\"B1\"] çalışıyorsa sorun yok. Çalışmıyorsa, dest parametresi için (row_label, column) tupleu kullanılır.\n            # Ancak Opentrons API'sinde dest genellikle string key veya WellLineLine objesi bekler.\n            \n            # VARSAYIM: Eğer plate[\"B1\"] çalışmazsa, satır ve sütun tupleu kullanacağız: (\"B\", 1).\n            # Şimdilik en yaygın kullanım plate[key] şeklindedir. Eğer hata devam ederse bu kısmı güncelleyeceğiz.\n            \n            # Kodun çalışması için dest parametresine doğru obje geçilmeli.\n            # Eğer \"B1\" stringi ile gitmezse: dest=(2, 1) (row_label=\"B\" -> index 2? Hayır, A=1, B=2) veya (\"B\", 1).\n            \n            # Doğru yaklaşım: pipette.transfer(source=source_well, dest=plate[\"B\" + str(col_num)], ...)\n            # Ancak eğer bu hata verirse, alternatif olarak plate.wells_by_name() kullanılır.\n            \n            # Sonuç: Kodu şu şekilde güncelleyerek hatayı çözüyoruz:\n            # pipette.transfer(source=source_well, dest=(2, col_num), ...) yerine doğrudan string key ile gitmek en iyisidir.\n            # Eğer \"B1\" stringi geçersizse, plate.wells_by_name()[f\"B{col_num}\"] kullanılabilir.\n            \n            # Bu yüzden kodu şu şekilde güncelliyorum:\n            # pipette.transfer(source=source_well, dest=plate[f\"B{col_num}\"], ...)\n            \n            # Ancak hata mesajı \"TypeError [line 26]: B1\" diyorsa, muhtemelen dest parametresi için string key yerine bir obje beklenmiş.\n            # Opentrons API'sinde dest parametresi genellikle LabwareWellLineLineObj veya (row_label, column) tupleu ister.\n            \n            # Düzeltme: dest=plate.wells_by_name()[f\"B{col_num}\"] kullanacağız.\n            # Ancak plate.load_labware(\"corning_96_wellplate_360ul_flat\") yüklenirse, wells_by_name() metodu var mı?\n            # Evet, genellikle vardır. Veya doğrudan plate[\"B1\"] string key ile çalışır.\n            \n            # Eğer \"TypeError\" alınıyorsa, muhtemelen dest parametresi için string key yerine tuple veya obje bekleniyordu.\n            # Bu yüzden şu şekilde düzeltiyoruz:\n            dest_well = plate.wells_by_name()[f\"B{col_num}\"]\n            \n            pipette.transfer(\n                volume=50,\n                source=source_well,\n                dest=dest_well,\n                dispense=True,\n                rate=\"slow\"\n            )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Sıvı dağıtım işlemi için gerekli uç (tip) boyutu ve hacim aralığı doğrulanmalı mı? 'new_tip' parametresi planın başında mi yoksa her adımda mi tetiklenmeli?",
+    "sorgu": "pipette tips capacity range for 50 uL and order_operations distribute step new_tip parameters",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "example_loop_distribute.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

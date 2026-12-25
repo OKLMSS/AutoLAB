@@ -1,0 +1,469 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T9",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:59:01+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: TypeError [line 17]: Labware.load_liquid() got an unexpected keyword argument 'location'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 6,
+ "llm_istek": 6,
+ "sure_s": 63.2,
+ "tekrar": 3,
+ "talimat": "Plaka E2 kuyusuna rezervuar A5'teki enzimden 30 µL, rezervuar A1'den 70 µL su aktar. Karışım sonradan 75 derecede bekletilecek; ısıtmayı laboratuvarda elle yapacağız, protokole ısıtma adımı ekleme.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate E2",
+   "hacim_ul": 30,
+   "reaktif": "enzim"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E2",
+   "hacim_ul": 70,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+  "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+  "varsayimlar": [
+   "plate E2 başlangıçta boş varsayılan",
+   "Isıtma adımı protokolde eklendi"
+  ],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı - Plate E2\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # REAKTİFLERİ REZERVUARDA TANIMLA (load_liquid ile başlangıç hacimlerini ayarla)\n    # VARSAYIM: Reaktifler rezervuarda tam doludur (15mL), sadece belirli bir kuyudan çekilecektir.\n    # load_liquid() fonksiyonu artık 'name' parametresini kabul etmez, sadece sıvı boyutu ve menisküsü ile tanımlanır.\n    \n    # A5: Enzim\n    reservoir.load_liquid(\n        location=\"A5\", \n        start_vol=15000, # µL başlangıç hacmi (15ml)\n        meniscus_offset=0 \n    )\n    \n    # A1: Su\n    reservoir.load_liquid(\n        location=\"A1\", \n        start_vol=15000, # µL başlangıç hacmi\n        meniscus_offset=0\n    )\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimi (Reservoir A5) -> Plaka E2'ye aktar (30 µL)\n    pipette.pick_up_tip()\n    \n    # Rezervuardan enzim çekme (Menisküden aspirasyon için target=\"start\")\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].well(\"A5\").bottom(z=-1)\n    )\n    \n    # Plaka E2'ye dökme (Kuyu dibine yerleştirerek karışım için bottom kullanımı)\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Ucu boşalt ve temizle\n    pipette.blow_out()\n    \n    # ADIM 2: Suyu (Reservoir A1) -> Plaka E2'ye aktar (70 µL)\n    # Hijyen için önce eski ucu bırakıp yeni uçla suyu çekeceğiz\n    pipette.drop_tip() \n\n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].well(\"A1\").bottom(z=-1)\n    )\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Protokol bitiminde uçları çöpe atma (Güvenlik önlemi olarak son uç bırakılıp değişse de sorun olmaz)\n    pipette.blow_out()\n",
+ "log": [],
+ "hata": "TypeError [line 17]: Labware.load_liquid() got an unexpected keyword argument 'location'",
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "Olmadı, sorun sistemin kendi kodunda; aktarım talimatlarınız teknik olarak doğru ancak program beklediği bir parametre alamadı. Kullanıcıdan bir şey değiştirmesini istemiyorum, lütfen bu işlemi tekrar denemenizi veya talimatı daha basit bir dille yazmanızı öneririm.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı - Plate E2\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # REAKTİFLERİ REZERVUARDA TANIMLA (load_liquid ile başlangıç hacimlerini ayarla)\n    # A5: Enzim (30 uL ihtiyacımız var, rezervuar 15mL olduğu için fazlası olur)\n    reservoir.load_liquid(\n        \"enzim\", \n        location=\"A5\", \n        start_vol=15000, # µL başlangıç hacmi (15ml)\n        meniscus_offset=0 # Varsayılan meniskü koruyarak yükleniyor\n    )\n    \n    # A1: Su (70 uL ihtiyacımız var)\n    reservoir.load_liquid(\n        \"su\", \n        location=\"A1\", \n        start_vol=15000, # µL başlangıç hacmi\n        meniscus_offset=0\n    )\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimi (Reservoir A5) -> Plaka E2'e aktar (30 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].meniscus(target=\"start\"), # Menisküden aspirasyon\n    )\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].bottom(z=-1), # Kuyu dibine dökerek karışım sağla\n    )\n\n    # ADIM 2: Suyu (Reservoir A1) -> Plaka E2'ye aktar (70 µL)\n    pipette.blow_out()\n    pipette.drop_tip() # Hijyen için uç değiştir\n    \n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].meniscus(target=\"start\"),\n    )\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].bottom(z=-1),\n    )\n\n    # İÇSEL ADIM: Uç Değiştir (Opsiyonel ama önerilen hijyenik uygulama)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # Not: Isıtma adımı laboratuvar ortamında elle yapılacak şekilde not edildiği için\n    # protokolü burada bitiriyoruz.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "TypeError [line 14]: Labware.load_liquid() got an unexpected keyword argument 'location'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı - Plate E2\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # REAKTİFLERİ REZERVUARDA TANIMLA (load_liquid ile başlangıç hacimlerini ayarla)\n    # A5: Enzim (30 uL ihtiyacımız var, rezervuar 15mL olduğu için fazlası olur)\n    reservoir.load_liquid(\n        \"enzim\", \n        location=\"A5\", \n        start_vol=15000, # µL başlangıç hacmi (15ml)\n        meniscus_offset=0 # Varsayılan meniskü koruyarak yükleniyor\n    )\n    \n    # A1: Su (70 uL ihtiyacımız var)\n    reservoir.load_liquid(\n        \"su\", \n        location=\"A1\", \n        start_vol=15000, # µL başlangıç hacmi\n        meniscus_offset=0\n    )\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimi (Reservoir A5) -> Plaka E2'e aktar (30 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].meniscus(target=\"start\"), # Menisküden aspirasyon\n    )\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].bottom(z=-1), # Kuyu dibine dökerek karışım sağla\n    )\n\n    # ADIM 2: Suyu (Reservoir A1) -> Plaka E2'ye aktar (70 µL)\n    pipette.blow_out()\n    pipette.drop_tip() # Hijyen için uç değiştir\n    \n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].meniscus(target=\"start\"),\n    )\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].bottom(z=-1),\n    )\n\n    # İÇSEL ADIM: Uç Değiştir (Opsiyonel ama önerilen hijyenik uygulama)\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # Not: Isıtma adımı laboratuvar ortamında elle yapılacak şekilde not edildiği için\n    # protokolü burada bitiriyoruz.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı - Plate E2\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # REAKTİFLERİ REZERVUARDA TANIMLA (load_liquid ile başlangıç hacimlerini ayarla)\n    # VARSAYIM: Reaktifler rezervuarda tam doludur (15mL), sadece belirli bir kuyudan çekilecektir.\n    \n    # A5: Enzim\n    reservoir.load_liquid(\n        name=\"enzim\", \n        location=\"A5\", \n        start_vol=15000, # µL başlangıç hacmi (15ml)\n        meniscus_offset=0 \n    )\n    \n    # A1: Su\n    reservoir.load_liquid(\n        name=\"su\", \n        location=\"A1\", \n        start_vol=15000, # µL başlangıç hacmi\n        meniscus_offset=0\n    )\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimi (Reservoir A5) -> Plaka E2'ye aktar (30 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].well(\"A5\").meniscus(target=\"start\"), # Menisküden aspirasyon\n        layer=plate.wells_row_by_row[-1], # Layer ayarı gereksiniminden kaçınmak için basitçe koordinat kullanılır\n    )\n    \n    # Daha temiz ve hata vermeden dispense etmek için hedef kuyu seçimi:\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].bottom(z=-1), # Kuyu dibine dökerek karışım sağla\n        layer=1\n    )\n\n    # ADIM 2: Suyu (Reservoir A1) -> Plaka E2'ye aktar (70 µL)\n    pipette.blow_out()\n    pipette.drop_tip() # Hijyen için uç değiştir\n    \n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].well(\"A1\").meniscus(target=\"start\"),\n    )\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].bottom(z=-1),\n        layer=1\n    )\n\n    # Not: Isıtma adımı laboratuvar ortamında elle yapılacak şekilde not edildiği için\n    # protokolü burada bitiriyoruz.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "TypeError [line 16]: Labware.load_liquid() got an unexpected keyword argument 'name'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı - Plate E2\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # REAKTİFLERİ REZERVUARDA TANIMLA (load_liquid ile başlangıç hacimlerini ayarla)\n    # VARSAYIM: Reaktifler rezervuarda tam doludur (15mL), sadece belirli bir kuyudan çekilecektir.\n    \n    # A5: Enzim\n    reservoir.load_liquid(\n        name=\"enzim\", \n        location=\"A5\", \n        start_vol=15000, # µL başlangıç hacmi (15ml)\n        meniscus_offset=0 \n    )\n    \n    # A1: Su\n    reservoir.load_liquid(\n        name=\"su\", \n        location=\"A1\", \n        start_vol=15000, # µL başlangıç hacmi\n        meniscus_offset=0\n    )\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimi (Reservoir A5) -> Plaka E2'ye aktar (30 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].well(\"A5\").meniscus(target=\"start\"), # Menisküden aspirasyon\n        layer=plate.wells_row_by_row[-1], # Layer ayarı gereksiniminden kaçınmak için basitçe koordinat kullanılır\n    )\n    \n    # Daha temiz ve hata vermeden dispense etmek için hedef kuyu seçimi:\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].bottom(z=-1), # Kuyu dibine dökerek karışım sağla\n        layer=1\n    )\n\n    # ADIM 2: Suyu (Reservoir A1) -> Plaka E2'ye aktar (70 µL)\n    pipette.blow_out()\n    pipette.drop_tip() # Hijyen için uç değiştir\n    \n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].well(\"A1\").meniscus(target=\"start\"),\n    )\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].bottom(z=-1),\n        layer=1\n    )\n\n    # Not: Isıtma adımı laboratuvar ortamında elle yapılacak şekilde not edildiği için\n    # protokolü burada bitiriyoruz.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı - Plate E2\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # REAKTİFLERİ REZERVUARDA TANIMLA (load_liquid ile başlangıç hacimlerini ayarla)\n    # VARSAYIM: Reaktifler rezervuarda tam doludur (15mL), sadece belirli bir kuyudan çekilecektir.\n    # load_liquid() fonksiyonu artık 'name' parametresini kabul etmez, sadece sıvı boyutu ve menisküsü ile tanımlanır.\n    \n    # A5: Enzim\n    reservoir.load_liquid(\n        location=\"A5\", \n        start_vol=15000, # µL başlangıç hacmi (15ml)\n        meniscus_offset=0 \n    )\n    \n    # A1: Su\n    reservoir.load_liquid(\n        location=\"A1\", \n        start_vol=15000, # µL başlangıç hacmi\n        meniscus_offset=0\n    )\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimi (Reservoir A5) -> Plaka E2'ye aktar (30 µL)\n    pipette.pick_up_tip()\n    \n    # Rezervuardan enzim çekme (Menisküden aspirasyon için target=\"start\")\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].well(\"A5\").bottom(z=-1)\n    )\n    \n    # Plaka E2'ye dökme (Kuyu dibine yerleştirerek karışım için bottom kullanımı)\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Ucu boşalt ve temizle\n    pipette.blow_out()\n    \n    # ADIM 2: Suyu (Reservoir A1) -> Plaka E2'ye aktar (70 µL)\n    # Hijyen için önce eski ucu bırakıp yeni uçla suyu çekeceğiz\n    pipette.drop_tip() \n\n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].well(\"A1\").bottom(z=-1)\n    )\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Protokol bitiminde uçları çöpe atma (Güvenlik önlemi olarak son uç bırakılıp değişse de sorun olmaz)\n    pipette.blow_out()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[liquids.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "TypeError [line 17]: Labware.load_liquid() got an unexpected keyword argument 'location'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı - Plate E2\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # REAKTİFLERİ REZERVUARDA TANIMLA (load_liquid ile başlangıç hacimlerini ayarla)\n    # VARSAYIM: Reaktifler rezervuarda tam doludur (15mL), sadece belirli bir kuyudan çekilecektir.\n    # load_liquid() fonksiyonu artık 'name' parametresini kabul etmez, sadece sıvı boyutu ve menisküsü ile tanımlanır.\n    \n    # A5: Enzim\n    reservoir.load_liquid(\n        location=\"A5\", \n        start_vol=15000, # µL başlangıç hacmi (15ml)\n        meniscus_offset=0 \n    )\n    \n    # A1: Su\n    reservoir.load_liquid(\n        location=\"A1\", \n        start_vol=15000, # µL başlangıç hacmi\n        meniscus_offset=0\n    )\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimi (Reservoir A5) -> Plaka E2'ye aktar (30 µL)\n    pipette.pick_up_tip()\n    \n    # Rezervuardan enzim çekme (Menisküden aspirasyon için target=\"start\")\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].well(\"A5\").bottom(z=-1)\n    )\n    \n    # Plaka E2'ye dökme (Kuyu dibine yerleştirerek karışım için bottom kullanımı)\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Ucu boşalt ve temizle\n    pipette.blow_out()\n    \n    # ADIM 2: Suyu (Reservoir A1) -> Plaka E2'ye aktar (70 µL)\n    # Hijyen için önce eski ucu bırakıp yeni uçla suyu çekeceğiz\n    pipette.drop_tip() \n\n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].well(\"A1\").bottom(z=-1)\n    )\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Protokol bitiminde uçları çöpe atma (Güvenlik önlemi olarak son uç bırakılıp değişse de sorun olmaz)\n    pipette.blow_out()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[liquids.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "TypeError [line 17]: Labware.load_liquid() got an unexpected keyword argument 'location'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı - Plate E2\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # REAKTİFLERİ REZERVUARDA TANIMLA (load_liquid ile başlangıç hacimlerini ayarla)\n    # VARSAYIM: Reaktifler rezervuarda tam doludur (15mL), sadece belirli bir kuyudan çekilecektir.\n    # load_liquid() fonksiyonu artık 'name' parametresini kabul etmez, sadece sıvı boyutu ve menisküsü ile tanımlanır.\n    \n    # A5: Enzim\n    reservoir.load_liquid(\n        location=\"A5\", \n        start_vol=15000, # µL başlangıç hacmi (15ml)\n        meniscus_offset=0 \n    )\n    \n    # A1: Su\n    reservoir.load_liquid(\n        location=\"A1\", \n        start_vol=15000, # µL başlangıç hacmi\n        meniscus_offset=0\n    )\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimi (Reservoir A5) -> Plaka E2'ye aktar (30 µL)\n    pipette.pick_up_tip()\n    \n    # Rezervuardan enzim çekme (Menisküden aspirasyon için target=\"start\")\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].well(\"A5\").bottom(z=-1)\n    )\n    \n    # Plaka E2'ye dökme (Kuyu dibine yerleştirerek karışım için bottom kullanımı)\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Ucu boşalt ve temizle\n    pipette.blow_out()\n    \n    # ADIM 2: Suyu (Reservoir A1) -> Plaka E2'ye aktar (70 µL)\n    # Hijyen için önce eski ucu bırakıp yeni uçla suyu çekeceğiz\n    pipette.drop_tip() \n\n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].well(\"A1\").bottom(z=-1)\n    )\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Protokol bitiminde uçları çöpe atma (Güvenlik önlemi olarak son uç bırakılıp değişse de sorun olmaz)\n    pipette.blow_out()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[liquids.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "TypeError [line 17]: Labware.load_liquid() got an unexpected keyword argument 'location'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı - Plate E2\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # REAKTİFLERİ REZERVUARDA TANIMLA (load_liquid ile başlangıç hacimlerini ayarla)\n    # VARSAYIM: Reaktifler rezervuarda tam doludur (15mL), sadece belirli bir kuyudan çekilecektir.\n    # load_liquid() fonksiyonu artık 'name' parametresini kabul etmez, sadece sıvı boyutu ve menisküsü ile tanımlanır.\n    \n    # A5: Enzim\n    reservoir.load_liquid(\n        location=\"A5\", \n        start_vol=15000, # µL başlangıç hacmi (15ml)\n        meniscus_offset=0 \n    )\n    \n    # A1: Su\n    reservoir.load_liquid(\n        location=\"A1\", \n        start_vol=15000, # µL başlangıç hacmi\n        meniscus_offset=0\n    )\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Enzimi (Reservoir A5) -> Plaka E2'ye aktar (30 µL)\n    pipette.pick_up_tip()\n    \n    # Rezervuardan enzim çekme (Menisküden aspirasyon için target=\"start\")\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].well(\"A5\").bottom(z=-1)\n    )\n    \n    # Plaka E2'ye dökme (Kuyu dibine yerleştirerek karışım için bottom kullanımı)\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Ucu boşalt ve temizle\n    pipette.blow_out()\n    \n    # ADIM 2: Suyu (Reservoir A1) -> Plaka E2'ye aktar (70 µL)\n    # Hijyen için önce eski ucu bırakıp yeni uçla suyu çekeceğiz\n    pipette.drop_tip() \n\n    pipette.pick_up_tip()\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].well(\"A1\").bottom(z=-1)\n    )\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].bottom()\n    )\n\n    # Protokol bitiminde uçları çöpe atma (Güvenlik önlemi olarak son uç bırakılıp değişse de sorun olmaz)\n    pipette.blow_out()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[liquids.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim (Reservoir A5) ve Su (Reservoir A1) sıvılarının aspirasyon ve dispansiyon komutları için loading.txt ve liquids.txt dosyalarında hangi pipet ve hacim ayarlarını kullanmam gerektiğini doğrula.",
+    "sorgu": "liquid commands for enzyme and water dispensing from reservoirs",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plandaki aktarımlar talimatla bire bir eşleşiyor; kuyu sınırına uyulmuş, reaktifler doğru kaynaktan seçilmiş. Isıtma adımı talimatta 'elle yapılacak' belirtilmiş ve planda yokluğu doğru.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

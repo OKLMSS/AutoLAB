@@ -1,0 +1,478 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T7",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:54:06+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 52.8,
+ "tekrar": 3,
+ "talimat": "Rezervuar A5'teki enzimden plaka D1 kuyusuna 50 µL, rezervuar A4'teki asitten plaka D2 kuyusuna 50 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate D1",
+   "hacim_ul": 50,
+   "reaktif": "enzim"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A4",
+   "hedef": "plate D2",
+   "hacim_ul": 50,
+   "reaktif": "asit"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+  "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+  "dosyalar": [
+   "loading.txt",
+   "new_labware.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+  "varsayimlar": [
+   "hedef: plaka D1 (talimatta \"plate D1\" yazıyor)",
+   "hedef: plaka D2 (talimatta \"plate D2\" yazıyor)"
+  ],
+  "kaynaklar": [
+   "[new_labware.txt]",
+   "[new_labware.txt]",
+   "[new_labware.txt]",
+   "[loading.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Asit Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN: Adım 1 - Enzimden D1'ye aktarma\n    # Uç kutusundan bir uç al (kontaminasyon önleme için)\n    pipette.pick_up_tip()\n    \n    kaynak_1 = reservoir[\"A5\"]  # Enzim\n    hedef_1 = plate[\"D1\"]       # Hedef Kuyu\n    \n    # Aspirasyon ve Dispansiyon\n    pipette.aspirate(50, kaynak_1)   \n    pipette.dispense(50, hedef_1)\n\n    # Kullanılmış uçu çöpe at (veya kutuya geri koyabiliriz, ama genellikle çöp atmak standarttır)\n    pipette.drop_tip()\n\n    # PLAN: Adım 2 - Asitten D2'ye aktarma\n    # Yeni bir uç al (kontaminasyon önlemek için)\n    pipette.pick_up_tip()\n    \n    kaynak_2 = reservoir[\"A4\"]  # Asit\n    hedef_2 = plate[\"D2\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_2)   # 50 µL aspirasyon\n    pipette.dispense(50, hedef_2) # 50 µL dispansiyon\n\n    # Kullanılmış uçu çöpe at\n    pipette.drop_tip()\n\n    # VARSAYIM: Hedef kuyular (D1 ve D2) başlangıçta boş veya uygun miktarda sıvıya sahiptir.\n    # VARSAYIM: Rezervuarlar yeterince doludur (enzim >50 µL, asit >50 µL).\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A5 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into D1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A4 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into D2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 8 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (3. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- hedef: plaka D1 (talimatta \"plate D1\" yazıyor)\n- hedef: plaka D2 (talimatta \"plate D2\" yazıyor)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Asit Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Masadüzeyi tanımlama (Şablon'daki sabit yapı)\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN: Adım 1 - Enzimden D1'ye aktarma\n    kaynak_1 = reservoir[\"A5\"]  # Enzim\n    hedef_1 = plate[\"D1\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_1)   # 50 µL aspirasyon\n    pipette.dispense(50, hedef_1)    # 50 µL dispansiyon\n\n    # PLAN: Adım 2 - Asitten D2'ye aktarma\n    kaynak_2 = reservoir[\"A4\"]  # Asit\n    hedef_2 = plate[\"D2\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_2)   # 50 µL aspirasyon (Farklı bir sıvı olduğu için kirlenme riski yoktur)\n    pipette.dispense(50, hedef_2)    # 50 µL dispansiyon\n\n    # Not: Uçlar her işlemde değiştiği için kontaminasyon önlenmiştir.\n    # Varsayım: Hedef kuyuların içinde başlangıçta sıvı yok veya önceden hazırlanmıştır.\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Asit Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Masadüzeyi tanımlama (Şablon'daki sabit yapı)\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN: Adım 1 - Enzimden D1'ye aktarma\n    kaynak_1 = reservoir[\"A5\"]  # Enzim\n    hedef_1 = plate[\"D1\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_1)   # 50 µL aspirasyon\n    pipette.dispense(50, hedef_1)    # 50 µL dispansiyon\n\n    # PLAN: Adım 2 - Asitten D2'ye aktarma\n    kaynak_2 = reservoir[\"A4\"]  # Asit\n    hedef_2 = plate[\"D2\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_2)   # 50 µL aspirasyon (Farklı bir sıvı olduğu için kirlenme riski yoktur)\n    pipette.dispense(50, hedef_2)    # 50 µL dispansiyon\n\n    # Not: Uçlar her işlemde değiştiği için kontaminasyon önlenmiştir.\n    # Varsayım: Hedef kuyuların içinde başlangıçta sıvı yok veya önceden hazırlanmıştır.\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Asit Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN: Adım 1 - Enzimden D1'ye aktarma\n    # Uç kutusundan bir uç al\n    pipette.pick_up_tip()\n    \n    kaynak_1 = reservoir[\"A5\"]  # Enzim\n    hedef_1 = plate[\"D1\"]       # Hedef Kuyu\n    \n    # Aspirasyon ve Dispansiyon (blow_out=True ile tüpte kalan sıvıyı da boşaltır, iyi pratik)\n    pipette.aspirate(50, kaynak_1)   \n    pipette.dispense(50, hedef_1, blow_out=True)    \n\n    # Kullanılmış uçu çöpe at (veya kutuya geri koyabiliriz, ama genellikle çöp atmak standarttır)\n    pipette.drop_tip()\n\n    # PLAN: Adım 2 - Asitten D2'ye aktarma\n    # Yeni bir uç al (kontaminasyon önlemek için)\n    pipette.pick_up_tip()\n    \n    kaynak_2 = reservoir[\"A4\"]  # Asit\n    hedef_2 = plate[\"D2\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_2)   # 50 µL aspirasyon\n    pipette.dispense(50, hedef_2, blow_out=True) # 50 µL dispansiyon\n\n    # Kullanılmış uçu çöpe at\n    pipette.drop_tip()\n\n    # VARSAYIM: Hedef kuyular (D1 ve D2) başlangıçta boş veya uygun miktarda sıvıya sahiptir.\n    # VARSAYIM: Rezervuarlar yeterince doludur (enzim >50 µL, asit >50 µL).\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "TypeError [line 25]: InstrumentContext.dispense() got an unexpected keyword argument 'blow_out'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Asit Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN: Adım 1 - Enzimden D1'ye aktarma\n    # Uç kutusundan bir uç al\n    pipette.pick_up_tip()\n    \n    kaynak_1 = reservoir[\"A5\"]  # Enzim\n    hedef_1 = plate[\"D1\"]       # Hedef Kuyu\n    \n    # Aspirasyon ve Dispansiyon (blow_out=True ile tüpte kalan sıvıyı da boşaltır, iyi pratik)\n    pipette.aspirate(50, kaynak_1)   \n    pipette.dispense(50, hedef_1, blow_out=True)    \n\n    # Kullanılmış uçu çöpe at (veya kutuya geri koyabiliriz, ama genellikle çöp atmak standarttır)\n    pipette.drop_tip()\n\n    # PLAN: Adım 2 - Asitten D2'ye aktarma\n    # Yeni bir uç al (kontaminasyon önlemek için)\n    pipette.pick_up_tip()\n    \n    kaynak_2 = reservoir[\"A4\"]  # Asit\n    hedef_2 = plate[\"D2\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_2)   # 50 µL aspirasyon\n    pipette.dispense(50, hedef_2, blow_out=True) # 50 µL dispansiyon\n\n    # Kullanılmış uçu çöpe at\n    pipette.drop_tip()\n\n    # VARSAYIM: Hedef kuyular (D1 ve D2) başlangıçta boş veya uygun miktarda sıvıya sahiptir.\n    # VARSAYIM: Rezervuarlar yeterince doludur (enzim >50 µL, asit >50 µL).\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Asit Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN: Adım 1 - Enzimden D1'ye aktarma\n    # Uç kutusundan bir uç al (kontaminasyon önleme için)\n    pipette.pick_up_tip()\n    \n    kaynak_1 = reservoir[\"A5\"]  # Enzim\n    hedef_1 = plate[\"D1\"]       # Hedef Kuyu\n    \n    # Aspirasyon ve Dispansiyon\n    pipette.aspirate(50, kaynak_1)   \n    pipette.dispense(50, hedef_1)\n\n    # Kullanılmış uçu çöpe at (veya kutuya geri koyabiliriz, ama genellikle çöp atmak standarttır)\n    pipette.drop_tip()\n\n    # PLAN: Adım 2 - Asitten D2'ye aktarma\n    # Yeni bir uç al (kontaminasyon önlemek için)\n    pipette.pick_up_tip()\n    \n    kaynak_2 = reservoir[\"A4\"]  # Asit\n    hedef_2 = plate[\"D2\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_2)   # 50 µL aspirasyon\n    pipette.dispense(50, hedef_2) # 50 µL dispansiyon\n\n    # Kullanılmış uçu çöpe at\n    pipette.drop_tip()\n\n    # VARSAYIM: Hedef kuyular (D1 ve D2) başlangıçta boş veya uygun miktarda sıvıya sahiptir.\n    # VARSAYIM: Rezervuarlar yeterince doludur (enzim >50 µL, asit >50 µL).\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Asit Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN: Adım 1 - Enzimden D1'ye aktarma\n    # Uç kutusundan bir uç al (kontaminasyon önleme için)\n    pipette.pick_up_tip()\n    \n    kaynak_1 = reservoir[\"A5\"]  # Enzim\n    hedef_1 = plate[\"D1\"]       # Hedef Kuyu\n    \n    # Aspirasyon ve Dispansiyon\n    pipette.aspirate(50, kaynak_1)   \n    pipette.dispense(50, hedef_1)\n\n    # Kullanılmış uçu çöpe at (veya kutuya geri koyabiliriz, ama genellikle çöp atmak standarttır)\n    pipette.drop_tip()\n\n    # PLAN: Adım 2 - Asitten D2'ye aktarma\n    # Yeni bir uç al (kontaminasyon önlemek için)\n    pipette.pick_up_tip()\n    \n    kaynak_2 = reservoir[\"A4\"]  # Asit\n    hedef_2 = plate[\"D2\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_2)   # 50 µL aspirasyon\n    pipette.dispense(50, hedef_2) # 50 µL dispansiyon\n\n    # Kullanılmış uçu çöpe at\n    pipette.drop_tip()\n\n    # VARSAYIM: Hedef kuyular (D1 ve D2) başlangıçta boş veya uygun miktarda sıvıya sahiptir.\n    # VARSAYIM: Rezervuarlar yeterince doludur (enzim >50 µL, asit >50 µL).\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Asit Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN: Adım 1 - Enzimden D1'ye aktarma\n    # Uç kutusundan bir uç al (kontaminasyon önleme için)\n    pipette.pick_up_tip()\n    \n    kaynak_1 = reservoir[\"A5\"]  # Enzim\n    hedef_1 = plate[\"D1\"]       # Hedef Kuyu\n    \n    # Aspirasyon ve Dispansiyon\n    pipette.aspirate(50, kaynak_1)   \n    pipette.dispense(50, hedef_1)\n\n    # Kullanılmış uçu çöpe at (veya kutuya geri koyabiliriz, ama genellikle çöp atmak standarttır)\n    pipette.drop_tip()\n\n    # PLAN: Adım 2 - Asitten D2'ye aktarma\n    # Yeni bir uç al (kontaminasyon önlemek için)\n    pipette.pick_up_tip()\n    \n    kaynak_2 = reservoir[\"A4\"]  # Asit\n    hedef_2 = plate[\"D2\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_2)   # 50 µL aspirasyon\n    pipette.dispense(50, hedef_2) # 50 µL dispansiyon\n\n    # Kullanılmış uçu çöpe at\n    pipette.drop_tip()\n\n    # VARSAYIM: Hedef kuyular (D1 ve D2) başlangıçta boş veya uygun miktarda sıvıya sahiptir.\n    # VARSAYIM: Rezervuarlar yeterince doludur (enzim >50 µL, asit >50 µL).\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Asit Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN: Adım 1 - Enzimden D1'ye aktarma\n    # Uç kutusundan bir uç al (kontaminasyon önleme için)\n    pipette.pick_up_tip()\n    \n    kaynak_1 = reservoir[\"A5\"]  # Enzim\n    hedef_1 = plate[\"D1\"]       # Hedef Kuyu\n    \n    # Aspirasyon ve Dispansiyon\n    pipette.aspirate(50, kaynak_1)   \n    pipette.dispense(50, hedef_1)\n\n    # Kullanılmış uçu çöpe at (veya kutuya geri koyabiliriz, ama genellikle çöp atmak standarttır)\n    pipette.drop_tip()\n\n    # PLAN: Adım 2 - Asitten D2'ye aktarma\n    # Yeni bir uç al (kontaminasyon önlemek için)\n    pipette.pick_up_tip()\n    \n    kaynak_2 = reservoir[\"A4\"]  # Asit\n    hedef_2 = plate[\"D2\"]       # Hedef Kuyu\n    \n    pipette.aspirate(50, kaynak_2)   # 50 µL aspirasyon\n    pipette.dispense(50, hedef_2) # 50 µL dispansiyon\n\n    # Kullanılmış uçu çöpe at\n    pipette.drop_tip()\n\n    # VARSAYIM: Hedef kuyular (D1 ve D2) başlangıçta boş veya uygun miktarda sıvıya sahiptir.\n    # VARSAYIM: Rezervuarlar yeterince doludur (enzim >50 µL, asit >50 µL).\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG bu planı uygulamadan önce hangi pipetin 'enzim' ve 'asit' için 50 µL hacim aralığında olduğundan ve doğru labware (rezervuar) konfigürasyonunun sisteme yüklendiğini doğrulayacak?",
+    "sorgu": "Verify liquid 'enzim' and 'acid' are available in reservoir A5 and A4 respectively within loading.txt volume ranges, and confirm the 96-well plate D is loaded correctly in new_labware.txt for single tip transfer operations.",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Planın tüm kontrolleri tutuyor: kaynaklar (rezervuarlar) dolu, hedef kuyular boş ve limitleri içinde, aktar hacimleri pipet kapasitesi ve alt sınır dahilinde.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [2]",
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

@@ -1,0 +1,353 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T12",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:17:40+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: TypeError [line 19]: list indices must be integers or slices, not tuple",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 6,
+ "llm_istek": 6,
+ "sure_s": 52.9,
+ "tekrar": 2,
+ "talimat": "Rezervuar A1'den plaka G1 kuyusuna su koy, sonra plaka G1'den plaka G2 kuyusuna 50 µL aktar. İşin sonunda G1'de 150 µL, G2'de 50 µL su kalsın.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G1",
+   "hacim_ul": 200,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "karistir",
+   "kaynak": "plate G1",
+   "hedef": "plate G1",
+   "hacim_ul": 200,
+   "reaktif": null
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "plate G1",
+   "hedef": "plate G2",
+   "hacim_ul": 50,
+   "reaktif": null
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+  "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den plaka G1'ye 200 µL su aktar\n    pipette.transfer(\n        source=reservoir[\"A1\"], \n        destination=plate.wells()[0, \"G1\"], \n        volume=200\n    )\n\n    # ADIM 2: Plaka G1'deki içeriği karıştır\n    pipette.mix(\n        well=plate.wells()[0, \"G1\"], \n        repetitions=5, \n        aspirate_volume=200, \n        dispense_volume=200\n    )\n\n    # ADIM 3: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.transfer(\n        source=plate.wells()[0, \"G1\"], \n        destination=plate.wells()[0, \"G2\"], \n        volume=50,\n        blow_out=True # Varsayım: Kuyuya sıvıyı tam boşaltmak için sonaflama emişini (blow out) etkinleştiriyoruz.\n    )\n",
+ "log": [],
+ "hata": "TypeError [line 19]: list indices must be integers or slices, not tuple",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, sorunun kaynağı laboratuvar sisteminin kendi kod hatasıdır ve senin talimatın yanlış değil. Sistem doğru planı oluşturmaya çalışırken hata verdi ve işlemi tamamlayamadı. Lütfen bu talebi biraz daha basit bir dille tekrar dene veya farklı bir işlem seç; teknik düzeltmeler yapman gerekmiyor.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuar tanımlamaları (Talimatta belirtilen sıvılar için)\n    water_source = [\"A1\"] # Sadece A1 kullanılıyor\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den plaka G1'ye 200 µL su aktar\n    pipette.transfer(\n        source=water_source[0], \n        destination=plate[\"G1\"], \n        volume=200,\n        tip_layout=\"contiguous\" # Ayrı uç değişimi olmadan tek seferde çekip boşaltma verimliliği için\n    )\n\n    # ADIM 2: Plaka G1'deki içeriği karıştır (Plan karıştırmayı emreder)\n    # VARSAYIM: Karıştırma işlemi standart olarak 5 kez yukarı-aşağı hareket ile yapılır.\n    pipette.mix(\n        well=plate[\"G1\"], \n        repetitions=5, \n        aspirate_volume=200, \n        dispense_volume=200\n    )\n\n    # ADIM 3: Plaka G1'den plaka G2'ye 50 µL aktar (Uç değişimi dahil)\n    # VARSAYIM: Kontaminasyonu önlemek için kaynak ve hedef farklıysa uç değiştirme yapılır.\n    pipette.transfer(\n        source=plate[\"G1\"], \n        destination=plate[\"G2\"], \n        volume=50,\n    )\n\n    # Not: Kodun sonu G1'de ~150 µL (Başlangıç 200 - Aktarılan 50) ve G2'de 50 µL bırakmaktadır.\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "TypeError [line 20]: missing a required argument: 'dest'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuar tanımlamaları (Talimatta belirtilen sıvılar için)\n    water_source = [\"A1\"] # Sadece A1 kullanılıyor\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den plaka G1'ye 200 µL su aktar\n    pipette.transfer(\n        source=water_source[0], \n        destination=plate[\"G1\"], \n        volume=200,\n        tip_layout=\"contiguous\" # Ayrı uç değişimi olmadan tek seferde çekip boşaltma verimliliği için\n    )\n\n    # ADIM 2: Plaka G1'deki içeriği karıştır (Plan karıştırmayı emreder)\n    # VARSAYIM: Karıştırma işlemi standart olarak 5 kez yukarı-aşağı hareket ile yapılır.\n    pipette.mix(\n        well=plate[\"G1\"], \n        repetitions=5, \n        aspirate_volume=200, \n        dispense_volume=200\n    )\n\n    # ADIM 3: Plaka G1'den plaka G2'ye 50 µL aktar (Uç değişimi dahil)\n    # VARSAYIM: Kontaminasyonu önlemek için kaynak ve hedef farklıysa uç değiştirme yapılır.\n    pipette.transfer(\n        source=plate[\"G1\"], \n        destination=plate[\"G2\"], \n        volume=50,\n    )\n\n    # Not: Kodun sonu G1'de ~150 µL (Başlangıç 200 - Aktarılan 50) ve G2'de 50 µL bırakmaktadır.\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den plaka G1'ye 200 µL su aktar\n    pipette.transfer(\n        source=reservoir[\"A1\"], \n        destination=plate[\"G1\"], \n        volume=200,\n        dispense_aspirate_in_place=True # Varsayım: Kaplardaki sıvıyı yerinde emip boşaltarak işlemi tamamlamak için bu parametreyi açık tuttum, ancak standart transfer'de bu genellikle varsayılan davranışdır veya显式 belirtilmez. OpenTrons'da 'dispense_aspirate_in_place' sadece karıştırma veya özel senaryolarda kullanılır, normal aktarım için sadece source/dest/volume yeterlidir. Ancak hata düzeltmesi bağlamında standart transferi kullanacağız.\n    )\n\n    # ADIM 2: Plaka G1'deki içeriği karıştır (Plan karıştırmayı emreder)\n    # Varsayım: Karıştırma işlemi standart olarak 5 kez yukarı-aşağı hareket ile yapılır.\n    pipette.mix(\n        well=plate[\"G1\"], \n        repetitions=5, \n        aspirate_volume=200, \n        dispense_volume=200\n    )\n\n    # ADIM 3: Plaka G1'den plaka G2'ye 50 µL aktar (Uç değişimi dahil)\n    # Varsayım: Kontaminasyonu önlemek ve doğru protokol akışı için transfer sırasında tip değişimi gerçekleşir.\n    pipette.transfer(\n        source=plate[\"G1\"], \n        destination=plate[\"G2\"], \n        volume=50,\n    )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "TypeError [line 17]: missing a required argument: 'dest'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den plaka G1'ye 200 µL su aktar\n    pipette.transfer(\n        source=reservoir[\"A1\"], \n        destination=plate[\"G1\"], \n        volume=200,\n        dispense_aspirate_in_place=True # Varsayım: Kaplardaki sıvıyı yerinde emip boşaltarak işlemi tamamlamak için bu parametreyi açık tuttum, ancak standart transfer'de bu genellikle varsayılan davranışdır veya显式 belirtilmez. OpenTrons'da 'dispense_aspirate_in_place' sadece karıştırma veya özel senaryolarda kullanılır, normal aktarım için sadece source/dest/volume yeterlidir. Ancak hata düzeltmesi bağlamında standart transferi kullanacağız.\n    )\n\n    # ADIM 2: Plaka G1'deki içeriği karıştır (Plan karıştırmayı emreder)\n    # Varsayım: Karıştırma işlemi standart olarak 5 kez yukarı-aşağı hareket ile yapılır.\n    pipette.mix(\n        well=plate[\"G1\"], \n        repetitions=5, \n        aspirate_volume=200, \n        dispense_volume=200\n    )\n\n    # ADIM 3: Plaka G1'den plaka G2'ye 50 µL aktar (Uç değişimi dahil)\n    # Varsayım: Kontaminasyonu önlemek ve doğru protokol akışı için transfer sırasında tip değişimi gerçekleşir.\n    pipette.transfer(\n        source=plate[\"G1\"], \n        destination=plate[\"G2\"], \n        volume=50,\n    )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den plaka G1'ye 200 µL su aktar\n    pipette.transfer(\n        source=reservoir[\"A1\"], \n        destination=plate.wells()[0, \"G1\"], \n        volume=200\n    )\n\n    # ADIM 2: Plaka G1'deki içeriği karıştır\n    pipette.mix(\n        well=plate.wells()[0, \"G1\"], \n        repetitions=5, \n        aspirate_volume=200, \n        dispense_volume=200\n    )\n\n    # ADIM 3: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.transfer(\n        source=plate.wells()[0, \"G1\"], \n        destination=plate.wells()[0, \"G2\"], \n        volume=50,\n        blow_out=True # Varsayım: Kuyuya sıvıyı tam boşaltmak için sonaflama emişini (blow out) etkinleştiriyoruz.\n    )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "TypeError [line 19]: list indices must be integers or slices, not tuple",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den plaka G1'ye 200 µL su aktar\n    pipette.transfer(\n        source=reservoir[\"A1\"], \n        destination=plate.wells()[0, \"G1\"], \n        volume=200\n    )\n\n    # ADIM 2: Plaka G1'deki içeriği karıştır\n    pipette.mix(\n        well=plate.wells()[0, \"G1\"], \n        repetitions=5, \n        aspirate_volume=200, \n        dispense_volume=200\n    )\n\n    # ADIM 3: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.transfer(\n        source=plate.wells()[0, \"G1\"], \n        destination=plate.wells()[0, \"G2\"], \n        volume=50,\n        blow_out=True # Varsayım: Kuyuya sıvıyı tam boşaltmak için sonaflama emişini (blow out) etkinleştiriyoruz.\n    )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "TypeError [line 19]: list indices must be integers or slices, not tuple",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den plaka G1'ye 200 µL su aktar\n    pipette.transfer(\n        source=reservoir[\"A1\"], \n        destination=plate.wells()[0, \"G1\"], \n        volume=200\n    )\n\n    # ADIM 2: Plaka G1'deki içeriği karıştır\n    pipette.mix(\n        well=plate.wells()[0, \"G1\"], \n        repetitions=5, \n        aspirate_volume=200, \n        dispense_volume=200\n    )\n\n    # ADIM 3: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.transfer(\n        source=plate.wells()[0, \"G1\"], \n        destination=plate.wells()[0, \"G2\"], \n        volume=50,\n        blow_out=True # Varsayım: Kuyuya sıvıyı tam boşaltmak için sonaflama emişini (blow out) etkinleştiriyoruz.\n    )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "TypeError [line 19]: list indices must be integers or slices, not tuple",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den plaka G1'ye 200 µL su aktar\n    pipette.transfer(\n        source=reservoir[\"A1\"], \n        destination=plate.wells()[0, \"G1\"], \n        volume=200\n    )\n\n    # ADIM 2: Plaka G1'deki içeriği karıştır\n    pipette.mix(\n        well=plate.wells()[0, \"G1\"], \n        repetitions=5, \n        aspirate_volume=200, \n        dispense_volume=200\n    )\n\n    # ADIM 3: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.transfer(\n        source=plate.wells()[0, \"G1\"], \n        destination=plate.wells()[0, \"G2\"], \n        volume=50,\n        blow_out=True # Varsayım: Kuyuya sıvıyı tam boşaltmak için sonaflama emişini (blow out) etkinleştiriyoruz.\n    )\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Rezervuarlardan plaka içine sıvı aktarmak ve karıştırma işlemleri için hangi pipet modellerinin (P1000/P300) destekledikleri hacim aralıkları doğrulanmalı?",
+    "sorgu": "loading.txt: pipette_tips support for water, reservoir A1, plate G1 volume range",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

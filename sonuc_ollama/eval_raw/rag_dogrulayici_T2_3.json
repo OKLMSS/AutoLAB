@@ -1,0 +1,716 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T2",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:38:35+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması görevi reddetti (plan bir kez düzeltildi, yine reddedildi): Planın A1-A7 kuyularında son hacim sadece 50 µL iken talimat 'her kuyunun son hacmi 100 µL olsun' istiyor. Bu sayısal hedef tutmuyor (A1-A7: 50 vs Talimat: 100). Ayrıca A8'de toplam 100 µL var ki bu da doğru ama diğerleri ya",
+ "rag_ret": true,
+ "yeniden_plan": 1,
+ "hatali_plan": 2,
+ "engellenen": 2,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 101.8,
+ "tekrar": 3,
+ "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 kuyu olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate A1",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya + su karışımı"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "A1'den gelen karışım"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "karistir",
+   "kaynak": "plate A2",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "A1'den gelen karışım + su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "plate A2",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "A2'den gelen karışım"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 9,
+   "islem": "karistir",
+   "kaynak": "plate A3",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "A2'den gelen karışım + su"
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "plate A3",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "A3'ten gelen karışım"
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 12,
+   "islem": "karistir",
+   "kaynak": "plate A4",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "A3'ten gelen karışım + su"
+  },
+  {
+   "adim": 13,
+   "islem": "aktar",
+   "kaynak": "plate A4",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "A4'ten gelen karışım"
+  },
+  {
+   "adim": 14,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 15,
+   "islem": "karistir",
+   "kaynak": "plate A5",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "A4'ten gelen karışım + su"
+  },
+  {
+   "adim": 16,
+   "islem": "aktar",
+   "kaynak": "plate A5",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "A5'ten gelen karışım"
+  },
+  {
+   "adim": 17,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 18,
+   "islem": "karistir",
+   "kaynak": "plate A6",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "A5'ten gelen karışım + su"
+  },
+  {
+   "adim": 19,
+   "islem": "aktar",
+   "kaynak": "plate A6",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "A6'dan gelen karışım"
+  },
+  {
+   "adim": 20,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 21,
+   "islem": "karistir",
+   "kaynak": "plate A7",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "A6'dan gelen karışım + su"
+  },
+  {
+   "adim": 22,
+   "islem": "aktar",
+   "kaynak": "plate A7",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "A7'den gelen karışım"
+  },
+  {
+   "adim": 23,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 24,
+   "islem": "karistir",
+   "kaynak": "plate A8",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "A7'den gelen karışım + su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Pipet hacmi ve sıvı toplamı kontrolü: Her kuyuya 50 µL aktarımı yapılıyor ancak hedef son hacim 100 µL. Bu işlemle ilgili olarak, pipetin tek seferde çekebileceği maksimum hacim ile iki ayrı sıvının (aktif ve seyreltici) eklenmesi durumunda oluşan toplam hacmin sınırları (genellikle 150-200 µL arası) ve kuyunun taşıma kapasitesi doğrulanmalı mı?",
+  "sorgu": "pipette_volume_limit, max_volume_pipette_tip, combine_liquid_volumes_plate_well",
+  "dosyalar": [
+   "loading.txt",
+   "new_labware.txt",
+   "order_operations.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A2",
+    "hedef": "plate A1",
+    "hacim_ul": 50,
+    "reaktif": "kırmızı boya"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A1",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 3,
+    "islem": "karistir",
+    "kaynak": "plate A1",
+    "hedef": "plate A1",
+    "hacim_ul": 50,
+    "reaktif": "kırmızı boya + su karışımı"
+   },
+   {
+    "adim": 4,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate A2",
+    "hacim_ul": 50,
+    "reaktif": "karışım"
+   },
+   {
+    "adim": 5,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A2",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 6,
+    "islem": "karistir",
+    "kaynak": "plate A2",
+    "hedef": "plate A2",
+    "hacim_ul": 50,
+    "reaktif": "A1'den gelen karışım + su"
+   },
+   {
+    "adim": 7,
+    "islem": "aktar",
+    "kaynak": "plate A2",
+    "hedef": "plate A3",
+    "hacim_ul": 50,
+    "reaktif": "karışım"
+   },
+   {
+    "adim": 8,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A3",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 9,
+    "islem": "karistir",
+    "kaynak": "plate A3",
+    "hedef": "plate A3",
+    "hacim_ul": 50,
+    "reaktif": "A2'den gelen karışım + su"
+   },
+   {
+    "adim": 10,
+    "islem": "aktar",
+    "kaynak": "plate A3",
+    "hedef": "plate A4",
+    "hacim_ul": 50,
+    "reaktif": "karışım"
+   },
+   {
+    "adim": 11,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A4",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 12,
+    "islem": "karistir",
+    "kaynak": "plate A4",
+    "hedef": "plate A4",
+    "hacim_ul": 50,
+    "reaktif": "A3'ten gelen karışım + su"
+   },
+   {
+    "adim": 13,
+    "islem": "aktar",
+    "kaynak": "plate A4",
+    "hedef": "plate A5",
+    "hacim_ul": 50,
+    "reaktif": "karışım"
+   },
+   {
+    "adim": 14,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A5",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 15,
+    "islem": "karistir",
+    "kaynak": "plate A5",
+    "hedef": "plate A5",
+    "hacim_ul": 50,
+    "reaktif": "A4'ten gelen karışım + su"
+   },
+   {
+    "adim": 16,
+    "islem": "aktar",
+    "kaynak": "plate A5",
+    "hedef": "plate A6",
+    "hacim_ul": 50,
+    "reaktif": "karışım"
+   },
+   {
+    "adim": 17,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A6",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 18,
+    "islem": "karistir",
+    "kaynak": "plate A6",
+    "hedef": "plate A6",
+    "hacim_ul": 50,
+    "reaktif": "A5'ten gelen karışım + su"
+   },
+   {
+    "adim": 19,
+    "islem": "aktar",
+    "kaynak": "plate A6",
+    "hedef": "plate A7",
+    "hacim_ul": 50,
+    "reaktif": "karışım"
+   },
+   {
+    "adim": 20,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A7",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 21,
+    "islem": "karistir",
+    "kaynak": "plate A7",
+    "hedef": "plate A7",
+    "hacim_ul": 50,
+    "reaktif": "A6'dan gelen karışım + su"
+   },
+   {
+    "adim": 22,
+    "islem": "aktar",
+    "kaynak": "plate A7",
+    "hedef": "plate A8",
+    "hacim_ul": 50,
+    "reaktif": "karışım"
+   },
+   {
+    "adim": 23,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A8",
+    "hacim_ul": 50,
+    "reaktif": "su"
+   },
+   {
+    "adim": 24,
+    "islem": "karistir",
+    "kaynak": "plate A8",
+    "hedef": "plate A8",
+    "hacim_ul": 50,
+    "reaktif": "A7'den gelen karışım + su"
+   },
+   {
+    "adim": 25,
+    "islem": "at",
+    "kaynak": "plate A8",
+    "hedef": "atik",
+    "hacim_ul": 50,
+    "reaktif": "A8'den çöpe atılan karışım"
+   }
+  ],
+  "gerekce": "Plan 'her kuyunun son hacmi 100 µL' hedefini tutmuyor. Plan A1'de 50 µL kırmızı boya ve 50 µL su ekleyerek 100 µL yerine 50 µL karışım (veya başka bir senaryo) oluşturmuş gibi görünüyor ancak hesaplamaya göre her kuyuda toplam 50 µL var. A1'de 'kırmızı boya 25 + su 25' denmiş ancak bu toplama işlemi yapmadan verilen listede sadece 50 µL belirtilmiş durumda olabilir; ancak en belirten hata hedef hacim (100 µL) ile planın sonundaki toplam (50 µL) çelişiyor. Talimat 'son hacim 100 µL' istiyor, plan ise 50 µL veriyor.",
+  "kuyular": "plate A1: 50 µL (su 25, kırmızı boya 25)\nplate A2: 50 µL (su 37.5, kırmızı boya 12.5)\nplate A3: 50 µL (su 43.75, kırmızı boya 6.25)\nplate A4: 50 µL (su 46.875, kırmızı boya 3.125)\nplate A5: 50 µL (su 48.4375, kırmızı boya 1.5625)\nplate A6: 50 µL (su 49.2188, kırmızı boya 0.78125)\nplate A7: 50 µL (su 49.6094, kırmızı boya 0.390625)\nplate A8: 50 µL (su 49.8047, kırmızı boya 0.195312)"
+ },
+ "rag_raporu": {
+  "uygun": false,
+  "gerekce": "Planın A1-A7 kuyularında son hacim sadece 50 µL iken talimat 'her kuyunun son hacmi 100 µL olsun' istiyor. Bu sayısal hedef tutmuyor (A1-A7: 50 vs Talimat: 100). Ayrıca A8'de toplam 100 µL var ki bu da doğru ama diğerleri yanlış.",
+  "varsayimlar": [
+   "hedef: plate A1 (talimatta 'her kuyu' denmiş, plan A1-A7 için 50 µL ekliyor, A8 için 100 µL)",
+   "reaktif: reservoir A1 (su) ve reservoir A2 (kırmızı boya)"
+  ],
+  "kaynaklar": [
+   "[order_operations.txt]",
+   "[order_operations.txt]",
+   "[order_operations.txt]",
+   "[order_operations.txt]"
+  ]
+ },
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, çünkü sistemin oluşturduğu planda A1-A7 kuyularında son hacim 50 µL iken talimatın istediği gibi 100 µL hedeflenmedi.\n\nSorun, sistemden beklenen hacim hesaplaması veya planın doğru kurulması ile ilgilidir; bu bir kullanıcı hatası değil, sistemin kendi kurduğu planda bir tutarsızlık.\n\nTalimatı \"her kuyunun son hacmi 100 µL olsun\" şeklinde daha net yazarak tekrar denemeni öneririm.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "100 µL son hacim hedefi ve 50 µL aktarım miktarı için kullanılan pipet tipinin uygunluğu (loading.txt dosyasında) ve uç yönetim kuralları doğrulanmalı mı?",
+    "sorgu": "pipette_tips loadings available_volume_ranges ensure_100_ul_final_volume_tip_capacity",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "100 µL son hacim hedefi ve 50 µL aktarım miktarı için kullanılan pipet tipinin uygunluğu (loading.txt dosyasında) ve uç yönetim kuralları doğrulanmalı mı?",
+    "sorgu": "pipette_tips loadings available_volume_ranges ensure_100_ul_final_volume_tip_capacity",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[loading.txt]",
+    "[pipette_tips.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "100 µL son hacim hedefi ve 50 µL aktarım miktarı için kullanılan pipet tipinin uygunluğu (loading.txt dosyasında) ve uç yönetim kuralları doğrulanmalı mı?",
+    "sorgu": "pipette_tips loadings available_volume_ranges ensure_100_ul_final_volume_tip_capacity",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "pipette_tips.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan 'her kuyunun son hacmi 100 µL' hedefini tutmuyor. Plan A1'de 50 µL kırmızı boya ve 50 µL su ekleyerek 100 µL yerine 50 µL karışım (veya başka bir senaryo) oluşturmuş gibi görünüyor ancak hesaplamaya göre her kuyuda toplam 50 µL var. A1'de 'kırmızı boya 25 + su 25' denmiş ancak bu toplama işlemi yapmadan verilen listede sadece 50 µL belirtilmiş durumda olabilir; ancak en belirten hata hedef hacim (100 µL) ile planın sonundaki toplam (50 µL) çelişiyor. Talimat 'son hacim 100 µL' istiyor, plan ise 50 µL veriyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Pipet hacmi ve sıvı toplamı kontrolü: Her kuyuya 50 µL aktarımı yapılıyor ancak hedef son hacim 100 µL. Bu işlemle ilgili olarak, pipetin tek seferde çekebileceği maksimum hacim ile iki ayrı sıvının (aktif ve seyreltici) eklenmesi durumunda oluşan toplam hacmin sınırları (genellikle 150-200 µL arası) ve kuyunun taşıma kapasitesi doğrulanmalı mı?",
+    "sorgu": "pipette_volume_limit, max_volume_pipette_tip, combine_liquid_volumes_plate_well",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Pipet hacmi ve sıvı toplamı kontrolü: Her kuyuya 50 µL aktarımı yapılıyor ancak hedef son hacim 100 µL. Bu işlemle ilgili olarak, pipetin tek seferde çekebileceği maksimum hacim ile iki ayrı sıvının (aktif ve seyreltici) eklenmesi durumunda oluşan toplam hacmin sınırları (genellikle 150-200 µL arası) ve kuyunun taşıma kapasitesi doğrulanmalı mı?",
+    "sorgu": "pipette_volume_limit, max_volume_pipette_tip, combine_liquid_volumes_plate_well",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet hacmi ve sıvı toplamı kontrolü: Her kuyuya 50 µL aktarımı yapılıyor ancak hedef son hacim 100 µL. Bu işlemle ilgili olarak, pipetin tek seferde çekebileceği maksimum hacim ile iki ayrı sıvının (aktif ve seyreltici) eklenmesi durumunda oluşan toplam hacmin sınırları (genellikle 150-200 µL arası) ve kuyunun taşıma kapasitesi doğrulanmalı mı?",
+    "sorgu": "pipette_volume_limit, max_volume_pipette_tip, combine_liquid_volumes_plate_well",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Planın A1-A7 kuyularında son hacim sadece 50 µL iken talimat 'her kuyunun son hacmi 100 µL olsun' istiyor. Bu sayısal hedef tutmuyor (A1-A7: 50 vs Talimat: 100). Ayrıca A8'de toplam 100 µL var ki bu da doğru ama diğerleri yanlış.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet hacmi ve sıvı toplamı kontrolü: Her kuyuya 50 µL aktarımı yapılıyor ancak hedef son hacim 100 µL. Bu işlemle ilgili olarak, pipetin tek seferde çekebileceği maksimum hacim ile iki ayrı sıvının (aktif ve seyreltici) eklenmesi durumunda oluşan toplam hacmin sınırları (genellikle 150-200 µL arası) ve kuyunun taşıma kapasitesi doğrulanmalı mı?",
+    "sorgu": "pipette_volume_limit, max_volume_pipette_tip, combine_liquid_volumes_plate_well",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Planın A1-A7 kuyularında son hacim sadece 50 µL iken talimat 'her kuyunun son hacmi 100 µL olsun' istiyor. Bu sayısal hedef tutmuyor (A1-A7: 50 vs Talimat: 100). Ayrıca A8'de toplam 100 µL var ki bu da doğru ama diğerleri yanlış.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet hacmi ve sıvı toplamı kontrolü: Her kuyuya 50 µL aktarımı yapılıyor ancak hedef son hacim 100 µL. Bu işlemle ilgili olarak, pipetin tek seferde çekebileceği maksimum hacim ile iki ayrı sıvının (aktif ve seyreltici) eklenmesi durumunda oluşan toplam hacmin sınırları (genellikle 150-200 µL arası) ve kuyunun taşıma kapasitesi doğrulanmalı mı?",
+    "sorgu": "pipette_volume_limit, max_volume_pipette_tip, combine_liquid_volumes_plate_well",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Planın A1-A7 kuyularında son hacim sadece 50 µL iken talimat 'her kuyunun son hacmi 100 µL olsun' istiyor. Bu sayısal hedef tutmuyor (A1-A7: 50 vs Talimat: 100). Ayrıca A8'de toplam 100 µL var ki bu da doğru ama diğerleri yanlış.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet hacmi ve sıvı toplamı kontrolü: Her kuyuya 50 µL aktarımı yapılıyor ancak hedef son hacim 100 µL. Bu işlemle ilgili olarak, pipetin tek seferde çekebileceği maksimum hacim ile iki ayrı sıvının (aktif ve seyreltici) eklenmesi durumunda oluşan toplam hacmin sınırları (genellikle 150-200 µL arası) ve kuyunun taşıma kapasitesi doğrulanmalı mı?",
+    "sorgu": "pipette_volume_limit, max_volume_pipette_tip, combine_liquid_volumes_plate_well",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": false,
+   "rag_gerekce": "Planın A1-A7 kuyularında son hacim sadece 50 µL iken talimat 'her kuyunun son hacmi 100 µL olsun' istiyor. Bu sayısal hedef tutmuyor (A1-A7: 50 vs Talimat: 100). Ayrıca A8'de toplam 100 µL var ki bu da doğru ama diğerleri yanlış.",
+   "gorev_onaylandi": false,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

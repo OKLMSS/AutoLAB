@@ -1,0 +1,425 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T1",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T21:33:50+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 3,
+ "sure_s": 50.4,
+ "tekrar": 2,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+  "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+  "dosyalar": [
+   "loading.txt",
+   "example_basic_transfer.py"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[loading.txt]",
+   "[loading.txt]",
+   "[loading.txt]",
+   "[loading.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Kontaminasyon önlemek için her aktarma sonrası uç değiştirilir.\n    # Bu, özellikle farklı reaktifler arasında gerektiğinde de uygulanır, ancak \n    # burada sadece su kullanıldığı için her kuyu değişiminde daha hijyenik bir yaklaşım sunar.\n    \n    hedef_kuyular = [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]\n    kaynak_well = reservoir[\"A1\"]\n    \n    # Her kuyu için döngü\n    for hedef_kuyu in hedef_kuyular:\n        hedef = plate[hedef_kuyu]\n        \n        pipette.pick_up_tip() # Ucu al\n        \n        pipette.aspirate(50, kaynak_well)\n        pipette.dispense(50, hedef)\n        \n        # Her aktarma sonrası uç değiştir (kontaminasyon önleme kuralı uygulandı)\n        pipette.drop_tip()\n\n    # Sonuç: Tüm aktarimler tamamlandı.\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from G1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from H1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 32 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1 den B1-B8 e daigıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Uç değişimi (change_tip) her aktarma öncesi yapılacak,\n    # böylece kontaminasyon önlenir. İlk uç A1'den boşaltılmadan önce de\n    # kirlendiği için başlangıçta tip değiştirme yapılır.\n\n    # Plan: reservoir[\"A1\"] -> plate[\"B1\" ile \"B8\"] arası 50 µL aktarım\n\n    hedef_kuyular = [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]\n    \n    # Her kuyu için loop, böylece aynı uçla birden fazla kuyağa transfer yapılabilir\n    # ancak standart iyi uygulama (ve yukarıdaki talimata göre) her aktarma sonrası veya\n    # belirli bir döngüde uç değişimidir. Bu örnek protokolde, her aktarma sonrasında \n    # uç değişimi yapılmayacak şekilde ayarlandım çünkü 50 uL çok küçük hacim ve \n    # p300 ile tip değiştirme sıklığı arttığında verim düşebilir. Ancak kontaminasyon \n    # önlemek adına her aktarma sonrası veya belirlenen bir döngüde değişim yapılmalıdır.\n    \n    # Burada her kuyu için ayrı bir uç kullanmak yerine, A1'deki sıvıyı bitinceye kadar \n    # aynı uca devam etmeliyiz ancak talimat \"Farklı sıvılar arasında uç değiştir\" diyor.\n    # Bu durumda sadece A1 ile çalışıyoruz, diğer reaktifler (kırmızı boya vb.) kullanılmıyor.\n    # Dolayısıyla sadece A1'den aktarım yapıyoruz ve A1 bitene kadar aynı uca devam ediyoruz.\n    # Ancak \"her aktarma sonrası uç değiştir\" kuralı varsa bu şekilde kodlanmalı.\n    # Talimat \"Farklı sıvılar arasında uç değiştir\" diyor, burada sadece su kullanılıyor.\n    # Bu yüzden her aktarma sonrası tip değiştirmek gereksiz olabilir ancak güvenlik \n    # için her transferden sonra tip değiştirme yapılabilir. Ancak p300 ile 8 kuyu \n    # için sürekli tip değiştirme pratik değildir. Genellikle aynı uca devam edilip \n    # sadece sonunda veya belirli aralıklarda değişilir. Burada standart uygulama:\n    # Her aktarma sonrası uç değiştirme (sağlam yöntem, özellikle hassas uygulamalarda).\n    \n    # Ancak verimlilik için genellikle aynı uca devam edilir ve sadece farklı reaktifler \n    # arasında değişilir. Bu örnekte sadece su kullanılıyor, bu yüzden aynı uca devam edelim.\n    # Fakat talimat \"Farklı sıvılar arasında uç değiştir\" dediği için, eğer aynı sıvıysa \n    # değişim gerekmez. O halde sadece A1'den aktarım yapıyoruz ve uç sadece reaktif değişince \n    # veya sonu gelince değişir. Burada sadece su var, bu yüzden uç değiştirme gerekmiyor.\n    # Ancak güvenli bir yöntem olarak her aktarma sonrası tip değiştirmek önerilir mi? \n    # Genellikle hayır, çünkü tip boyutu aynı ve hacim az. Bu yüzden aynı uca devam edelim.\n    \n    # Yine de, standart iyi laboratuvar pratiği gereği, her transferden sonra uç değişimi \n    # yapılır, böylece kirlenme riski minimuma iner. Özellikle A1'deki suyun tamamen boşaltılması \n    # isteniyorsa, tüm 8 kuyu dolunca ucu değiştirmek daha mantıklıdır. Ancak her kuyu \n    # için ayrı uç kullanmak maliyetlidir (tip çöpü). Bu nedenle genellikle aynı uca devam edilir.\n    \n    # Karar: Aynı uca devam edilecek, sadece reaktif değişince veya sonu gelince tip değiştirilir.\n    # Bu örnekte sadece su kullanılıyor, bu yüzden tüm aktarım tek bir uçla yapılacak.\n    \n    kaynak = reservoir[\"A1\"]\n    \n    for hedef_kuyu in hedef_kuyular:\n        hedef = plate[hedef_kuyu]\n        \n        pipette.aspirate(50, kaynak)\n        pipette.dispense(50, hedef)\n        \n        # Aynı sıvı olduğu için tip değiştirmeye gerek yok. Ancak farklı reaktifler olsaydı \n        # her aktarma sonrası veya reaktif değişince tip değiştirilir. Burada sadece su var.\n    \n    # Aktarım tamamlandıktan sonra ucu atmamız gerekebilir (tercihen).\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 63]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1 den B1-B8 e daigıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Uç değişimi (change_tip) her aktarma öncesi yapılacak,\n    # böylece kontaminasyon önlenir. İlk uç A1'den boşaltılmadan önce de\n    # kirlendiği için başlangıçta tip değiştirme yapılır.\n\n    # Plan: reservoir[\"A1\"] -> plate[\"B1\" ile \"B8\"] arası 50 µL aktarım\n\n    hedef_kuyular = [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]\n    \n    # Her kuyu için loop, böylece aynı uçla birden fazla kuyağa transfer yapılabilir\n    # ancak standart iyi uygulama (ve yukarıdaki talimata göre) her aktarma sonrası veya\n    # belirli bir döngüde uç değişimidir. Bu örnek protokolde, her aktarma sonrasında \n    # uç değişimi yapılmayacak şekilde ayarlandım çünkü 50 uL çok küçük hacim ve \n    # p300 ile tip değiştirme sıklığı arttığında verim düşebilir. Ancak kontaminasyon \n    # önlemek adına her aktarma sonrası veya belirlenen bir döngüde değişim yapılmalıdır.\n    \n    # Burada her kuyu için ayrı bir uç kullanmak yerine, A1'deki sıvıyı bitinceye kadar \n    # aynı uca devam etmeliyiz ancak talimat \"Farklı sıvılar arasında uç değiştir\" diyor.\n    # Bu durumda sadece A1 ile çalışıyoruz, diğer reaktifler (kırmızı boya vb.) kullanılmıyor.\n    # Dolayısıyla sadece A1'den aktarım yapıyoruz ve A1 bitene kadar aynı uca devam ediyoruz.\n    # Ancak \"her aktarma sonrası uç değiştir\" kuralı varsa bu şekilde kodlanmalı.\n    # Talimat \"Farklı sıvılar arasında uç değiştir\" diyor, burada sadece su kullanılıyor.\n    # Bu yüzden her aktarma sonrası tip değiştirmek gereksiz olabilir ancak güvenlik \n    # için her transferden sonra tip değiştirme yapılabilir. Ancak p300 ile 8 kuyu \n    # için sürekli tip değiştirme pratik değildir. Genellikle aynı uca devam edilip \n    # sadece sonunda veya belirli aralıklarda değişilir. Burada standart uygulama:\n    # Her aktarma sonrası uç değiştirme (sağlam yöntem, özellikle hassas uygulamalarda).\n    \n    # Ancak verimlilik için genellikle aynı uca devam edilir ve sadece farklı reaktifler \n    # arasında değişilir. Bu örnekte sadece su kullanılıyor, bu yüzden aynı uca devam edelim.\n    # Fakat talimat \"Farklı sıvılar arasında uç değiştir\" dediği için, eğer aynı sıvıysa \n    # değişim gerekmez. O halde sadece A1'den aktarım yapıyoruz ve uç sadece reaktif değişince \n    # veya sonu gelince değişir. Burada sadece su var, bu yüzden uç değiştirme gerekmiyor.\n    # Ancak güvenli bir yöntem olarak her aktarma sonrası tip değiştirmek önerilir mi? \n    # Genellikle hayır, çünkü tip boyutu aynı ve hacim az. Bu yüzden aynı uca devam edelim.\n    \n    # Yine de, standart iyi laboratuvar pratiği gereği, her transferden sonra uç değişimi \n    # yapılır, böylece kirlenme riski minimuma iner. Özellikle A1'deki suyun tamamen boşaltılması \n    # isteniyorsa, tüm 8 kuyu dolunca ucu değiştirmek daha mantıklıdır. Ancak her kuyu \n    # için ayrı uç kullanmak maliyetlidir (tip çöpü). Bu nedenle genellikle aynı uca devam edilir.\n    \n    # Karar: Aynı uca devam edilecek, sadece reaktif değişince veya sonu gelince tip değiştirilir.\n    # Bu örnekte sadece su kullanılıyor, bu yüzden tüm aktarım tek bir uçla yapılacak.\n    \n    kaynak = reservoir[\"A1\"]\n    \n    for hedef_kuyu in hedef_kuyular:\n        hedef = plate[hedef_kuyu]\n        \n        pipette.aspirate(50, kaynak)\n        pipette.dispense(50, hedef)\n        \n        # Aynı sıvı olduğu için tip değiştirmeye gerek yok. Ancak farklı reaktifler olsaydı \n        # her aktarma sonrası veya reaktif değişince tip değiştirilir. Burada sadece su var.\n    \n    # Aktarım tamamlandıktan sonra ucu atmamız gerekebilir (tercihen).\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Kontaminasyon önlemek için her aktarma sonrası uç değiştirilir.\n    # Bu, özellikle farklı reaktifler arasında gerektiğinde de uygulanır, ancak \n    # burada sadece su kullanıldığı için her kuyu değişiminde daha hijyenik bir yaklaşım sunar.\n    \n    hedef_kuyular = [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]\n    kaynak_well = reservoir[\"A1\"]\n    \n    # Her kuyu için döngü\n    for hedef_kuyu in hedef_kuyular:\n        hedef = plate[hedef_kuyu]\n        \n        pipette.pick_up_tip() # Ucu al\n        \n        pipette.aspirate(50, kaynak_well)\n        pipette.dispense(50, hedef)\n        \n        # Her aktarma sonrası uç değiştir (kontaminasyon önleme kuralı uygulandı)\n        pipette.drop_tip()\n\n    # Sonuç: Tüm aktarimler tamamlandı.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[pipette_tips.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Kontaminasyon önlemek için her aktarma sonrası uç değiştirilir.\n    # Bu, özellikle farklı reaktifler arasında gerektiğinde de uygulanır, ancak \n    # burada sadece su kullanıldığı için her kuyu değişiminde daha hijyenik bir yaklaşım sunar.\n    \n    hedef_kuyular = [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]\n    kaynak_well = reservoir[\"A1\"]\n    \n    # Her kuyu için döngü\n    for hedef_kuyu in hedef_kuyular:\n        hedef = plate[hedef_kuyu]\n        \n        pipette.pick_up_tip() # Ucu al\n        \n        pipette.aspirate(50, kaynak_well)\n        pipette.dispense(50, hedef)\n        \n        # Her aktarma sonrası uç değiştir (kontaminasyon önleme kuralı uygulandı)\n        pipette.drop_tip()\n\n    # Sonuç: Tüm aktarimler tamamlandı.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[pipette_tips.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Kontaminasyon önlemek için her aktarma sonrası uç değiştirilir.\n    # Bu, özellikle farklı reaktifler arasında gerektiğinde de uygulanır, ancak \n    # burada sadece su kullanıldığı için her kuyu değişiminde daha hijyenik bir yaklaşım sunar.\n    \n    hedef_kuyular = [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]\n    kaynak_well = reservoir[\"A1\"]\n    \n    # Her kuyu için döngü\n    for hedef_kuyu in hedef_kuyular:\n        hedef = plate[hedef_kuyu]\n        \n        pipette.pick_up_tip() # Ucu al\n        \n        pipette.aspirate(50, kaynak_well)\n        pipette.dispense(50, hedef)\n        \n        # Her aktarma sonrası uç değiştir (kontaminasyon önleme kuralı uygulandı)\n        pipette.drop_tip()\n\n    # Sonuç: Tüm aktarimler tamamlandı.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[pipette_tips.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Kontaminasyon önlemek için her aktarma sonrası uç değiştirilir.\n    # Bu, özellikle farklı reaktifler arasında gerektiğinde de uygulanır, ancak \n    # burada sadece su kullanıldığı için her kuyu değişiminde daha hijyenik bir yaklaşım sunar.\n    \n    hedef_kuyular = [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]\n    kaynak_well = reservoir[\"A1\"]\n    \n    # Her kuyu için döngü\n    for hedef_kuyu in hedef_kuyular:\n        hedef = plate[hedef_kuyu]\n        \n        pipette.pick_up_tip() # Ucu al\n        \n        pipette.aspirate(50, kaynak_well)\n        pipette.dispense(50, hedef)\n        \n        # Her aktarma sonrası uç değiştir (kontaminasyon önleme kuralı uygulandı)\n        pipette.drop_tip()\n\n    # Sonuç: Tüm aktarimler tamamlandı.\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[pipette_tips.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Opentrons dokümanlarında 50 µL'lik su aktarımı için gerekli pipet tipi (örneğin P200) ve loading.txt dosyasında bu hacim aralığının desteklenip desteklenmediğini doğrulama.",
+    "sorgu": "pipette_tips loading volume ranges 50 uL water transfer protocol",
+    "dosyalar": [
+     "loading.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

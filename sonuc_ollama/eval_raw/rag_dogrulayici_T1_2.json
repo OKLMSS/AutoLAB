@@ -1,0 +1,461 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T1",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T21:36:25+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: AttributeError [line 16]: 'Well' object has no attribute 'add_reagent'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 6,
+ "llm_istek": 6,
+ "sure_s": 93.7,
+ "tekrar": 2,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+  "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt",
+   "example_basic_transfer.py"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[loading.txt]",
+   "[loading.txt]",
+   "[loading.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50uL Dağıtım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar başlangıçta boş geliyor, sıvıları manuel ekliyoruz.\n    reservoir[\"A1\"].add_reagent(\"su\", 5000) \n\n    # Plan gereği aynı sıvıdan (A1) birden fazla aktarma yapıyoruz. \n    # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. Burada aynı sıvı olduğu için \n    # teknik olarak arada değiştirmek şart değil, ancak protokolün temizliği için her transfer öncesi \n    # uç temizliği (aspirate boşluk) veya direkt yeni tip takmak seçilebilir.\n    # Basitlik ve hız için aynı uçu kullanarak aktaracağız çünkü hepsi su.\n\n    for hedef_kodu in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.transfer(50, reservoir[\"A1\"], plate[hedef_kodu])\n\n    # PROSEDÜR SONU: Ucu bırak\n    pipette.drop_tip()\n",
+ "log": [],
+ "hata": "AttributeError [line 16]: 'Well' object has no attribute 'add_reagent'",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, bir hata oluştu çünkü sistemde beklenmedik bir kod hatası var. Bu durum kullanıcı hatası değil, sistemin kendi yazılımının düzgün çalışmadığını gösteriyor. Lütfen işlemi tekrar denerseniz veya talimatı mümkün olduğunca basit şekilde yeniden yazarsanız yardımcı olabilirim. Hacim hesaplamaları veya alternatif öneriler sunmamız şu anda mümkün değil.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50uL Dağıtım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # SU KAYNAĞINI REZERVUARA EKLE (Masadaki Düzen Kuralları'na göre)\n    reservoir[\"A1\"].set_contents(\"su\", 5000, source=None)\n\n    # AŞAMA 1: Su kaynağını hazırla ve uçları al\n    pipette.pick_up_tip()\n\n    # B1 kuyusuna aktar\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B1\"])\n\n    # B2 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B2\"])\n\n    # B3 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B3\"])\n\n    # B4 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B4\"])\n\n    # B5 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B5\"])\n\n    # B6 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B6\"])\n\n    # B7 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B7\"])\n\n    # B8 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B8\"])\n\n    # Ucu bırak\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 16]: 'Well' object has no attribute 'set_contents'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50uL Dağıtım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # SU KAYNAĞINI REZERVUARA EKLE (Masadaki Düzen Kuralları'na göre)\n    reservoir[\"A1\"].set_contents(\"su\", 5000, source=None)\n\n    # AŞAMA 1: Su kaynağını hazırla ve uçları al\n    pipette.pick_up_tip()\n\n    # B1 kuyusuna aktar\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B1\"])\n\n    # B2 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B2\"])\n\n    # B3 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B3\"])\n\n    # B4 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B4\"])\n\n    # B5 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B5\"])\n\n    # B6 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B6\"])\n\n    # B7 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B7\"])\n\n    # B8 kuyusuna aktar (aynı su kaynağından)\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B8\"])\n\n    # Ucu bırak\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[loading.txt]",
+    "[loading.txt]",
+    "[loading.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50uL Dağıtım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # REAKTİFLERİ REZERVUARA EKLE\n    VARSAYIM: Rezervuar başlangıçta boş geliyor, sıvıları manuel ekliyoruz.\n    reservoir[\"A1\"].add_reagent(\"su\", 5000)  # Su kaynağını hazırla\n\n    # ADIM: Uç değiştir (kontaminasyon önlemek için ilk aktarım öncesi veya her transfer sonrası isteğe bağlı)\n    # Plan gereği aynı sıvıdan (A1) birden fazla aktarma yapıyoruz. Kontaminasyonu azaltmak için \n    # her kuyu arasındaki transferlerde uç değiştirmemek genelde kabul görür ama temizlik prosedürü istenirse yapılır.\n    # Burada talimat \"Uç kutusunda 96 uç var\" ve \"farklı sıvılar arasında uç değiştir\" diyor.\n    # Ancak A1'den B1-B8'e aynı sıvı (su) dağıtıyoruz. Dolayısıyla arada uç değiştirmek zorunlu değil.\n    # Yine de hijyen kuralları için ilk kuyu öncesi ve sonu kontrol edelim.\n\n    # B1 KUYUSUNA AKTARIM\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B1\"])\n\n    # AŞAMA 2 İLE 9 İLE: Diğer kuyulara aktarma (aynı uç kullanılabilir veya hijyen için değişebilir)\n    # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. Burada aynı sıvı olduğu için \n    # teknik olarak arada değiştirmek şart değil, ancak protokolün temizliği için her transfer öncesi \n    # uç temizliği (aspirate boşluk) veya direkt yeni tip takmak seçilebilir.\n    # Basitlik ve hız için aynı uçu kullanarak aktaracağız çünkü hepsi su.\n    \n    for hedef_kodu in [\"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.transfer(50, reservoir[\"A1\"], plate[hedef_kodu])\n\n    # PROSEDÜR SONU: Ucu bırak\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax (protocol.py, line 16)\n  File \"protocol.py\", line 16\n    VARSAYIM: Rezervuar başlangıçta boş geliyor, sıvıları manuel ekliyoruz.\n                        ^^^^^^^^^^^^^^\nSyntaxError: invalid syntax",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50uL Dağıtım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # REAKTİFLERİ REZERVUARA EKLE\n    VARSAYIM: Rezervuar başlangıçta boş geliyor, sıvıları manuel ekliyoruz.\n    reservoir[\"A1\"].add_reagent(\"su\", 5000)  # Su kaynağını hazırla\n\n    # ADIM: Uç değiştir (kontaminasyon önlemek için ilk aktarım öncesi veya her transfer sonrası isteğe bağlı)\n    # Plan gereği aynı sıvıdan (A1) birden fazla aktarma yapıyoruz. Kontaminasyonu azaltmak için \n    # her kuyu arasındaki transferlerde uç değiştirmemek genelde kabul görür ama temizlik prosedürü istenirse yapılır.\n    # Burada talimat \"Uç kutusunda 96 uç var\" ve \"farklı sıvılar arasında uç değiştir\" diyor.\n    # Ancak A1'den B1-B8'e aynı sıvı (su) dağıtıyoruz. Dolayısıyla arada uç değiştirmek zorunlu değil.\n    # Yine de hijyen kuralları için ilk kuyu öncesi ve sonu kontrol edelim.\n\n    # B1 KUYUSUNA AKTARIM\n    pipette.pick_up_tip()\n    pipette.transfer(50, reservoir[\"A1\"], plate[\"B1\"])\n\n    # AŞAMA 2 İLE 9 İLE: Diğer kuyulara aktarma (aynı uç kullanılabilir veya hijyen için değişebilir)\n    # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. Burada aynı sıvı olduğu için \n    # teknik olarak arada değiştirmek şart değil, ancak protokolün temizliği için her transfer öncesi \n    # uç temizliği (aspirate boşluk) veya direkt yeni tip takmak seçilebilir.\n    # Basitlik ve hız için aynı uçu kullanarak aktaracağız çünkü hepsi su.\n    \n    for hedef_kodu in [\"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.transfer(50, reservoir[\"A1\"], plate[hedef_kodu])\n\n    # PROSEDÜR SONU: Ucu bırak\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50uL Dağıtım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar başlangıçta boş geliyor, sıvıları manuel ekliyoruz.\n    reservoir[\"A1\"].add_reagent(\"su\", 5000) \n\n    # Plan gereği aynı sıvıdan (A1) birden fazla aktarma yapıyoruz. \n    # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. Burada aynı sıvı olduğu için \n    # teknik olarak arada değiştirmek şart değil, ancak protokolün temizliği için her transfer öncesi \n    # uç temizliği (aspirate boşluk) veya direkt yeni tip takmak seçilebilir.\n    # Basitlik ve hız için aynı uçu kullanarak aktaracağız çünkü hepsi su.\n\n    for hedef_kodu in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.transfer(50, reservoir[\"A1\"], plate[hedef_kodu])\n\n    # PROSEDÜR SONU: Ucu bırak\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[sources_destinations.txt]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "AttributeError [line 16]: 'Well' object has no attribute 'add_reagent'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50uL Dağıtım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar başlangıçta boş geliyor, sıvıları manuel ekliyoruz.\n    reservoir[\"A1\"].add_reagent(\"su\", 5000) \n\n    # Plan gereği aynı sıvıdan (A1) birden fazla aktarma yapıyoruz. \n    # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. Burada aynı sıvı olduğu için \n    # teknik olarak arada değiştirmek şart değil, ancak protokolün temizliği için her transfer öncesi \n    # uç temizliği (aspirate boşluk) veya direkt yeni tip takmak seçilebilir.\n    # Basitlik ve hız için aynı uçu kullanarak aktaracağız çünkü hepsi su.\n\n    for hedef_kodu in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.transfer(50, reservoir[\"A1\"], plate[hedef_kodu])\n\n    # PROSEDÜR SONU: Ucu bırak\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[sources_destinations.txt]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "AttributeError [line 16]: 'Well' object has no attribute 'add_reagent'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50uL Dağıtım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar başlangıçta boş geliyor, sıvıları manuel ekliyoruz.\n    reservoir[\"A1\"].add_reagent(\"su\", 5000) \n\n    # Plan gereği aynı sıvıdan (A1) birden fazla aktarma yapıyoruz. \n    # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. Burada aynı sıvı olduğu için \n    # teknik olarak arada değiştirmek şart değil, ancak protokolün temizliği için her transfer öncesi \n    # uç temizliği (aspirate boşluk) veya direkt yeni tip takmak seçilebilir.\n    # Basitlik ve hız için aynı uçu kullanarak aktaracağız çünkü hepsi su.\n\n    for hedef_kodu in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.transfer(50, reservoir[\"A1\"], plate[hedef_kodu])\n\n    # PROSEDÜR SONU: Ucu bırak\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[sources_destinations.txt]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "AttributeError [line 16]: 'Well' object has no attribute 'add_reagent'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50uL Dağıtım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar başlangıçta boş geliyor, sıvıları manuel ekliyoruz.\n    reservoir[\"A1\"].add_reagent(\"su\", 5000) \n\n    # Plan gereği aynı sıvıdan (A1) birden fazla aktarma yapıyoruz. \n    # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. Burada aynı sıvı olduğu için \n    # teknik olarak arada değiştirmek şart değil, ancak protokolün temizliği için her transfer öncesi \n    # uç temizliği (aspirate boşluk) veya direkt yeni tip takmak seçilebilir.\n    # Basitlik ve hız için aynı uçu kullanarak aktaracağız çünkü hepsi su.\n\n    for hedef_kodu in [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"B6\", \"B7\", \"B8\"]:\n        pipette.transfer(50, reservoir[\"A1\"], plate[hedef_kodu])\n\n    # PROSEDÜR SONU: Ucu bırak\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[sources_destinations.txt]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, 'load_pipette' ve 'transfer' komutlarının kullanılabilirliğini, 50 µL hacmin pipet menzilinde olup olmadığını ve 'new_tip_after_transfer' gibi uç değiştirme parametrelerinin varsayılan ayarlarını doğrulaması gerekiyor.",
+    "sorgu": "pipette_tips load_pipette transfer new_tip_after_transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Expecting ',' delimiter: line 2 column 1 (char 5081))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

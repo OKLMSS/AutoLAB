@@ -1,0 +1,469 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T3",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T22:58:24+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: opentrons.protocols.types.MalformedPythonProtocolError: You may only put apiLevel in the metadata dict or the requirements dict, not both.",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 6,
+ "llm_istek": 6,
+ "sure_s": 86.2,
+ "tekrar": 1,
+ "talimat": "kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate B1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı/mavi 1:1 karışımı"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate B2",
+   "hacim_ul": 75,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 6,
+   "islem": "karistir",
+   "kaynak": "plate B2",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı/mavi 1:3 karışımı"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate B3",
+   "hacim_ul": 75,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 9,
+   "islem": "karistir",
+   "kaynak": "plate B3",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı/mavi 3:1 karışımı"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+  "sorgu": "mix command volume constraints current_volume requirements",
+  "dosyalar": [
+   "liquids.txt",
+   "parameters.txt",
+   "new_labware.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Kırmızı/Mavi Renk Miksleme Protocolü\",\n    \"apiLevel\": \"2.20\",\n    \"author\": \"Opentrolls Dev\",\n    \"description\": \"Kırmızı ve mavi boyalar belirli oranlarda karıştırılarak plakaya aktarılması.\"\n}\n\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta plakanın tüm kuyuları kurudur. Rezervuar sıvıları hazır varsayılır.\n    # Varsayılan olarak uç değişimi (aspirasyon sonrası veya farklı kaynak arasında) \n    # 'drop_tip()' ile manuel yönetilecektir, çünkü transfer işlemleri aynı tip içinde yapılsa bile \n    # kirlenmeyi önlemek için planın gerekliliklerine uyulacaktır.\n    \n    # ADIM 1: Aktar (Reservoir A2 -> Plate B1) - Kırmızı boya 50 uL\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 2: Aktar (Reservoir A3 -> Plate B1) - Mavi boya 50 uL\n    # Kaynak farklı olduğu için uç değişimi yapılıyor.\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 3: Karıştır (Plate B1 içinde) - 1:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B1\"]\n    )\n\n    # ADIM 4: Aktar (Reservoir A2 -> Plate B2) - Kırmızı boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 5: Aktar (Reservoir A3 -> Plate B2) - Mavi boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 6: Karıştır (Plate B2 içinde) - 1:3 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B2\"]\n    )\n\n    # ADIM 7: Aktar (Reservoir A2 -> Plate B3) - Kırmızı boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 8: Aktar (Reservoir A3 -> Plate B3) - Mavi boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 9: Karıştır (Plate B3 içinde) - 3:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B3\"]\n    )\n",
+ "log": [],
+ "hata": "opentrons.protocols.types.MalformedPythonProtocolError: You may only put apiLevel in the metadata dict or the requirements dict, not both.",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, laboratuvar sisteminde yazılım hatası oluştu ve plan çalışmadı. Sistem kodunun kendi içindeki bir uyumsuzluğu yüzünden bu işlemi gerçekleştiremedi; sizin talimatınızda hata yok. Lütfen aynı işlemleri tekrar deneyin veya talimatınızı daha basit ifade edin, sorun hemen çözülecektir.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Renk Miksleme Protocolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karışım sırasında uç değişimi (tip change) gereklidir çünkü farklı sıvılar karıştırılıyor.\n    # Her transfer işleminden sonra karıştırmak için 3 tekrar, 50 µL ile ayarlama yapılıyor.\n    \n    # ADIM 1: Aktar (Reservoir A2 -> Plate B1)\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 2: Aktar (Reservoir A3 -> Plate B1)\n    # Uç değişimi yapmalıyız çünkü kaynak sıvı farklı (Kırmızı'dan Mavi'ye geçiş).\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B1\"],\n        mix_after=(3, 50)\n    )\n\n    # ADIM 3: Karıştır (Plate B1 içinde)\n    pipette.mix(repetitions=3, volume=50, plate[\"B1\"])\n\n    # ADIM 4: Aktar (Reservoir A2 -> Plate B2)\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 5: Aktar (Reservoir A3 -> Plate B2) - Hacim 75 µL olacak.\n    # Uç değişimi gereklidir (Kaynak aynı olsa da güvenli prosedürdür).\n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 6: Karıştır (Plate B2 içinde)\n    pipette.mix(repetitions=3, volume=50, plate[\"B2\"])\n\n    # ADIM 7: Aktar (Reservoir A2 -> Plate B3)\n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 8: Aktar (Reservoir A3 -> Plate B3) - Hacim 50 µL olacak.\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 9: Karıştır (Plate B3 içinde)\n    pipette.mix(repetitions=3, volume=50, plate[\"B3\"])\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: positional argument follows keyword argument (protocol.py, line 35)\n  File \"protocol.py\", line 35\n    pipette.mix(repetitions=3, volume=50, plate[\"B1\"])\n                                                     ^\nSyntaxError: positional argument follows keyword argument",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Renk Miksleme Protocolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karışım sırasında uç değişimi (tip change) gereklidir çünkü farklı sıvılar karıştırılıyor.\n    # Her transfer işleminden sonra karıştırmak için 3 tekrar, 50 µL ile ayarlama yapılıyor.\n    \n    # ADIM 1: Aktar (Reservoir A2 -> Plate B1)\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 2: Aktar (Reservoir A3 -> Plate B1)\n    # Uç değişimi yapmalıyız çünkü kaynak sıvı farklı (Kırmızı'dan Mavi'ye geçiş).\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B1\"],\n        mix_after=(3, 50)\n    )\n\n    # ADIM 3: Karıştır (Plate B1 içinde)\n    pipette.mix(repetitions=3, volume=50, plate[\"B1\"])\n\n    # ADIM 4: Aktar (Reservoir A2 -> Plate B2)\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 5: Aktar (Reservoir A3 -> Plate B2) - Hacim 75 µL olacak.\n    # Uç değişimi gereklidir (Kaynak aynı olsa da güvenli prosedürdür).\n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 6: Karıştır (Plate B2 içinde)\n    pipette.mix(repetitions=3, volume=50, plate[\"B2\"])\n\n    # ADIM 7: Aktar (Reservoir A2 -> Plate B3)\n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 8: Aktar (Reservoir A3 -> Plate B3) - Hacim 50 µL olacak.\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 9: Karıştır (Plate B3 içinde)\n    pipette.mix(repetitions=3, volume=50, plate[\"B3\"])\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Kırmızı/Mavi Renk Miksleme Protocolü\",\n    \"apiLevel\": \"2.20\",\n    \"author\": \"Opentrolls Dev\",\n    \"description\": \"Kırmızı ve mavi boyalar belirli oranlarda karıştırılarak plakaya aktarılması.\"\n}\n\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta plakanın tüm kuyuları kurudur. Rezervuar sıvıları hazır varsayılır.\n    # VARSAYIM: Uç değişimi (aspirasyon sırasında veya transfer sonrası) gerekli olduğunda otomatik olarak yapılır veya manuel olarak istenirse yapılabilir.\n    # Ancak kontaminasyonu önlemek için farklı kaynaklardan aktarım yapmadan önce ve karıştırma öncesi tip değiştirmeyi öneriyorum.\n\n    # ADIM 1: Aktar (Reservoir A2 -> Plate B1) - Kırmızı boya 50 uL\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 2: Aktar (Reservoir A3 -> Plate B1) - Mavi boya 50 uL\n    # Kaynak farklı olduğu için uç değişimi yapılıyor.\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 3: Karıştır (Plate B1 içinde) - 1:1 oranı için karıştırma\n    # mix_after parametresi kullanılarak veya manuel transfer ile karıştırılabilir.\n    # Manuel karıştırma daha güvenlidir: kaynak aynı kuyudaki sıvıyı tekrar hareket ettirilir.\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B1\"]\n    )\n\n    # ADIM 4: Aktar (Reservoir A2 -> Plate B2) - Kırmızı boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 5: Aktar (Reservoir A3 -> Plate B2) - Mavi boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 6: Karıştır (Plate B2 içinde) - 1:3 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B2\"]\n    )\n\n    # ADIM 7: Aktar (Reservoir A2 -> Plate B3) - Kırmızı boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 8: Aktar (Reservoir A3 -> Plate B3) - Mavi boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 9: Karıştır (Plate B3 içinde) - 3:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B3\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_serial_dilution.py]",
+    "[parameters.txt]",
+    "[example_transfer.py]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: You may only put apiLevel in the metadata dict or the requirements dict, not both.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Kırmızı/Mavi Renk Miksleme Protocolü\",\n    \"apiLevel\": \"2.20\",\n    \"author\": \"Opentrolls Dev\",\n    \"description\": \"Kırmızı ve mavi boyalar belirli oranlarda karıştırılarak plakaya aktarılması.\"\n}\n\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta plakanın tüm kuyuları kurudur. Rezervuar sıvıları hazır varsayılır.\n    # VARSAYIM: Uç değişimi (aspirasyon sırasında veya transfer sonrası) gerekli olduğunda otomatik olarak yapılır veya manuel olarak istenirse yapılabilir.\n    # Ancak kontaminasyonu önlemek için farklı kaynaklardan aktarım yapmadan önce ve karıştırma öncesi tip değiştirmeyi öneriyorum.\n\n    # ADIM 1: Aktar (Reservoir A2 -> Plate B1) - Kırmızı boya 50 uL\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 2: Aktar (Reservoir A3 -> Plate B1) - Mavi boya 50 uL\n    # Kaynak farklı olduğu için uç değişimi yapılıyor.\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 3: Karıştır (Plate B1 içinde) - 1:1 oranı için karıştırma\n    # mix_after parametresi kullanılarak veya manuel transfer ile karıştırılabilir.\n    # Manuel karıştırma daha güvenlidir: kaynak aynı kuyudaki sıvıyı tekrar hareket ettirilir.\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B1\"]\n    )\n\n    # ADIM 4: Aktar (Reservoir A2 -> Plate B2) - Kırmızı boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 5: Aktar (Reservoir A3 -> Plate B2) - Mavi boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 6: Karıştır (Plate B2 içinde) - 1:3 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B2\"]\n    )\n\n    # ADIM 7: Aktar (Reservoir A2 -> Plate B3) - Kırmızı boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 8: Aktar (Reservoir A3 -> Plate B3) - Mavi boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 9: Karıştır (Plate B3 içinde) - 3:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B3\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_serial_dilution.py]",
+    "[parameters.txt]",
+    "[example_transfer.py]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Kırmızı/Mavi Renk Miksleme Protocolü\",\n    \"apiLevel\": \"2.20\",\n    \"author\": \"Opentrolls Dev\",\n    \"description\": \"Kırmızı ve mavi boyalar belirli oranlarda karıştırılarak plakaya aktarılması.\"\n}\n\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta plakanın tüm kuyuları kurudur. Rezervuar sıvıları hazır varsayılır.\n    # Varsayılan olarak uç değişimi (aspirasyon sonrası veya farklı kaynak arasında) \n    # 'drop_tip()' ile manuel yönetilecektir, çünkü transfer işlemleri aynı tip içinde yapılsa bile \n    # kirlenmeyi önlemek için planın gerekliliklerine uyulacaktır.\n    \n    # ADIM 1: Aktar (Reservoir A2 -> Plate B1) - Kırmızı boya 50 uL\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 2: Aktar (Reservoir A3 -> Plate B1) - Mavi boya 50 uL\n    # Kaynak farklı olduğu için uç değişimi yapılıyor.\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 3: Karıştır (Plate B1 içinde) - 1:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B1\"]\n    )\n\n    # ADIM 4: Aktar (Reservoir A2 -> Plate B2) - Kırmızı boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 5: Aktar (Reservoir A3 -> Plate B2) - Mavi boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 6: Karıştır (Plate B2 içinde) - 1:3 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B2\"]\n    )\n\n    # ADIM 7: Aktar (Reservoir A2 -> Plate B3) - Kırmızı boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 8: Aktar (Reservoir A3 -> Plate B3) - Mavi boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 9: Karıştır (Plate B3 içinde) - 3:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B3\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: You may only put apiLevel in the metadata dict or the requirements dict, not both.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Kırmızı/Mavi Renk Miksleme Protocolü\",\n    \"apiLevel\": \"2.20\",\n    \"author\": \"Opentrolls Dev\",\n    \"description\": \"Kırmızı ve mavi boyalar belirli oranlarda karıştırılarak plakaya aktarılması.\"\n}\n\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta plakanın tüm kuyuları kurudur. Rezervuar sıvıları hazır varsayılır.\n    # Varsayılan olarak uç değişimi (aspirasyon sonrası veya farklı kaynak arasında) \n    # 'drop_tip()' ile manuel yönetilecektir, çünkü transfer işlemleri aynı tip içinde yapılsa bile \n    # kirlenmeyi önlemek için planın gerekliliklerine uyulacaktır.\n    \n    # ADIM 1: Aktar (Reservoir A2 -> Plate B1) - Kırmızı boya 50 uL\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 2: Aktar (Reservoir A3 -> Plate B1) - Mavi boya 50 uL\n    # Kaynak farklı olduğu için uç değişimi yapılıyor.\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 3: Karıştır (Plate B1 içinde) - 1:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B1\"]\n    )\n\n    # ADIM 4: Aktar (Reservoir A2 -> Plate B2) - Kırmızı boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 5: Aktar (Reservoir A3 -> Plate B2) - Mavi boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 6: Karıştır (Plate B2 içinde) - 1:3 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B2\"]\n    )\n\n    # ADIM 7: Aktar (Reservoir A2 -> Plate B3) - Kırmızı boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 8: Aktar (Reservoir A3 -> Plate B3) - Mavi boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 9: Karıştır (Plate B3 içinde) - 3:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B3\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: You may only put apiLevel in the metadata dict or the requirements dict, not both.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Kırmızı/Mavi Renk Miksleme Protocolü\",\n    \"apiLevel\": \"2.20\",\n    \"author\": \"Opentrolls Dev\",\n    \"description\": \"Kırmızı ve mavi boyalar belirli oranlarda karıştırılarak plakaya aktarılması.\"\n}\n\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta plakanın tüm kuyuları kurudur. Rezervuar sıvıları hazır varsayılır.\n    # Varsayılan olarak uç değişimi (aspirasyon sonrası veya farklı kaynak arasında) \n    # 'drop_tip()' ile manuel yönetilecektir, çünkü transfer işlemleri aynı tip içinde yapılsa bile \n    # kirlenmeyi önlemek için planın gerekliliklerine uyulacaktır.\n    \n    # ADIM 1: Aktar (Reservoir A2 -> Plate B1) - Kırmızı boya 50 uL\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 2: Aktar (Reservoir A3 -> Plate B1) - Mavi boya 50 uL\n    # Kaynak farklı olduğu için uç değişimi yapılıyor.\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 3: Karıştır (Plate B1 içinde) - 1:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B1\"]\n    )\n\n    # ADIM 4: Aktar (Reservoir A2 -> Plate B2) - Kırmızı boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 5: Aktar (Reservoir A3 -> Plate B2) - Mavi boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 6: Karıştır (Plate B2 içinde) - 1:3 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B2\"]\n    )\n\n    # ADIM 7: Aktar (Reservoir A2 -> Plate B3) - Kırmızı boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 8: Aktar (Reservoir A3 -> Plate B3) - Mavi boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 9: Karıştır (Plate B3 içinde) - 3:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B3\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: You may only put apiLevel in the metadata dict or the requirements dict, not both.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Kırmızı/Mavi Renk Miksleme Protocolü\",\n    \"apiLevel\": \"2.20\",\n    \"author\": \"Opentrolls Dev\",\n    \"description\": \"Kırmızı ve mavi boyalar belirli oranlarda karıştırılarak plakaya aktarılması.\"\n}\n\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Başlangıçta plakanın tüm kuyuları kurudur. Rezervuar sıvıları hazır varsayılır.\n    # Varsayılan olarak uç değişimi (aspirasyon sonrası veya farklı kaynak arasında) \n    # 'drop_tip()' ile manuel yönetilecektir, çünkü transfer işlemleri aynı tip içinde yapılsa bile \n    # kirlenmeyi önlemek için planın gerekliliklerine uyulacaktır.\n    \n    # ADIM 1: Aktar (Reservoir A2 -> Plate B1) - Kırmızı boya 50 uL\n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 2: Aktar (Reservoir A3 -> Plate B1) - Mavi boya 50 uL\n    # Kaynak farklı olduğu için uç değişimi yapılıyor.\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B1\"]\n    )\n\n    # ADIM 3: Karıştır (Plate B1 içinde) - 1:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B1\"]\n    )\n\n    # ADIM 4: Aktar (Reservoir A2 -> Plate B2) - Kırmızı boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 5: Aktar (Reservoir A3 -> Plate B2) - Mavi boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B2\"]\n    )\n\n    # ADIM 6: Karıştır (Plate B2 içinde) - 1:3 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B2\"]\n    )\n\n    # ADIM 7: Aktar (Reservoir A2 -> Plate B3) - Kırmızı boya 75 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=75,\n        source=reservoir[\"A2\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 8: Aktar (Reservoir A3 -> Plate B3) - Mavi boya 50 uL\n    pipette.drop_tip() \n    pipette.transfer(\n        volume=50,\n        source=reservoir[\"A3\"],\n        dest=plate[\"B3\"]\n    )\n\n    # ADIM 9: Karıştır (Plate B3 içinde) - 3:1 oranı için karıştırma\n    pipette.mix(\n        repetitions=3, \n        volume=50, \n        well=plate[\"B3\"]\n    )\n",
+   "baglam": [
+    "[trash_and_tip_disposal.txt]",
+    "[example_transfer.py]",
+    "[example_serial_dilution.py]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "Mevcut toplam hacimler (örneğin plaka B2'de ilk adım sonrası 50+75=125 µL) ile 'karistir' komutu için gerekli minimum hacim sınırlarının (en az 20 µL ve karıştırmak için mevcut sıvıdan fazla olmama) metinde belirlenen talimatlarla uyumunu onaylaması.",
+    "sorgu": "mix command volume constraints current_volume requirements",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

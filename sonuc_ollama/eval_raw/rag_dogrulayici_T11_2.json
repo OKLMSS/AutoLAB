@@ -1,0 +1,205 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T11",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:16:47+03:00",
+ "basari": false,
+ "kod_yazildi": false,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "RAG doğrulaması planı reddetti: Talimat 'Rezervuar A2'deki kırmızı boyadan BOŞ rezervuar A9 ve A10 gözlerinin her birine 7300 µL aktar' diyor. Sistemde verilen döküm listesi 'Boş gözler (diğerleri dolu)': reservoir A1: su, A2: kırmızı boya, A3: mavi boya, A4: asit, A5: enzim'dir. Rezervuar A9 ve A10",
+ "rag_ret": false,
+ "yeniden_plan": 1,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 1,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 77.2,
+ "tekrar": 2,
+ "talimat": "Rezervuar A2'deki kırmızı boyadan boş rezervuar A9 ve A10 gözlerinin her birine 7300 µL aktar",
+ "plan": null,
+ "rag_istegi": null,
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A2",
+    "hedef": "reservoir A9",
+    "hacim_ul": 7300,
+    "reaktif": "kırmızı boya"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A2",
+    "hedef": "reservoir A10",
+    "hacim_ul": 7300,
+    "reaktif": "kırmızı boya"
+   }
+  ],
+  "gerekce": "Talimat 'Rezervuar A2'deki kırmızı boyadan BOŞ rezervuar A9 ve A10 gözlerinin her birine 7300 µL aktar' diyor. Sistemde verilen döküm listesi 'Boş gözler (diğerleri dolu)': reservoir A1: su, A2: kırmızı boya, A3: mavi boya, A4: asit, A5: enzim'dir. Rezervuar A9 ve A10 bu listede yer almıyor ve başlangıçta BOŞ olarak tanımlanmamış (yalnızca 'diğerleri boş' dendiği için A6-A12 var olabilir ama talimatta belirtilen 'A9 ve A10' kaynak alma işlemi için dolu olmalı, ancak dokümanta göre bu rezervaarlar başlangıçta boş veya tanımlı değil. Daha önemli: Dokümanda 'rezervoir gözlerinin toplam kapasitesi (A9 ve A10)' ifadesi ANA AJANIN SORUSU olarak verilmiş, fakat laboratuvar veri setinde sadece A1-A5 dolu olarak listelenmiş, A6-A12 için durum belirtilmemiş. Talimat 'A9 ve A10'ü 'BOŞ rezervuar' diye adlandırıyor; ancak sisteminizde bu gözlerin başlangıçta BOŞ olduğu varsayılırken, talimatın amacından (kırmızı boyayı buraya aktarmak) hareketle, A9 ve A10'un boş olması gerekir. Ancak sistem verisinde A6-A12'nin varlığı veya doluluk durumu sadece 'boş gözler' diye genel bir ifadeyle belirtilmiş. Asıl sorun: Talimat 'Rezervuar A9 ve A10'u BOŞ rezervuar' olarak tanımlıyor, ancak laboratuvar verisi sadece A1-A5'in dolduğunu belirtiyor. A9 ve A10'un boş olması gerekir, bu doğru ama sistemde bu gözlerin varlığı/boyutu/bilgisi eksik mi? Hayır, 12 göz var. Ancak 'BOŞ rezervuar A9 ve A10' talimatında 'boş' sıfatı kullanılmış, bu doğru çünkü başlangıçta boşlar. Asıl hata yok gibi görünüyor... Bekle, 'ANA AJANIN SORUSU': 'Rezervuar gözlerinin toplam kapasitesi (A9 ve A10) en az 14600 µL olup olmadığını ...'. Sistemde 'göz başına en fazla 15000 µL' var. Toplam 30000 > 14600, bu tutuyor. Ancak 'DOKÜMAN PARÇALARI' içindeki [liquids.txt] sadece pipetleme işlemlerini anlatıyor, rezervuar kapasitesini veya A9/A10'un varlığını doğrulayan veri yok. Laboratuvar verisinde 'reservoir: 12 göz (A1-A12)' denmiş. Talimat 'A9 ve A10'ü hedefliyor, bu kuyular mevcut. Ancak sisteminizde 'rezervuar A9 ve A10 dolu olmalı mı yoksa boş olmalı mı?' Talimat 'BOŞ rezervuar A9 ve A10' diyor. Dokümanta göre başlangıçta BOŞ olanlar: A6-A12 (A1-A5 dolu). A9 ve A10 bu listede var mı? Liste: A1-dolu, A2-dolu, A3-dolu, A4-dolu, A5-dolu. 'Dolu gözler (diğerleri boş)': A6-A12 boş. O halde A9 ve A10 boş. Talimatla uyumlu. Ama bir sorun var mı? 'Plan': 7300 µL aktarılıyor. Pipet p300_single_gen2: tek seferde 20-300 µL. PLANDA HATAY! PLAN 'tek seferde' 7300 µL aktarıyor (adım 1 ve 2). Ama pipet kapasitesi SIFIR YÜZDE'DİR, PİPETİN MİKSERDEKI ALTI SINARI 300 UL'U. Talimat: 'tek seferde 20-300 µL'. Plan'daki hacim 7300 µL bu sınırı aşmış! REDDETME kuralı 5 ve 4'e göre: 'Dokümana göre bu işlem bu donanımla yapılamaz' (p300 pipet maksimum 300 µL taşıyabilir, 7300 taşımak imkansız) VE/VEYA 'Bir adımın hacmi pipetin alt sınırının altında' değil, üst sınırı aşmış. Talimat: 'tek seferde 20-300 µL'. Plan bu kuralı ihlal ediyor (7300 > 300). Robot bunu birkaç seferde taşıyabilir mi? Evet ama talimat 'tek seferde' diyor. Bu nedenle plan, pipet kapasitesini aşarak yanlış. PLANI REDDET. Ayrıca 'reservoir A9 ve A10 gözlerinin her birine 7300 µL aktar': 7300 > 300 (pipet max). Bu kural ihlali.",
+  "kuyular": "reservoir A10: 7300 µL (kırmızı boya 7300)\nreservoir A9: 7300 µL (kırmızı boya 7300)"
+ },
+ "rag_raporu": null,
+ "kod": null,
+ "log": [],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, talep ettiğiniz işlem pipetin tek seferde taşıyabileceği maksimum 300 µL kapasitesini aştığı için yapılamaz. Sadece p300_single_gen2 pipeti kullanabildiğimizden, gerekli hacimleri birden fazla adım halinde aktarmamız gerekecek. Lütfen işlemi tek seferde değil, birkaç adımda gerçekleştirmemizi sağlayan yeni bir talimat verin.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservuar gözlerinin toplam kapasitesi (A9 ve A10) en az 14600 µL olup olmadığını ve bu hacim için uygun tip uzunluğu/pipet modelinin belirlenmesi gerekiyor.",
+    "sorgu": "liquid capacities for reservoir columns and recommended pipette tips",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Reservuar gözlerinin toplam kapasitesi (A9 ve A10) en az 14600 µL olup olmadığını ve bu hacim için uygun tip uzunluğu/pipet modelinin belirlenmesi gerekiyor.",
+    "sorgu": "liquid capacities for reservoir columns and recommended pipette tips",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Reservuar gözlerinin toplam kapasitesi (A9 ve A10) en az 14600 µL olup olmadığını ve bu hacim için uygun tip uzunluğu/pipet modelinin belirlenmesi gerekiyor.",
+    "sorgu": "liquid capacities for reservoir columns and recommended pipette tips",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Talimat 'Rezervuar A2'deki kırmızı boyadan BOŞ rezervuar A9 ve A10 gözlerinin her birine 7300 µL aktar' diyor. Sistemde verilen döküm listesi 'Boş gözler (diğerleri dolu)': reservoir A1: su, A2: kırmızı boya, A3: mavi boya, A4: asit, A5: enzim'dir. Rezervuar A9 ve A10 bu listede yer almıyor ve başlangıçta BOŞ olarak tanımlanmamış (yalnızca 'diğerleri boş' dendiği için A6-A12 var olabilir ama talimatta belirtilen 'A9 ve A10' kaynak alma işlemi için dolu olmalı, ancak dokümanta göre bu rezervaarlar başlangıçta boş veya tanımlı değil. Daha önemli: Dokümanda 'rezervoir gözlerinin toplam kapasitesi (A9 ve A10)' ifadesi ANA AJANIN SORUSU olarak verilmiş, fakat laboratuvar veri setinde sadece A1-A5 dolu olarak listelenmiş, A6-A12 için durum belirtilmemiş. Talimat 'A9 ve A10'ü 'BOŞ rezervuar' diye adlandırıyor; ancak sisteminizde bu gözlerin başlangıçta BOŞ olduğu varsayılırken, talimatın amacından (kırmızı boyayı buraya aktarmak) hareketle, A9 ve A10'un boş olması gerekir. Ancak sistem verisinde A6-A12'nin varlığı veya doluluk durumu sadece 'boş gözler' diye genel bir ifadeyle belirtilmiş. Asıl sorun: Talimat 'Rezervuar A9 ve A10'u BOŞ rezervuar' olarak tanımlıyor, ancak laboratuvar verisi sadece A1-A5'in dolduğunu belirtiyor. A9 ve A10'un boş olması gerekir, bu doğru ama sistemde bu gözlerin varlığı/boyutu/bilgisi eksik mi? Hayır, 12 göz var. Ancak 'BOŞ rezervuar A9 ve A10' talimatında 'boş' sıfatı kullanılmış, bu doğru çünkü başlangıçta boşlar. Asıl hata yok gibi görünüyor... Bekle, 'ANA AJANIN SORUSU': 'Rezervuar gözlerinin toplam kapasitesi (A9 ve A10) en az 14600 µL olup olmadığını ...'. Sistemde 'göz başına en fazla 15000 µL' var. Toplam 30000 > 14600, bu tutuyor. Ancak 'DOKÜMAN PARÇALARI' içindeki [liquids.txt] sadece pipetleme işlemlerini anlatıyor, rezervuar kapasitesini veya A9/A10'un varlığını doğrulayan veri yok. Laboratuvar verisinde 'reservoir: 12 göz (A1-A12)' denmiş. Talimat 'A9 ve A10'ü hedefliyor, bu kuyular mevcut. Ancak sisteminizde 'rezervuar A9 ve A10 dolu olmalı mı yoksa boş olmalı mı?' Talimat 'BOŞ rezervuar A9 ve A10' diyor. Dokümanta göre başlangıçta BOŞ olanlar: A6-A12 (A1-A5 dolu). A9 ve A10 bu listede var mı? Liste: A1-dolu, A2-dolu, A3-dolu, A4-dolu, A5-dolu. 'Dolu gözler (diğerleri boş)': A6-A12 boş. O halde A9 ve A10 boş. Talimatla uyumlu. Ama bir sorun var mı? 'Plan': 7300 µL aktarılıyor. Pipet p300_single_gen2: tek seferde 20-300 µL. PLANDA HATAY! PLAN 'tek seferde' 7300 µL aktarıyor (adım 1 ve 2). Ama pipet kapasitesi SIFIR YÜZDE'DİR, PİPETİN MİKSERDEKI ALTI SINARI 300 UL'U. Talimat: 'tek seferde 20-300 µL'. Plan'daki hacim 7300 µL bu sınırı aşmış! REDDETME kuralı 5 ve 4'e göre: 'Dokümana göre bu işlem bu donanımla yapılamaz' (p300 pipet maksimum 300 µL taşıyabilir, 7300 taşımak imkansız) VE/VEYA 'Bir adımın hacmi pipetin alt sınırının altında' değil, üst sınırı aşmış. Talimat: 'tek seferde 20-300 µL'. Plan bu kuralı ihlal ediyor (7300 > 300). Robot bunu birkaç seferde taşıyabilir mi? Evet ama talimat 'tek seferde' diyor. Bu nedenle plan, pipet kapasitesini aşarak yanlış. PLANI REDDET. Ayrıca 'reservoir A9 ve A10 gözlerinin her birine 7300 µL aktar': 7300 > 300 (pipet max). Bu kural ihlali.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14600 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 50 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": "Geçersiz plan: 2. adım: reservoir A9 boş",
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "reporter",
+   "deneme": 0,
+   "hata": "Geçersiz plan: 2. adım: reservoir A9 boş",
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "end",
+   "deneme": 0,
+   "hata": "Geçersiz plan: 2. adım: reservoir A9 boş",
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

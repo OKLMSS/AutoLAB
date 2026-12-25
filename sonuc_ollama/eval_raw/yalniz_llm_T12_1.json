@@ -1,0 +1,367 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T12",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:38:14+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 0.5,
+ "nrmse": 0.354,
+ "neden": "plate G1: beklenen A1:150, bulunan A1:100",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 37.2,
+ "tekrar": 1,
+ "talimat": "Rezervuar A1'den plaka G1 kuyusuna su koy, sonra plaka G1'den plaka G2 kuyusuna 50 µL aktar. İşin sonunda G1'de 150 µL, G2'de 50 µL su kalsın.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G1",
+   "hacim_ul": 150,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "plate G1",
+   "hedef": "plate G2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+  "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+  "dosyalar": [
+   "loading.txt",
+   "new_labware.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar varsayılmaktadır.\n\n    # ADIM 1: Rezervuar A1'den plaka G1'e 150 µL su aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # UÇ DEĞİŞTİR (Kontaminasyon Önleme)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Sonuçta uçları atma\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 150.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 150.0 uL into G1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from G1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into G2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 8 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (3. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar var mı kontrol edilmez, direkt çekilir (Opentrons varsayılanı). Eğer rezervuarda sadece 100 uL olsaydı hata verecekti, ancak talimat A1'den 150 uL çekmemizi söylüyor.\n\n    # ADIM 1: Rezervuar A1'den plaka G1'e 150 µL su aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # UÇ DEĞİŞTİR (Kontaminasyon Önleme)\n    pipette.touch_tip()  # İsteğe bağlı, temizlik için veya direkt tip değiştirme\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Sonuçta uçları atma ve temizlik\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 25]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar var mı kontrol edilmez, direkt çekilir (Opentrons varsayılanı). Eğer rezervuarda sadece 100 uL olsaydı hata verecekti, ancak talimat A1'den 150 uL çekmemizi söylüyor.\n\n    # ADIM 1: Rezervuar A1'den plaka G1'e 150 µL su aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # UÇ DEĞİŞTİR (Kontaminasyon Önleme)\n    pipette.touch_tip()  # İsteğe bağlı, temizlik için veya direkt tip değiştirme\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Sonuçta uçları atma ve temizlik\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar varsayılmaktadır.\n\n    # ADIM 1: Rezervuar A1'den plaka G1'e 150 µL su aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # UÇ DEĞİŞTİR (Kontaminasyon Önleme ve Tip Hatası Çözücü)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Sonuçta uçları atma\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax (protocol.py, line 16)\n  File \"protocol.py\", line 16\n    VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar varsayılmaktadır.\n                        ^^\nSyntaxError: invalid syntax",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar varsayılmaktadır.\n\n    # ADIM 1: Rezervuar A1'den plaka G1'e 150 µL su aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # UÇ DEĞİŞTİR (Kontaminasyon Önleme ve Tip Hatası Çözücü)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Sonuçta uçları atma\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar varsayılmaktadır.\n\n    # ADIM 1: Rezervuar A1'den plaka G1'e 150 µL su aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # UÇ DEĞİŞTİR (Kontaminasyon Önleme)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Sonuçta uçları atma\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar varsayılmaktadır.\n\n    # ADIM 1: Rezervuar A1'den plaka G1'e 150 µL su aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # UÇ DEĞİŞTİR (Kontaminasyon Önleme)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Sonuçta uçları atma\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar varsayılmaktadır.\n\n    # ADIM 1: Rezervuar A1'den plaka G1'e 150 µL su aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # UÇ DEĞİŞTİR (Kontaminasyon Önleme)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Sonuçta uçları atma\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1 su ile doldurulmuştur. İlk adım kaynakta 150 uL almak için yeterli miktar varsayılmaktadır.\n\n    # ADIM 1: Rezervuar A1'den plaka G1'e 150 µL su aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # UÇ DEĞİŞTİR (Kontaminasyon Önleme)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Sonuçta uçları atma\n    pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "G2 kuyusu boş olduğunda en fazla 360 µL sığabildiğinden, G1'den çekilecek olan 50 µL miktarı pipetin aspirasyonu ve dispansiyon kapasitelerine (loading.txt) uygun mu?",
+    "sorgu": "aspirate and dispense volume limits for common tips; does plate G2 have sufficient remaining volume capacity after dispensing 50 uL given it holds up to 360 uL;",
+    "dosyalar": [
+     "loading.txt",
+     "new_labware.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

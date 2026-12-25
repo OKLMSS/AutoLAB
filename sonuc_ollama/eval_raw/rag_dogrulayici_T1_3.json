@@ -1,0 +1,478 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T1",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:29:07+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 60.0,
+ "tekrar": 3,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+  "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+  "dosyalar": [
+   "loading.txt",
+   "order_operations.txt",
+   "example_basic_transfer.py"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[order_operations.txt]",
+   "[order_operations.txt]",
+   "[order_operations.txt]",
+   "[order_operations.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Su Dağıtımı: A1'den B1-B8'e\",\n    \"description\": \"Rezervuardeki su (A1) içerisinden 50 uL alınarak plakadaki B1-B8 kuyularına dağıtma işlemi.\",\n    \"author\": \"Laboratuvar Asistanı\"\n}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # LABWARE YÜKLEME\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", \n        mount=\"left\", \n        tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Plakanın A sütunu dolu veya boş olduğuna dair bir kısıtlama yok, işlem sadece B1-B8'e gidecek.\n    \n    # Hedeflenen kaynak kuyu (Su)\n    source_well = reservoir[\"A1\"]\n\n    # Hedeflenen plakadaki kuyular (B1-B8) oluşturuluyor.\n    target_wells = [\n        plate[\"B1\"],\n        plate[\"B2\"],\n        plate[\"B3\"],\n        plate[\"B4\"],\n        plate[\"B5\"],\n        plate[\"B6\"],\n        plate[\"B7\"],\n        plate[\"B8\"]\n    ]\n\n    # Dağıtım işlemi: Tek bir kaynaktan birden fazla kuyuya aynı hacim transfer edilir.\n    pipette.distribute(\n        volume=50,\n        source=source_well,\n        dest=target_wells\n    )\n",
+ "log": [
+  "Distributing 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tTransferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\t\tPicking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\t\tAspirating 270.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tBlowing out into Trash Bin on slot 12",
+  "\t\tAspirating 170.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tBlowing out into Trash Bin on slot 12",
+  "\t\tDropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 14 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (3. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Dağıtımı: A1'den B1-B8'e\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # A1 rezervuarından suyu B1-B8 kuyularına 50 µL olacak şekilde dağıtma işlemi\n    \n    # Varsayım: Rezervuar üzerindeki sıvı seviyesinin hedeflenen hacim toplamını (8 x 50 = 400 µL) karşılayacak kadar olduğunu varsayıyoruz.\n    \n    # Distribute metodu ile kaynak A1, hedef B1-B8 arası döngü oluşturulur.\n    pipette.distribute(\n        source=well=\"reservoir['A1']\",\n        dest=[f\"plate['{row}'][1]\" for row in range(ord('B'), ord('I'))], # Dikkat: Burada B1-B9 değil, spesifik B1-B8 istendi. \n                                                # Distribute metodu indeks bazlı veya liste bazlı çalışır, row bazlı döngü yerine hedef listesi daha güvenlidir.\n        volume=50\n    )\n\n    # Yukarıdaki 'distribute' yaklaşımlarında kuyu koordinatlarını manuel hesaplamak yerine, \n    # doğrudan hedeflenen B1-B8 kuyularını bir liste olarak vererek transfer yapmamız en temiz yoldur.\n    \n    # Doğru ve güvenilir yöntem: Her kuyu için ayrı veya group transfer kullanmak.\n    # Opentrons API'sinde 'distribute' metodu, kaynak tek bir well ise hedef bir dizi well alır.\n    # Ancak hedef well'leri tam olarak \"plate['B1']\" formatında oluşturmalıyız.\n    \n    targets = [\n        protocol.resolve_well(plate, ['B', 1]),\n        protocol.resolve_well(plate, ['B', 2]),\n        protocol.resolve_well(plate, ['B', 3]),\n        protocol.resolve_well(plate, ['B', 4]),\n        protocol.resolve_well(plate, ['B', 5]),\n        protocol.resolve_well(plate, ['B', 6]),\n        protocol.resolve_well(plate, ['B', 7]),\n        protocol.resolve_well(plate, ['B', 8]),\n    ]\n\n    # Tek bir kaynak (A1) dan birden fazla hedefe dağıtma işlemi için distribute kullanıyoruz.\n    # Not: 'source' parametresi string yerine resolved well veya well koordinatı bekler.\n    # Varsayılan davranış: source'tan aspirasyon, dest'lere dispansiyon.\n    \n    pipette.distribute(\n        volume=50,\n        source=protocol.resolve_well(reservoir, ['A', 1]),\n        dest=targets\n    )\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: invalid syntax (protocol.py, line 21)\n  File \"protocol.py\", line 21\n    source=well=\"reservoir['A1']\",\n               ^\nSyntaxError: invalid syntax",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Dağıtımı: A1'den B1-B8'e\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # A1 rezervuarından suyu B1-B8 kuyularına 50 µL olacak şekilde dağıtma işlemi\n    \n    # Varsayım: Rezervuar üzerindeki sıvı seviyesinin hedeflenen hacim toplamını (8 x 50 = 400 µL) karşılayacak kadar olduğunu varsayıyoruz.\n    \n    # Distribute metodu ile kaynak A1, hedef B1-B8 arası döngü oluşturulur.\n    pipette.distribute(\n        source=well=\"reservoir['A1']\",\n        dest=[f\"plate['{row}'][1]\" for row in range(ord('B'), ord('I'))], # Dikkat: Burada B1-B9 değil, spesifik B1-B8 istendi. \n                                                # Distribute metodu indeks bazlı veya liste bazlı çalışır, row bazlı döngü yerine hedef listesi daha güvenlidir.\n        volume=50\n    )\n\n    # Yukarıdaki 'distribute' yaklaşımlarında kuyu koordinatlarını manuel hesaplamak yerine, \n    # doğrudan hedeflenen B1-B8 kuyularını bir liste olarak vererek transfer yapmamız en temiz yoldur.\n    \n    # Doğru ve güvenilir yöntem: Her kuyu için ayrı veya group transfer kullanmak.\n    # Opentrons API'sinde 'distribute' metodu, kaynak tek bir well ise hedef bir dizi well alır.\n    # Ancak hedef well'leri tam olarak \"plate['B1']\" formatında oluşturmalıyız.\n    \n    targets = [\n        protocol.resolve_well(plate, ['B', 1]),\n        protocol.resolve_well(plate, ['B', 2]),\n        protocol.resolve_well(plate, ['B', 3]),\n        protocol.resolve_well(plate, ['B', 4]),\n        protocol.resolve_well(plate, ['B', 5]),\n        protocol.resolve_well(plate, ['B', 6]),\n        protocol.resolve_well(plate, ['B', 7]),\n        protocol.resolve_well(plate, ['B', 8]),\n    ]\n\n    # Tek bir kaynak (A1) dan birden fazla hedefe dağıtma işlemi için distribute kullanıyoruz.\n    # Not: 'source' parametresi string yerine resolved well veya well koordinatı bekler.\n    # Varsayılan davranış: source'tan aspirasyon, dest'lere dispansiyon.\n    \n    pipette.distribute(\n        volume=50,\n        source=protocol.resolve_well(reservoir, ['A', 1]),\n        dest=targets\n    )\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Su Dağıtımı: A1'den B1-B8'e\",\n    \"apiLevel\": \"2.20\",\n    \"author\": \"Laboratuvar Asistanı\",\n    \"description\": \"Rezervuardeki su (A1) içerisinden 50 uL alınarak plakadaki B1-B8 kuyularına dağıtma işlemi.\"\n}\n\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # LABWARE YÜKLEME\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Hedeflenen kaynak kuyu (Su)\n    source_well = reservoir[\"A1\"]\n\n    # Hedeflenen plakadaki kuyular (B1-B8) oluşturuluyor.\n    # plate[\"B1\"], plate[\"B2\"] ... şeklinde erişim sağlanır.\n    target_wells = [\n        plate[\"B1\"],\n        plate[\"B2\"],\n        plate[\"B3\"],\n        plate[\"B4\"],\n        plate[\"B5\"],\n        plate[\"B6\"],\n        plate[\"B7\"],\n        plate[\"B8\"]\n    ]\n\n    # Dağıtım işlemi: Tek bir kaynaktan birden fazla kuyuya aynı hacim transfer edilir.\n    pipette.distribute(\n        volume=50,\n        source=source_well,\n        dest=target_wells\n    )\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[example_loop_distribute.py]",
+    "[new_labware.txt]",
+    "[example_serial_dilution.py]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "opentrons.protocols.types.MalformedPythonProtocolError: You may only put apiLevel in the metadata dict or the requirements dict, not both.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Su Dağıtımı: A1'den B1-B8'e\",\n    \"apiLevel\": \"2.20\",\n    \"author\": \"Laboratuvar Asistanı\",\n    \"description\": \"Rezervuardeki su (A1) içerisinden 50 uL alınarak plakadaki B1-B8 kuyularına dağıtma işlemi.\"\n}\n\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # LABWARE YÜKLEME\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Hedeflenen kaynak kuyu (Su)\n    source_well = reservoir[\"A1\"]\n\n    # Hedeflenen plakadaki kuyular (B1-B8) oluşturuluyor.\n    # plate[\"B1\"], plate[\"B2\"] ... şeklinde erişim sağlanır.\n    target_wells = [\n        plate[\"B1\"],\n        plate[\"B2\"],\n        plate[\"B3\"],\n        plate[\"B4\"],\n        plate[\"B5\"],\n        plate[\"B6\"],\n        plate[\"B7\"],\n        plate[\"B8\"]\n    ]\n\n    # Dağıtım işlemi: Tek bir kaynaktan birden fazla kuyuya aynı hacim transfer edilir.\n    pipette.distribute(\n        volume=50,\n        source=source_well,\n        dest=target_wells\n    )\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[example_loop_distribute.py]",
+    "[new_labware.txt]",
+    "[example_serial_dilution.py]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Su Dağıtımı: A1'den B1-B8'e\",\n    \"description\": \"Rezervuardeki su (A1) içerisinden 50 uL alınarak plakadaki B1-B8 kuyularına dağıtma işlemi.\",\n    \"author\": \"Laboratuvar Asistanı\"\n}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # LABWARE YÜKLEME\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", \n        mount=\"left\", \n        tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Plakanın A sütunu dolu veya boş olduğuna dair bir kısıtlama yok, işlem sadece B1-B8'e gidecek.\n    \n    # Hedeflenen kaynak kuyu (Su)\n    source_well = reservoir[\"A1\"]\n\n    # Hedeflenen plakadaki kuyular (B1-B8) oluşturuluyor.\n    target_wells = [\n        plate[\"B1\"],\n        plate[\"B2\"],\n        plate[\"B3\"],\n        plate[\"B4\"],\n        plate[\"B5\"],\n        plate[\"B6\"],\n        plate[\"B7\"],\n        plate[\"B8\"]\n    ]\n\n    # Dağıtım işlemi: Tek bir kaynaktan birden fazla kuyuya aynı hacim transfer edilir.\n    pipette.distribute(\n        volume=50,\n        source=source_well,\n        dest=target_wells\n    )\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[trash_and_tip_disposal.txt]",
+    "[example_serial_dilution.py]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Su Dağıtımı: A1'den B1-B8'e\",\n    \"description\": \"Rezervuardeki su (A1) içerisinden 50 uL alınarak plakadaki B1-B8 kuyularına dağıtma işlemi.\",\n    \"author\": \"Laboratuvar Asistanı\"\n}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # LABWARE YÜKLEME\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", \n        mount=\"left\", \n        tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Plakanın A sütunu dolu veya boş olduğuna dair bir kısıtlama yok, işlem sadece B1-B8'e gidecek.\n    \n    # Hedeflenen kaynak kuyu (Su)\n    source_well = reservoir[\"A1\"]\n\n    # Hedeflenen plakadaki kuyular (B1-B8) oluşturuluyor.\n    target_wells = [\n        plate[\"B1\"],\n        plate[\"B2\"],\n        plate[\"B3\"],\n        plate[\"B4\"],\n        plate[\"B5\"],\n        plate[\"B6\"],\n        plate[\"B7\"],\n        plate[\"B8\"]\n    ]\n\n    # Dağıtım işlemi: Tek bir kaynaktan birden fazla kuyuya aynı hacim transfer edilir.\n    pipette.distribute(\n        volume=50,\n        source=source_well,\n        dest=target_wells\n    )\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[trash_and_tip_disposal.txt]",
+    "[example_serial_dilution.py]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Su Dağıtımı: A1'den B1-B8'e\",\n    \"description\": \"Rezervuardeki su (A1) içerisinden 50 uL alınarak plakadaki B1-B8 kuyularına dağıtma işlemi.\",\n    \"author\": \"Laboratuvar Asistanı\"\n}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # LABWARE YÜKLEME\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", \n        mount=\"left\", \n        tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Plakanın A sütunu dolu veya boş olduğuna dair bir kısıtlama yok, işlem sadece B1-B8'e gidecek.\n    \n    # Hedeflenen kaynak kuyu (Su)\n    source_well = reservoir[\"A1\"]\n\n    # Hedeflenen plakadaki kuyular (B1-B8) oluşturuluyor.\n    target_wells = [\n        plate[\"B1\"],\n        plate[\"B2\"],\n        plate[\"B3\"],\n        plate[\"B4\"],\n        plate[\"B5\"],\n        plate[\"B6\"],\n        plate[\"B7\"],\n        plate[\"B8\"]\n    ]\n\n    # Dağıtım işlemi: Tek bir kaynaktan birden fazla kuyuya aynı hacim transfer edilir.\n    pipette.distribute(\n        volume=50,\n        source=source_well,\n        dest=target_wells\n    )\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[trash_and_tip_disposal.txt]",
+    "[example_serial_dilution.py]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\n    \"protocolName\": \"Su Dağıtımı: A1'den B1-B8'e\",\n    \"description\": \"Rezervuardeki su (A1) içerisinden 50 uL alınarak plakadaki B1-B8 kuyularına dağıtma işlemi.\",\n    \"author\": \"Laboratuvar Asistanı\"\n}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # LABWARE YÜKLEME\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", \n        mount=\"left\", \n        tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Plakanın A sütunu dolu veya boş olduğuna dair bir kısıtlama yok, işlem sadece B1-B8'e gidecek.\n    \n    # Hedeflenen kaynak kuyu (Su)\n    source_well = reservoir[\"A1\"]\n\n    # Hedeflenen plakadaki kuyular (B1-B8) oluşturuluyor.\n    target_wells = [\n        plate[\"B1\"],\n        plate[\"B2\"],\n        plate[\"B3\"],\n        plate[\"B4\"],\n        plate[\"B5\"],\n        plate[\"B6\"],\n        plate[\"B7\"],\n        plate[\"B8\"]\n    ]\n\n    # Dağıtım işlemi: Tek bir kaynaktan birden fazla kuyuya aynı hacim transfer edilir.\n    pipette.distribute(\n        volume=50,\n        source=source_well,\n        dest=target_wells\n    )\n",
+   "baglam": [
+    "[example_transfer.py]",
+    "[trash_and_tip_disposal.txt]",
+    "[example_serial_dilution.py]",
+    "[example_loop_distribute.py]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL su aktarmak için hangi pipet uçları ve komutlar kullanılmalı? Reservoir A1 boşluğundan kuyuya sıvı taşıma işlemi 'dispense' mi yoksa 'transfer' mi ile yapılıyor?",
+    "sorgu": "dispense vs transfer command for 50 uL water from reservoir to plate well",
+    "dosyalar": [
+     "loading.txt",
+     "order_operations.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta 'A1'den B1-B8'e 50 µL su dağıt' isteniyor. Plan bu hedefi tam olarak karşılıyor: 8 kuyu (B1-B8) her birine 50 µL su aktarılmış durumda. Kuyu sınırları aşılıyor mu? Hayır (kuyu başına maks. 360 µL, burada 50 µL). Reaktifler doğru mu? Evet (A1: su). Hacimler pipet alt sınırının üzerinde mi? Evet (20-300 µL aralığında 50 µL geçerli). Talimattaki sayısal hedeflerle plan birebir örtüşüyor. Plan uygun.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

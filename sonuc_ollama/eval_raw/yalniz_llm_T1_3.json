@@ -1,0 +1,393 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T1",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:21:41+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: TypeError [line 31]: Labware.well() got an unexpected keyword argument 'row'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 53.4,
+ "tekrar": 3,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+  "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50 µL Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuardaki sıvılar önceden hazırdır.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Su kaynağı (Reservoir A1)\n    water_source = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plate'in B1-B8 kuyuları satır 2, kol 1-8'ye denk gelir.\n    # Opentrons grid sistemi: row=0 üstten başlar. \n    # \"A\" satırı genellikle en üstdedir (row 1 veya 2). \"B\" satırı A'nın altındadır.\n    # Standart korning plakada A, B, C... sırasıyla gitmektedir.\n    # Eğer A1 reservoir üzerindeki kaynak ise, Plate'te B1-B8 isteniyor.\n    # Genellikle 'A' en üst, 'B' onun altı demektir (0-index'de: row 2, 3).\n    # Ancak labware tanımı bazen farklı olabilir. Klasik korning için:\n    # Row 0: A, Row 1: B, vb. şeklinde de olabilir veya Row 1: A.\n    # En güvenli yaklaşım: Plate koordinatlarını 'row=2' (B satırı) ve 'col=1..8' olarak almak.\n    \n    target_wells = [plate.well(row=2, col=i+1) for i in range(8)]\n\n    # Her bir hedef kuyu için transfer işlemini uygula\n    for i, well in enumerate(target_wells):\n        # Uç değiştirme: Her işlem öncesinde temiz uç kullanılır (Kural 4 ve en iyi uygulama)\n        pipette.pick_up_tip()\n        \n        # Su kaynağından aspirasyon\n        pipette.aspirate(50, water_source[\"A1\"])\n        \n        # Hedef kuyuya dispensation\n        dispense_target = well\n        pipette.dispense(50, dispense_target)\n\n    # İsteğe bağlı: Kullanılmış uçları atmak için (opsiyonel ama iyi uygulama)\n    # pipette.retract()\n    # pipette.drop_tip()\n",
+ "log": [],
+ "hata": "TypeError [line 31]: Labware.well() got an unexpected keyword argument 'row'",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı; sistemi çalıştırmak için gerekli adımları otomatik olarak kuran kodda bir hata var. Bu sorun talimatlarınızın yanlış olmasından veya planlamamızın eksikliğinden kaynaklanmaz, tamamen sistemin kendi yazılım hatasıdır. Lütfen bu problemi raporlayıp tekrar deneyin; kodu veya ayarları değiştirmeniz gerekmez.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50 µL Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuar konumlarını tanımla (Sıvıları doldurmak gerekmez, sadece kaynak olarak kullanacağız)\n    # VARSAYIM: Rezervuardaki sıvılar önceden hazırdır.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Su kaynağı (Reservoir A1)\n    water_source = reservoir[\"A1\"]\n    \n    # Hedef kuyular: plate B1'den B8'e kadar\n    target_wells = [plate.well(row=1, col=i+1) for i in range(8)]\n\n    # Her bir hedef kuyu için transfer işlemini uygula\n    for well_index, target_well in enumerate(target_wells):\n        # Uç değiştirme: Her kuyudan transfer öncesinde temiz uç kullanılır (Kural 4)\n        pipette.aspirate(50, water_source[\"A1\"])\n        \n        # Varsayılan basınç dengeleme hareketi (opsiyonel iyi uygulama, burada basitçe aktaracağız)\n        pipette.dispense(50, target_well)\n\n    # Tipraki geri yerleştirme veya atma gerekebilir ancak protokol standart olarak bitişe kadar bekler.\n    # Eğer temizlik gerektiğinde eklenebilir:\n    # for well in plate.wells(): pipette.air() -- Bu talimat dışında olduğu için eklenmedi.\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "TypeError [line 23]: Labware.well() got an unexpected keyword argument 'row'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50 µL Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuar konumlarını tanımla (Sıvıları doldurmak gerekmez, sadece kaynak olarak kullanacağız)\n    # VARSAYIM: Rezervuardaki sıvılar önceden hazırdır.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Su kaynağı (Reservoir A1)\n    water_source = reservoir[\"A1\"]\n    \n    # Hedef kuyular: plate B1'den B8'e kadar\n    target_wells = [plate.well(row=1, col=i+1) for i in range(8)]\n\n    # Her bir hedef kuyu için transfer işlemini uygula\n    for well_index, target_well in enumerate(target_wells):\n        # Uç değiştirme: Her kuyudan transfer öncesinde temiz uç kullanılır (Kural 4)\n        pipette.aspirate(50, water_source[\"A1\"])\n        \n        # Varsayılan basınç dengeleme hareketi (opsiyonel iyi uygulama, burada basitçe aktaracağız)\n        pipette.dispense(50, target_well)\n\n    # Tipraki geri yerleştirme veya atma gerekebilir ancak protokol standart olarak bitişe kadar bekler.\n    # Eğer temizlik gerektiğinde eklenebilir:\n    # for well in plate.wells(): pipette.air() -- Bu talimat dışında olduğu için eklenmedi.\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50 µL Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuar konumlarını tanımla (Sıvıları doldurmak gerekmez, sadece kaynak olarak kullanacağız)\n    # VARSAYIM: Rezervuardaki sıvılar önceden hazırdır.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Su kaynağı (Reservoir A1)\n    water_source = reservoir[\"A1\"]\n    \n    # Hedef kuyular: plate B1'den B8'e kadar (plate'in satır 1, kol 2-9 arası kuyuları)\n    target_wells = [plate.well(row=1, col=i+1) for i in range(8)]\n\n    # Her bir hedef kuyu için transfer işlemini uygula\n    for _ in range(len(target_wells)):\n        # Uç değiştirme: Her işlem öncesinde temiz uç kullanılır (Kural 4 ve en iyi uygulama)\n        pipette.pick_up_tip()\n        \n        # Su kaynağından aspirasyon\n        pipette.aspirate(50, water_source[\"A1\"])\n        \n        # Hedef kuyuya dispensation\n        dispense_target = target_wells[_]\n        pipette.dispense(50, dispense_target)\n\n    # Tipraki geri yerleştirme veya atma gerekebilir ancak protokol standart olarak bitişe kadar bekler.\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "TypeError [line 23]: Labware.well() got an unexpected keyword argument 'row'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50 µL Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuar konumlarını tanımla (Sıvıları doldurmak gerekmez, sadece kaynak olarak kullanacağız)\n    # VARSAYIM: Rezervuardaki sıvılar önceden hazırdır.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Su kaynağı (Reservoir A1)\n    water_source = reservoir[\"A1\"]\n    \n    # Hedef kuyular: plate B1'den B8'e kadar (plate'in satır 1, kol 2-9 arası kuyuları)\n    target_wells = [plate.well(row=1, col=i+1) for i in range(8)]\n\n    # Her bir hedef kuyu için transfer işlemini uygula\n    for _ in range(len(target_wells)):\n        # Uç değiştirme: Her işlem öncesinde temiz uç kullanılır (Kural 4 ve en iyi uygulama)\n        pipette.pick_up_tip()\n        \n        # Su kaynağından aspirasyon\n        pipette.aspirate(50, water_source[\"A1\"])\n        \n        # Hedef kuyuya dispensation\n        dispense_target = target_wells[_]\n        pipette.dispense(50, dispense_target)\n\n    # Tipraki geri yerleştirme veya atma gerekebilir ancak protokol standart olarak bitişe kadar bekler.\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50 µL Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuardaki sıvılar önceden hazırdır.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Su kaynağı (Reservoir A1)\n    water_source = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plate'in B1-B8 kuyuları satır 2, kol 1-8'ye denk gelir.\n    # Opentrons grid sistemi: row=0 üstten başlar. \n    # \"A\" satırı genellikle en üstdedir (row 1 veya 2). \"B\" satırı A'nın altındadır.\n    # Standart korning plakada A, B, C... sırasıyla gitmektedir.\n    # Eğer A1 reservoir üzerindeki kaynak ise, Plate'te B1-B8 isteniyor.\n    # Genellikle 'A' en üst, 'B' onun altı demektir (0-index'de: row 2, 3).\n    # Ancak labware tanımı bazen farklı olabilir. Klasik korning için:\n    # Row 0: A, Row 1: B, vb. şeklinde de olabilir veya Row 1: A.\n    # En güvenli yaklaşım: Plate koordinatlarını 'row=2' (B satırı) ve 'col=1..8' olarak almak.\n    \n    target_wells = [plate.well(row=2, col=i+1) for i in range(8)]\n\n    # Her bir hedef kuyu için transfer işlemini uygula\n    for i, well in enumerate(target_wells):\n        # Uç değiştirme: Her işlem öncesinde temiz uç kullanılır (Kural 4 ve en iyi uygulama)\n        pipette.pick_up_tip()\n        \n        # Su kaynağından aspirasyon\n        pipette.aspirate(50, water_source[\"A1\"])\n        \n        # Hedef kuyuya dispensation\n        dispense_target = well\n        pipette.dispense(50, dispense_target)\n\n    # İsteğe bağlı: Kullanılmış uçları atmak için (opsiyonel ama iyi uygulama)\n    # pipette.retract()\n    # pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "TypeError [line 31]: Labware.well() got an unexpected keyword argument 'row'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50 µL Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuardaki sıvılar önceden hazırdır.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Su kaynağı (Reservoir A1)\n    water_source = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plate'in B1-B8 kuyuları satır 2, kol 1-8'ye denk gelir.\n    # Opentrons grid sistemi: row=0 üstten başlar. \n    # \"A\" satırı genellikle en üstdedir (row 1 veya 2). \"B\" satırı A'nın altındadır.\n    # Standart korning plakada A, B, C... sırasıyla gitmektedir.\n    # Eğer A1 reservoir üzerindeki kaynak ise, Plate'te B1-B8 isteniyor.\n    # Genellikle 'A' en üst, 'B' onun altı demektir (0-index'de: row 2, 3).\n    # Ancak labware tanımı bazen farklı olabilir. Klasik korning için:\n    # Row 0: A, Row 1: B, vb. şeklinde de olabilir veya Row 1: A.\n    # En güvenli yaklaşım: Plate koordinatlarını 'row=2' (B satırı) ve 'col=1..8' olarak almak.\n    \n    target_wells = [plate.well(row=2, col=i+1) for i in range(8)]\n\n    # Her bir hedef kuyu için transfer işlemini uygula\n    for i, well in enumerate(target_wells):\n        # Uç değiştirme: Her işlem öncesinde temiz uç kullanılır (Kural 4 ve en iyi uygulama)\n        pipette.pick_up_tip()\n        \n        # Su kaynağından aspirasyon\n        pipette.aspirate(50, water_source[\"A1\"])\n        \n        # Hedef kuyuya dispensation\n        dispense_target = well\n        pipette.dispense(50, dispense_target)\n\n    # İsteğe bağlı: Kullanılmış uçları atmak için (opsiyonel ama iyi uygulama)\n    # pipette.retract()\n    # pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "TypeError [line 31]: Labware.well() got an unexpected keyword argument 'row'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50 µL Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuardaki sıvılar önceden hazırdır.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Su kaynağı (Reservoir A1)\n    water_source = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plate'in B1-B8 kuyuları satır 2, kol 1-8'ye denk gelir.\n    # Opentrons grid sistemi: row=0 üstten başlar. \n    # \"A\" satırı genellikle en üstdedir (row 1 veya 2). \"B\" satırı A'nın altındadır.\n    # Standart korning plakada A, B, C... sırasıyla gitmektedir.\n    # Eğer A1 reservoir üzerindeki kaynak ise, Plate'te B1-B8 isteniyor.\n    # Genellikle 'A' en üst, 'B' onun altı demektir (0-index'de: row 2, 3).\n    # Ancak labware tanımı bazen farklı olabilir. Klasik korning için:\n    # Row 0: A, Row 1: B, vb. şeklinde de olabilir veya Row 1: A.\n    # En güvenli yaklaşım: Plate koordinatlarını 'row=2' (B satırı) ve 'col=1..8' olarak almak.\n    \n    target_wells = [plate.well(row=2, col=i+1) for i in range(8)]\n\n    # Her bir hedef kuyu için transfer işlemini uygula\n    for i, well in enumerate(target_wells):\n        # Uç değiştirme: Her işlem öncesinde temiz uç kullanılır (Kural 4 ve en iyi uygulama)\n        pipette.pick_up_tip()\n        \n        # Su kaynağından aspirasyon\n        pipette.aspirate(50, water_source[\"A1\"])\n        \n        # Hedef kuyuya dispensation\n        dispense_target = well\n        pipette.dispense(50, dispense_target)\n\n    # İsteğe bağlı: Kullanılmış uçları atmak için (opsiyonel ama iyi uygulama)\n    # pipette.retract()\n    # pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "TypeError [line 31]: Labware.well() got an unexpected keyword argument 'row'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e 50 µL Su Dağıtma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuardaki sıvılar önceden hazırdır.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Su kaynağı (Reservoir A1)\n    water_source = reservoir[\"A1\"]\n    \n    # VARSAYIM: Plate'in B1-B8 kuyuları satır 2, kol 1-8'ye denk gelir.\n    # Opentrons grid sistemi: row=0 üstten başlar. \n    # \"A\" satırı genellikle en üstdedir (row 1 veya 2). \"B\" satırı A'nın altındadır.\n    # Standart korning plakada A, B, C... sırasıyla gitmektedir.\n    # Eğer A1 reservoir üzerindeki kaynak ise, Plate'te B1-B8 isteniyor.\n    # Genellikle 'A' en üst, 'B' onun altı demektir (0-index'de: row 2, 3).\n    # Ancak labware tanımı bazen farklı olabilir. Klasik korning için:\n    # Row 0: A, Row 1: B, vb. şeklinde de olabilir veya Row 1: A.\n    # En güvenli yaklaşım: Plate koordinatlarını 'row=2' (B satırı) ve 'col=1..8' olarak almak.\n    \n    target_wells = [plate.well(row=2, col=i+1) for i in range(8)]\n\n    # Her bir hedef kuyu için transfer işlemini uygula\n    for i, well in enumerate(target_wells):\n        # Uç değiştirme: Her işlem öncesinde temiz uç kullanılır (Kural 4 ve en iyi uygulama)\n        pipette.pick_up_tip()\n        \n        # Su kaynağından aspirasyon\n        pipette.aspirate(50, water_source[\"A1\"])\n        \n        # Hedef kuyuya dispensation\n        dispense_target = well\n        pipette.dispense(50, dispense_target)\n\n    # İsteğe bağlı: Kullanılmış uçları atmak için (opsiyonel ama iyi uygulama)\n    # pipette.retract()\n    # pipette.drop_tip()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet türü (p10, p20, p100 vb.) gereklidir ve liquids.txt dosyasında bu hacim için hangisinin onaylandığı sorgulanmalı?",
+    "sorgu": "validate_pipette_volume_for_transfer 50 uL from reservoir A1 to plate wells",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

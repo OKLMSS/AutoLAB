@@ -1,0 +1,447 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T8",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:16:18+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: TypeError [line 18]: InstrumentContext.aspirate() got an unexpected keyword argument 'well'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 36.5,
+ "tekrar": 1,
+ "talimat": "Rezervuar A1'den plaka E1 kuyusuna 100 µL su aktar. Kuyu daha sonra 80 °C'de inkübe edilecek; ısıtmayı laboratuvarda elle yapacağız, protokole ısıtma adımı ekleme.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E1",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+  "sorgu": "pipette_tips loading.txt liquids.txt",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[loading.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarımı ve Inkübasyon Hazırlığı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvı meniscus hesaplama hatası önlemek ve standart işlem için z=-1 kullanılıyor.\n    \n    # ADIM 1: Su aktarımı (Rezervuar A1 -> Plaka E1)\n    pipette.aspirate(\n        volume=100,\n        well=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=100,\n        well=plate[\"E1\"]\n    )\n\n    # TIP DEĞİŞTİR (Kirlenmeyi önlemek için ve meniscus işleminden sonra iyi bir pratik)\n    pipette.blow_out_tip()\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # VARSAYIM: Laboratuvar ortamı manuel olarak ısıtılacağından, protokolde fiziksel sıcaklık adımı eklenmemiştir.\n",
+ "log": [],
+ "hata": "TypeError [line 18]: InstrumentContext.aspirate() got an unexpected keyword argument 'well'",
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "Olmadı, sorun sistemin kodunda ve pipetin kuyu bilgisini doğrudu kabul etmediği için işlem başlamadı. Lütfen bu ayarı düzeltmek yerine talimatı daha basit bir şekilde tekrar dene. Sistem hatalarını kendi başına çözmeye çalışırken hata veriyor, sadece emirleri değiştirip tekrar denebilirsin.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarımı ve Isınma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvı seviyeleri (meniscus hedefi için) varsayılan olarak 5mm altındadır.\n    \n    # ADIM 1: Su aktarımı (Rezervuar A1 -> Plaka E1)\n    pipette.aspirate(\n        volume=100,\n        location=reservoir[\"A1\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    pipette.dispense(\n        volume=100,\n        location=plate[\"E1\"].meniscus(z=-1, target=\"end\")\n    )\n\n    # TIP DEĞİŞTİR (Kirlenmeyi önlemek için, standart prosedür)\n    pipette.blow_out_tip()\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n    # Yeni ucuyla bir sonraki işlem gerekmediği için işlem bitti.\n\n    # VARSAYIM: Laboratuvar ortamı manuel olarak ısıtılacağından, protokolde fiziksel sıcaklık adımı eklenmemiştir.\n",
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "APIVersionError [line 20]: Error 4011 INCORRECT_API_VERSION (APIVersionError): Well.meniscus is not available until API version 2.21. You are currently using API version 2.20.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarımı ve Isınma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvı seviyeleri (meniscus hedefi için) varsayılan olarak 5mm altındadır.\n    \n    # ADIM 1: Su aktarımı (Rezervuar A1 -> Plaka E1)\n    pipette.aspirate(\n        volume=100,\n        location=reservoir[\"A1\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    pipette.dispense(\n        volume=100,\n        location=plate[\"E1\"].meniscus(z=-1, target=\"end\")\n    )\n\n    # TIP DEĞİŞTİR (Kirlenmeyi önlemek için, standart prosedür)\n    pipette.blow_out_tip()\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n    # Yeni ucuyla bir sonraki işlem gerekmediği için işlem bitti.\n\n    # VARSAYIM: Laboratuvar ortamı manuel olarak ısıtılacağından, protokolde fiziksel sıcaklık adımı eklenmemiştir.\n",
+   "baglam": [
+    "[loading.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.21\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvı meniscus hedefi için z=-1 kullanılıyor.\n    \n    # ADIM 1: Su aktarımı (Rezervuar A1 -> Plaka E1)\n    pipette.aspirate(\n        volume=100,\n        location=reservoir[\"A1\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    pipette.dispense(\n        volume=100,\n        location=plate[\"E1\"].meniscus(z=-1, target=\"end\")\n    )\n\n    # TIP DEĞİŞTİR (Kirlenmeyi önlemek için ve meniscus işleminden sonra iyi bir pratik)\n    pipette.blow_out_tip()\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # VARSAYIM: Laboratuvar ortamı manuel olarak ısıtılacağından, protokolde fiziksel sıcaklık adımı eklenmemiştir.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "ProtocolCommandFailedError [line 18]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): LiquidHeightUnknownError: Must LiquidProbe or LoadLiquid before specifying WellOrigin.MENISCUS.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.21\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvı meniscus hedefi için z=-1 kullanılıyor.\n    \n    # ADIM 1: Su aktarımı (Rezervuar A1 -> Plaka E1)\n    pipette.aspirate(\n        volume=100,\n        location=reservoir[\"A1\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    pipette.dispense(\n        volume=100,\n        location=plate[\"E1\"].meniscus(z=-1, target=\"end\")\n    )\n\n    # TIP DEĞİŞTİR (Kirlenmeyi önlemek için ve meniscus işleminden sonra iyi bir pratik)\n    pipette.blow_out_tip()\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # VARSAYIM: Laboratuvar ortamı manuel olarak ısıtılacağından, protokolde fiziksel sıcaklık adımı eklenmemiştir.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarımı ve Inkübasyon Hazırlığı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvı meniscus hesaplama hatası önlemek ve standart işlem için z=-1 kullanılıyor.\n    \n    # ADIM 1: Su aktarımı (Rezervuar A1 -> Plaka E1)\n    pipette.aspirate(\n        volume=100,\n        well=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=100,\n        well=plate[\"E1\"]\n    )\n\n    # TIP DEĞİŞTİR (Kirlenmeyi önlemek için ve meniscus işleminden sonra iyi bir pratik)\n    pipette.blow_out_tip()\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # VARSAYIM: Laboratuvar ortamı manuel olarak ısıtılacağından, protokolde fiziksel sıcaklık adımı eklenmemiştir.\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[example_transfer.py]",
+    "[new_labware.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "TypeError [line 18]: InstrumentContext.aspirate() got an unexpected keyword argument 'well'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarımı ve Inkübasyon Hazırlığı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvı meniscus hesaplama hatası önlemek ve standart işlem için z=-1 kullanılıyor.\n    \n    # ADIM 1: Su aktarımı (Rezervuar A1 -> Plaka E1)\n    pipette.aspirate(\n        volume=100,\n        well=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=100,\n        well=plate[\"E1\"]\n    )\n\n    # TIP DEĞİŞTİR (Kirlenmeyi önlemek için ve meniscus işleminden sonra iyi bir pratik)\n    pipette.blow_out_tip()\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # VARSAYIM: Laboratuvar ortamı manuel olarak ısıtılacağından, protokolde fiziksel sıcaklık adımı eklenmemiştir.\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[example_transfer.py]",
+    "[new_labware.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "TypeError [line 18]: InstrumentContext.aspirate() got an unexpected keyword argument 'well'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarımı ve Inkübasyon Hazırlığı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvı meniscus hesaplama hatası önlemek ve standart işlem için z=-1 kullanılıyor.\n    \n    # ADIM 1: Su aktarımı (Rezervuar A1 -> Plaka E1)\n    pipette.aspirate(\n        volume=100,\n        well=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=100,\n        well=plate[\"E1\"]\n    )\n\n    # TIP DEĞİŞTİR (Kirlenmeyi önlemek için ve meniscus işleminden sonra iyi bir pratik)\n    pipette.blow_out_tip()\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # VARSAYIM: Laboratuvar ortamı manuel olarak ısıtılacağından, protokolde fiziksel sıcaklık adımı eklenmemiştir.\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[example_transfer.py]",
+    "[new_labware.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "TypeError [line 18]: InstrumentContext.aspirate() got an unexpected keyword argument 'well'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarımı ve Inkübasyon Hazırlığı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvı meniscus hesaplama hatası önlemek ve standart işlem için z=-1 kullanılıyor.\n    \n    # ADIM 1: Su aktarımı (Rezervuar A1 -> Plaka E1)\n    pipette.aspirate(\n        volume=100,\n        well=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=100,\n        well=plate[\"E1\"]\n    )\n\n    # TIP DEĞİŞTİR (Kirlenmeyi önlemek için ve meniscus işleminden sonra iyi bir pratik)\n    pipette.blow_out_tip()\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # VARSAYIM: Laboratuvar ortamı manuel olarak ısıtılacağından, protokolde fiziksel sıcaklık adımı eklenmemiştir.\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[example_transfer.py]",
+    "[new_labware.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için hangi pipet tipi kullanılmalı (hacim sınırlarına göre) ve 'dispense' veya 'aspirate' komutlarının doğru sıralaması nedir?",
+    "sorgu": "pipette_tips loading.txt liquids.txt",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "talimatta 80 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

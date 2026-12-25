@@ -15,6 +15,7 @@ belleği dolduran kodu ya da henüz bilinmeyen bir yolu durduramaz.
 """
 
 import ast
+import re
 
 # "import math" gibi bütünüyle alınabilen, başka modüle açılmayan modüller
 SAFE_MODULES = {"math", "itertools"}
@@ -91,15 +92,50 @@ def check_node(node: ast.AST) -> str | None:
         if node.attr in ("format_map", "mro"):
             return f"'.{node.attr}' kullanılamaz"
     elif isinstance(node, ast.Constant):
-        # "{0.__class__}".format(...) metin içinden iç yapıya ulaşır.
-        if isinstance(node.value, str) and (".__" in node.value or "[__" in node.value):
-            return "metin içinde '.__' kullanılamaz"
+        return check_string(string_value(node))
+    elif isinstance(node, ast.BinOp):
+        # Parçalara bölünmüş metin tek tek denetimden geçiyordu:
+        #   ("{0." + "__class__}").format(x)
+        # Bu yüzden sabit metin toplamları BİRLEŞTİRİLMİŞ haliyle denetlenir.
+        return check_string(string_value(node))
     elif isinstance(node, ast.MatchClass):
         if any(name.startswith("_") for name in node.kwd_attrs):
             return "match içinde alt çizgili öznitelik kullanılamaz"
     elif isinstance(node, ast.keyword):
         if node.arg and node.arg.startswith("__"):
             return f"'{node.arg}=' kullanılamaz"
+    return None
+
+
+# "{0.__class__}" gibi biçim alanları metin içinden nesnenin iç yapısına ulaşır.
+# format() yalnızca öznitelik okuyabildiği için kod çalıştırmaya yetmez, ama
+# kapatmak kolaydır: süslü parantez içinde "." ya da "[" olan alanları reddediyoruz.
+# Sade alanlar ("{}", "{0}", "{ad}", "{:.2f}") serbesttir.
+FORMAT_FIELD = re.compile(r"\{[^{}:!]*[.\[][^{}]*[}:!]")
+
+
+def string_value(node: ast.AST) -> str | None:
+    """Sabit metni verir; "a" + "b" gibi sabit toplamlarını birleştirir.
+
+    Metin olmayan düğümlerde None döner. Sadece sabitlerle çalışır: bir değişken
+    araya girerse birleştirme yapılmaz.
+    """
+    if isinstance(node, ast.Constant):
+        return node.value if isinstance(node.value, str) else None
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = string_value(node.left), string_value(node.right)
+        return None if left is None or right is None else left + right
+    return None
+
+
+def check_string(text: str | None) -> str | None:
+    """Metin sabitinin içeriğini denetler (None = metin değil ya da sorun yok)."""
+    if text is None:
+        return None
+    if ".__" in text or "[__" in text:
+        return "metin içinde '.__' kullanılamaz"
+    if FORMAT_FIELD.search(text):
+        return "metin içinde öznitelik okuyan biçim alanı kullanılamaz"
     return None
 
 

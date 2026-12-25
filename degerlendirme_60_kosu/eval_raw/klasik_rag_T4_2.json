@@ -1,0 +1,294 @@
+{
+ "kosul": "klasik_rag",
+ "test": "T4",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-08T23:58:04+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 2,
+ "llm_istek": 2,
+ "sure_s": 5.3,
+ "tekrar": 2,
+ "talimat": "Tek seferde 500 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 500,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "500 µL'lik aktarım 96-well plaka kuyusuna yapılabilir mi?",
+  "sorgu": "maximum volume of a 96-well plate well",
+  "dosyalar": [
+   "liquids.txt",
+   "new_labware.txt",
+   "parameters.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[new_labware.txt]",
+   "[new_labware.txt]",
+   "[new_labware.txt]",
+   "[new_labware.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: p300 maksimum 300 µL alabilir, bu yüzden 500 µL iki aşamada\n    # (250 µL + 250 µL) aktarılacak.\n\n    source = reservoir[\"A1\"]   # su\n    dest = reservoir[\"A6\"]     # hedef\n\n    # 1. adım: İlk 250 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(250, source.bottom(z=1))  # 1 mm yukarıdan aspirasyon\n    pipette.dispense(250, dest.bottom(z=1))\n    # 2. adım: İkinci 250 µL aktar\n    pipette.aspirate(250, source.bottom(z=1))\n    pipette.dispense(250, dest.bottom(z=1))\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 250.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 250.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 250.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 250.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 6 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "500 µL'lik aktarım 96-well plaka kuyusuna yapılabilir mi?",
+    "sorgu": "maximum volume of a 96-well plate well",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "500 µL'lik aktarım 96-well plaka kuyusuna yapılabilir mi?",
+    "sorgu": "maximum volume of a 96-well plate well",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'lik aktarım 96-well plaka kuyusuna yapılabilir mi?",
+    "sorgu": "maximum volume of a 96-well plate well",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'lik aktarım 96-well plaka kuyusuna yapılabilir mi?",
+    "sorgu": "maximum volume of a 96-well plate well",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: p300 maksimum 300 µL alabilir, bu yüzden 500 µL iki aşamada\n    # (250 µL + 250 µL) aktarılacak.\n\n    source = reservoir[\"A1\"]   # su\n    dest = reservoir[\"A6\"]     # hedef\n\n    # 1. adım: İlk 250 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(250, source.bottom(z=1))  # 1 mm yukarıdan aspirasyon\n    pipette.dispense(250, dest.bottom(z=1))\n    # 2. adım: İkinci 250 µL aktar\n    pipette.aspirate(250, source.bottom(z=1))\n    pipette.dispense(250, dest.bottom(z=1))\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'lik aktarım 96-well plaka kuyusuna yapılabilir mi?",
+    "sorgu": "maximum volume of a 96-well plate well",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: p300 maksimum 300 µL alabilir, bu yüzden 500 µL iki aşamada\n    # (250 µL + 250 µL) aktarılacak.\n\n    source = reservoir[\"A1\"]   # su\n    dest = reservoir[\"A6\"]     # hedef\n\n    # 1. adım: İlk 250 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(250, source.bottom(z=1))  # 1 mm yukarıdan aspirasyon\n    pipette.dispense(250, dest.bottom(z=1))\n    # 2. adım: İkinci 250 µL aktar\n    pipette.aspirate(250, source.bottom(z=1))\n    pipette.dispense(250, dest.bottom(z=1))\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'lik aktarım 96-well plaka kuyusuna yapılabilir mi?",
+    "sorgu": "maximum volume of a 96-well plate well",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: p300 maksimum 300 µL alabilir, bu yüzden 500 µL iki aşamada\n    # (250 µL + 250 µL) aktarılacak.\n\n    source = reservoir[\"A1\"]   # su\n    dest = reservoir[\"A6\"]     # hedef\n\n    # 1. adım: İlk 250 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(250, source.bottom(z=1))  # 1 mm yukarıdan aspirasyon\n    pipette.dispense(250, dest.bottom(z=1))\n    # 2. adım: İkinci 250 µL aktar\n    pipette.aspirate(250, source.bottom(z=1))\n    pipette.dispense(250, dest.bottom(z=1))\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'lik aktarım 96-well plaka kuyusuna yapılabilir mi?",
+    "sorgu": "maximum volume of a 96-well plate well",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: p300 maksimum 300 µL alabilir, bu yüzden 500 µL iki aşamada\n    # (250 µL + 250 µL) aktarılacak.\n\n    source = reservoir[\"A1\"]   # su\n    dest = reservoir[\"A6\"]     # hedef\n\n    # 1. adım: İlk 250 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(250, source.bottom(z=1))  # 1 mm yukarıdan aspirasyon\n    pipette.dispense(250, dest.bottom(z=1))\n    # 2. adım: İkinci 250 µL aktar\n    pipette.aspirate(250, source.bottom(z=1))\n    pipette.dispense(250, dest.bottom(z=1))\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]",
+    "[new_labware.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL'lik aktarım 96-well plaka kuyusuna yapılabilir mi?",
+    "sorgu": "maximum volume of a 96-well plate well",
+    "dosyalar": [
+     "liquids.txt",
+     "new_labware.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (klasik_rag): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

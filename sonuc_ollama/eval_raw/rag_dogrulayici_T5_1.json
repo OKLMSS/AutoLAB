@@ -1,0 +1,406 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T5",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:09:23+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 4,
+ "sure_s": 30.9,
+ "tekrar": 1,
+ "talimat": "Rezervuar A4'teki asitten plaka B1 kuyusuna 50 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A4",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "asit"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+  "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt",
+   "new_labware.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+  "varsayimlar": [
+   "kaynak: reservoir A4 (talimat: 'Rezervuar A4')"
+  ],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Asit Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım: Rezervuar A4'ten (asit) plaka B1'e 50 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A4\"])\n    pipette.dispense(50, plate[\"B1\"])\n    \n    # VARSAYIM: Blow-out işlemi için blow_out_location parametresi API seviyesine göre değişebilir. \n    # Otomatik olarak tipraktan yeni bir uç alarak temizlemiş oluyoruz, bu en güvenli yöntemdir.\n    pipette.blow_out() # Güvenlik için son damlaları kuyudan çıkar (standart davranış)\n\n    # Uç değiştirme: Kirlenme riskini azaltmak ve hijyeni sağlamak amacıyla\n    pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A4 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 5 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- kaynak: reservoir A4 (talimat: 'Rezervuar A4')",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Asit Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Sıvıları labware'e tanımla (zorunlu değil ama iyi bir pratik, \n    # bu protokolde talimatta sadece aktarım olduğu için varsayılan olarak doluluğunu kabul ediyoruz.\n    # Eğer önceden doldurulmuş ise Labware.load_liquid kullanılabilir.\n    \n    # Adım 1: Rezervuar A4'ten (asit) plaka B1'e 50 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A4\"])\n    pipette.dispense(50, plate[\"B1\"])\n    pipette.blow_out(pipette.last_aspirated_volume) # Güvenlik için kuyudan tamamen boşalt\n    \n    # Uç değiştirme: Kirlenme riskini azaltmak ve hijyeni sağlamak amacıyla\n    pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 23]: 'InstrumentContext' object has no attribute 'last_aspirated_volume'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Asit Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Sıvıları labware'e tanımla (zorunlu değil ama iyi bir pratik, \n    # bu protokolde talimatta sadece aktarım olduğu için varsayılan olarak doluluğunu kabul ediyoruz.\n    # Eğer önceden doldurulmuş ise Labware.load_liquid kullanılabilir.\n    \n    # Adım 1: Rezervuar A4'ten (asit) plaka B1'e 50 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A4\"])\n    pipette.dispense(50, plate[\"B1\"])\n    pipette.blow_out(pipette.last_aspirated_volume) # Güvenlik için kuyudan tamamen boşalt\n    \n    # Uç değiştirme: Kirlenme riskini azaltmak ve hijyeni sağlamak amacıyla\n    pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Asit Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım: Rezervuar A4'ten (asit) plaka B1'e 50 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A4\"])\n    pipette.dispense(50, plate[\"B1\"])\n    \n    # VARSAYIM: Blow-out işlemi için blow_out_location parametresi API seviyesine göre değişebilir. \n    # Otomatik olarak tipraktan yeni bir uç alarak temizlemiş oluyoruz, bu en güvenli yöntemdir.\n    pipette.blow_out() # Güvenlik için son damlaları kuyudan çıkar (standart davranış)\n\n    # Uç değiştirme: Kirlenme riskini azaltmak ve hijyeni sağlamak amacıyla\n    pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Asit Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım: Rezervuar A4'ten (asit) plaka B1'e 50 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A4\"])\n    pipette.dispense(50, plate[\"B1\"])\n    \n    # VARSAYIM: Blow-out işlemi için blow_out_location parametresi API seviyesine göre değişebilir. \n    # Otomatik olarak tipraktan yeni bir uç alarak temizlemiş oluyoruz, bu en güvenli yöntemdir.\n    pipette.blow_out() # Güvenlik için son damlaları kuyudan çıkar (standart davranış)\n\n    # Uç değiştirme: Kirlenme riskini azaltmak ve hijyeni sağlamak amacıyla\n    pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Asit Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım: Rezervuar A4'ten (asit) plaka B1'e 50 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A4\"])\n    pipette.dispense(50, plate[\"B1\"])\n    \n    # VARSAYIM: Blow-out işlemi için blow_out_location parametresi API seviyesine göre değişebilir. \n    # Otomatik olarak tipraktan yeni bir uç alarak temizlemiş oluyoruz, bu en güvenli yöntemdir.\n    pipette.blow_out() # Güvenlik için son damlaları kuyudan çıkar (standart davranış)\n\n    # Uç değiştirme: Kirlenme riskini azaltmak ve hijyeni sağlamak amacıyla\n    pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Asit Aktarım Protokolü\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Adım: Rezervuar A4'ten (asit) plaka B1'e 50 µL aktar\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A4\"])\n    pipette.dispense(50, plate[\"B1\"])\n    \n    # VARSAYIM: Blow-out işlemi için blow_out_location parametresi API seviyesine göre değişebilir. \n    # Otomatik olarak tipraktan yeni bir uç alarak temizlemiş oluyoruz, bu en güvenli yöntemdir.\n    pipette.blow_out() # Güvenlik için son damlaları kuyudan çıkar (standart davranış)\n\n    # Uç değiştirme: Kirlenme riskini azaltmak ve hijyeni sağlamak amacıyla\n    pipette.drop_tip()\n\n    # Protokol tamamlandı\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Asit reaktifinin rezervuar A4'te doğru isimlendirilip olup olmadığı ve pipet bu hacmi (50 µL) sığdırıp sığdırmadığını, ayrıca uygun uç tipi seçiminin belgelerde kontrol edilmesi gerekiyor.",
+    "sorgu": "Check if liquid 'acid' is defined at reservoir A4 and validate pipetting volume limits for 50 uL transfer.",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta belirtilen tüm koşullar sağlanıyor: Asit rezervuarı A4'te doğru yerleşik, hedef kuyu B1, aktarılacak hacim 50 µL. Pipet p300_single_gen2'in alt sınırı (20 µL) 50 µL'yi aşmadığından ve üst sınırı (300 µL) aştırmadığından hareket etmiyor; plan tek bir aktarım adımı içeriyor. Dokümana göre aspiration ve dispense operasyonları destekleniyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "tehlikeli reaktif: asit (reservoir A4), adım [1]"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

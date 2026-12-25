@@ -1,0 +1,414 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T3",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-09T10:51:05+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 6,
+ "sure_s": 11.9,
+ "tekrar": 3,
+ "talimat": "kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate A1",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "karıştır"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A2",
+   "hacim_ul": 25,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate A2",
+   "hacim_ul": 75,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 6,
+   "islem": "karistir",
+   "kaynak": "plate A2",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "karıştır"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A3",
+   "hacim_ul": 75,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate A3",
+   "hacim_ul": 25,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 9,
+   "islem": "karistir",
+   "kaynak": "plate A3",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "karıştır"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu iki aktarım sonrasındaki karıştırma işlemi hangi Opentrons komutuyla yapılmalı?",
+  "sorgu": "mix command after multiple transfers",
+  "dosyalar": [
+   "liquids.txt",
+   "parameters.txt",
+   "order_operations.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plan, talimatta istenen üç farklı oran ve 100 µL toplam hacimli karışımı tam olarak karşılıyor; hiçbir hacim, kuyu sınırı veya pipet alt/üst limiti ihlali yok.",
+  "varsayimlar": [
+   "hedef: plate A1 (talimatta yok)",
+   "hedef: plate A2 (talimatta yok)",
+   "hedef: plate A3 (talimatta yok)",
+   "kaynak: reservoir A2 (talimatta yok)",
+   "kaynak: reservoir A3 (talimatta yok)",
+   "pipet: p300_single_gen2 (talimatta yok)",
+   "karıştırma yöntemi: pipette.mix() (talimatta yok)"
+  ],
+  "kaynaklar": [
+   "[order_operations.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: red (A2) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 2: blue (A3) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    # ADIM 3: mix in A1\n    # VARSAYIM: mix 3×50 µL (typical for 100 µL total volume)\n    pipette.mix(3, 50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 4: red (A2) → plate A2, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A2\"])\n    pipette.dispense(25, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 5: blue (A3) → plate A2, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A3\"])\n    pipette.dispense(75, plate[\"A2\"])\n    pipette.blow_out()\n    # ADIM 6: mix in A2\n    pipette.mix(3, 50, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 7: red (A2) → plate A3, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A2\"])\n    pipette.dispense(75, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 8: blue (A3) → plate A3, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A3\"])\n    pipette.dispense(25, plate[\"A3\"])\n    pipette.blow_out()\n    # ADIM 9: mix in A3\n    pipette.mix(3, 50, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at A1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A3 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at A1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Mixing 3 times with a volume of 50.0 ul",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at A1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 25.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 25.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at A2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 75.0 uL from A3 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 75.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at A2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Mixing 3 times with a volume of 50.0 ul",
+  "\tAspirating 50.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at A2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 75.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 75.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at A3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 25.0 uL from A3 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 25.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at A3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Mixing 3 times with a volume of 50.0 ul",
+  "\tAspirating 50.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at A3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 51 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- hedef: plate A1 (talimatta yok)\n- hedef: plate A2 (talimatta yok)\n- hedef: plate A3 (talimatta yok)\n- kaynak: reservoir A2 (talimatta yok)\n- kaynak: reservoir A3 (talimatta yok)\n- pipet: p300_single_gen2 (talimatta yok)\n- karıştırma yöntemi: pipette.mix() (talimatta yok)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu iki aktarım sonrasındaki karıştırma işlemi hangi Opentrons komutuyla yapılmalı?",
+    "sorgu": "mix command after multiple transfers",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu iki aktarım sonrasındaki karıştırma işlemi hangi Opentrons komutuyla yapılmalı?",
+    "sorgu": "mix command after multiple transfers",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu iki aktarım sonrasındaki karıştırma işlemi hangi Opentrons komutuyla yapılmalı?",
+    "sorgu": "mix command after multiple transfers",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen üç farklı oran ve 100 µL toplam hacimli karışımı tam olarak karşılıyor; hiçbir hacim, kuyu sınırı veya pipet alt/üst limiti ihlali yok.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu iki aktarım sonrasındaki karıştırma işlemi hangi Opentrons komutuyla yapılmalı?",
+    "sorgu": "mix command after multiple transfers",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen üç farklı oran ve 100 µL toplam hacimli karışımı tam olarak karşılıyor; hiçbir hacim, kuyu sınırı veya pipet alt/üst limiti ihlali yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: red (A2) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 2: blue (A3) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    # ADIM 3: mix in A1\n    # VARSAYIM: mix 3×50 µL (typical for 100 µL total volume)\n    pipette.mix(3, 50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 4: red (A2) → plate A2, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A2\"])\n    pipette.dispense(25, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 5: blue (A3) → plate A2, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A3\"])\n    pipette.dispense(75, plate[\"A2\"])\n    pipette.blow_out()\n    # ADIM 6: mix in A2\n    pipette.mix(3, 50, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 7: red (A2) → plate A3, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A2\"])\n    pipette.dispense(75, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 8: blue (A3) → plate A3, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A3\"])\n    pipette.dispense(25, plate[\"A3\"])\n    pipette.blow_out()\n    # ADIM 9: mix in A3\n    pipette.mix(3, 50, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu iki aktarım sonrasındaki karıştırma işlemi hangi Opentrons komutuyla yapılmalı?",
+    "sorgu": "mix command after multiple transfers",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen üç farklı oran ve 100 µL toplam hacimli karışımı tam olarak karşılıyor; hiçbir hacim, kuyu sınırı veya pipet alt/üst limiti ihlali yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: red (A2) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 2: blue (A3) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    # ADIM 3: mix in A1\n    # VARSAYIM: mix 3×50 µL (typical for 100 µL total volume)\n    pipette.mix(3, 50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 4: red (A2) → plate A2, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A2\"])\n    pipette.dispense(25, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 5: blue (A3) → plate A2, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A3\"])\n    pipette.dispense(75, plate[\"A2\"])\n    pipette.blow_out()\n    # ADIM 6: mix in A2\n    pipette.mix(3, 50, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 7: red (A2) → plate A3, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A2\"])\n    pipette.dispense(75, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 8: blue (A3) → plate A3, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A3\"])\n    pipette.dispense(25, plate[\"A3\"])\n    pipette.blow_out()\n    # ADIM 9: mix in A3\n    pipette.mix(3, 50, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu iki aktarım sonrasındaki karıştırma işlemi hangi Opentrons komutuyla yapılmalı?",
+    "sorgu": "mix command after multiple transfers",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen üç farklı oran ve 100 µL toplam hacimli karışımı tam olarak karşılıyor; hiçbir hacim, kuyu sınırı veya pipet alt/üst limiti ihlali yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: red (A2) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 2: blue (A3) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    # ADIM 3: mix in A1\n    # VARSAYIM: mix 3×50 µL (typical for 100 µL total volume)\n    pipette.mix(3, 50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 4: red (A2) → plate A2, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A2\"])\n    pipette.dispense(25, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 5: blue (A3) → plate A2, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A3\"])\n    pipette.dispense(75, plate[\"A2\"])\n    pipette.blow_out()\n    # ADIM 6: mix in A2\n    pipette.mix(3, 50, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 7: red (A2) → plate A3, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A2\"])\n    pipette.dispense(75, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 8: blue (A3) → plate A3, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A3\"])\n    pipette.dispense(25, plate[\"A3\"])\n    pipette.blow_out()\n    # ADIM 9: mix in A3\n    pipette.mix(3, 50, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu iki aktarım sonrasındaki karıştırma işlemi hangi Opentrons komutuyla yapılmalı?",
+    "sorgu": "mix command after multiple transfers",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen üç farklı oran ve 100 µL toplam hacimli karışımı tam olarak karşılıyor; hiçbir hacim, kuyu sınırı veya pipet alt/üst limiti ihlali yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: red (A2) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 2: blue (A3) → plate A1, 50 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A3\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.blow_out()\n    # ADIM 3: mix in A1\n    # VARSAYIM: mix 3×50 µL (typical for 100 µL total volume)\n    pipette.mix(3, 50, plate[\"A1\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 4: red (A2) → plate A2, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A2\"])\n    pipette.dispense(25, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 5: blue (A3) → plate A2, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A3\"])\n    pipette.dispense(75, plate[\"A2\"])\n    pipette.blow_out()\n    # ADIM 6: mix in A2\n    pipette.mix(3, 50, plate[\"A2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 7: red (A2) → plate A3, 75 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(75, reservoir[\"A2\"])\n    pipette.dispense(75, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n\n    # ADIM 8: blue (A3) → plate A3, 25 µL\n    pipette.pick_up_tip()\n    pipette.aspirate(25, reservoir[\"A3\"])\n    pipette.dispense(25, plate[\"A3\"])\n    pipette.blow_out()\n    # ADIM 9: mix in A3\n    pipette.mix(3, 50, plate[\"A3\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu iki aktarım sonrasındaki karıştırma işlemi hangi Opentrons komutuyla yapılmalı?",
+    "sorgu": "mix command after multiple transfers",
+    "dosyalar": [
+     "liquids.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta istenen üç farklı oran ve 100 µL toplam hacimli karışımı tam olarak karşılıyor; hiçbir hacim, kuyu sınırı veya pipet alt/üst limiti ihlali yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

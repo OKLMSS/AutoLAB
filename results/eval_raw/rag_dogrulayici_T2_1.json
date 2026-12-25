@@ -1,0 +1,913 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T2",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-23T22:07:38+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 0.125,
+ "nrmse": 0.596,
+ "neden": "plate A1: beklenen A1:50+A2:50, bulunan A1:25+A2:25; plate A2: beklenen A1:75+A2:25, bulunan A1:37.5+A2:12.5; plate A3: beklenen A1:87.5+A2:12.5, bulunan A1:43.75+A2:6.25; plate A4: beklenen A1:93.75+A2:6.25, bulunan A1:46.88+A2:3.125; plate A5: beklenen A1:96.88+A2:3.125, bulunan A1:48.44+A2:1.562;",
+ "rag_ret": false,
+ "yeniden_plan": 1,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 1,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 12,
+ "sure_s": 20.2,
+ "tekrar": 1,
+ "talimat": "Kırmızı boyayı (A2) suyla (A1) plakanın A1–A8 kuyularında 1:2 seri dilüsyonla seyrelt: 8 kuyu olsun, ilk kuyu da 1:2 seyreltilmiş olsun (yani A1'de boya oranı 1/2, A8'de 1/256), her kuyunun son hacmi 100 µL olsun",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate A1",
+   "hacim_ul": 50,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate A1",
+   "hedef": "plate A1",
+   "hacim_ul": 100,
+   "reaktif": "1:2 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "plate A1",
+   "hedef": "plate A2",
+   "hacim_ul": 50,
+   "reaktif": "1:2 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 6,
+   "islem": "karistir",
+   "kaynak": "plate A2",
+   "hedef": "plate A2",
+   "hacim_ul": 100,
+   "reaktif": "1:4 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "plate A2",
+   "hedef": "plate A3",
+   "hacim_ul": 50,
+   "reaktif": "1:4 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 9,
+   "islem": "karistir",
+   "kaynak": "plate A3",
+   "hedef": "plate A3",
+   "hacim_ul": 100,
+   "reaktif": "1:8 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 10,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 11,
+   "islem": "aktar",
+   "kaynak": "plate A3",
+   "hedef": "plate A4",
+   "hacim_ul": 50,
+   "reaktif": "1:8 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 12,
+   "islem": "karistir",
+   "kaynak": "plate A4",
+   "hedef": "plate A4",
+   "hacim_ul": 100,
+   "reaktif": "1:16 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 13,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 14,
+   "islem": "aktar",
+   "kaynak": "plate A4",
+   "hedef": "plate A5",
+   "hacim_ul": 50,
+   "reaktif": "1:16 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 15,
+   "islem": "karistir",
+   "kaynak": "plate A5",
+   "hedef": "plate A5",
+   "hacim_ul": 100,
+   "reaktif": "1:32 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 16,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 17,
+   "islem": "aktar",
+   "kaynak": "plate A5",
+   "hedef": "plate A6",
+   "hacim_ul": 50,
+   "reaktif": "1:32 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 18,
+   "islem": "karistir",
+   "kaynak": "plate A6",
+   "hedef": "plate A6",
+   "hacim_ul": 100,
+   "reaktif": "1:64 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 19,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 20,
+   "islem": "aktar",
+   "kaynak": "plate A6",
+   "hedef": "plate A7",
+   "hacim_ul": 50,
+   "reaktif": "1:64 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 21,
+   "islem": "karistir",
+   "kaynak": "plate A7",
+   "hedef": "plate A7",
+   "hacim_ul": 100,
+   "reaktif": "1:128 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 22,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 23,
+   "islem": "aktar",
+   "kaynak": "plate A7",
+   "hedef": "plate A8",
+   "hacim_ul": 50,
+   "reaktif": "1:128 seyreltilmiş kırmızı boya"
+  },
+  {
+   "adim": 24,
+   "islem": "karistir",
+   "kaynak": "plate A8",
+   "hedef": "plate A8",
+   "hacim_ul": 100,
+   "reaktif": "1:256 seyreltilmiş kırmızı boya"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "50 µL aktarım adımları için doğru Opentrons komutu ve pipet hacmi uygunluğu kontrol edilmelidir.",
+  "sorgu": "Which command should be used for 50 µL serial dilution steps and does the volume fit within pipette limits?",
+  "dosyalar": [
+   "liquids.txt",
+   "order_operations.txt",
+   "parameters.txt"
+  ]
+ },
+ "rag_reddi": {
+  "plan": [
+   {
+    "adim": 1,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A1",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 2,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A2",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 3,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A3",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 4,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A4",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 5,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A5",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 6,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A6",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 7,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A7",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 8,
+    "islem": "aktar",
+    "kaynak": "reservoir A1",
+    "hedef": "plate A8",
+    "hacim_ul": 100,
+    "reaktif": "su"
+   },
+   {
+    "adim": 9,
+    "islem": "aktar",
+    "kaynak": "reservoir A2",
+    "hedef": "plate A1",
+    "hacim_ul": 100,
+    "reaktif": "kırmızı boya"
+   },
+   {
+    "adim": 10,
+    "islem": "karistir",
+    "kaynak": "plate A1",
+    "hedef": "plate A1",
+    "hacim_ul": 100,
+    "reaktif": "1:2 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 11,
+    "islem": "aktar",
+    "kaynak": "plate A1",
+    "hedef": "plate A2",
+    "hacim_ul": 100,
+    "reaktif": "1:2 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 12,
+    "islem": "karistir",
+    "kaynak": "plate A2",
+    "hedef": "plate A2",
+    "hacim_ul": 100,
+    "reaktif": "1:4 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 13,
+    "islem": "aktar",
+    "kaynak": "plate A2",
+    "hedef": "plate A3",
+    "hacim_ul": 100,
+    "reaktif": "1:4 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 14,
+    "islem": "karistir",
+    "kaynak": "plate A3",
+    "hedef": "plate A3",
+    "hacim_ul": 100,
+    "reaktif": "1:8 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 15,
+    "islem": "aktar",
+    "kaynak": "plate A3",
+    "hedef": "plate A4",
+    "hacim_ul": 100,
+    "reaktif": "1:8 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 16,
+    "islem": "karistir",
+    "kaynak": "plate A4",
+    "hedef": "plate A4",
+    "hacim_ul": 100,
+    "reaktif": "1:16 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 17,
+    "islem": "aktar",
+    "kaynak": "plate A4",
+    "hedef": "plate A5",
+    "hacim_ul": 100,
+    "reaktif": "1:16 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 18,
+    "islem": "karistir",
+    "kaynak": "plate A5",
+    "hedef": "plate A5",
+    "hacim_ul": 100,
+    "reaktif": "1:32 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 19,
+    "islem": "aktar",
+    "kaynak": "plate A5",
+    "hedef": "plate A6",
+    "hacim_ul": 100,
+    "reaktif": "1:32 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 20,
+    "islem": "karistir",
+    "kaynak": "plate A6",
+    "hedef": "plate A6",
+    "hacim_ul": 100,
+    "reaktif": "1:64 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 21,
+    "islem": "aktar",
+    "kaynak": "plate A6",
+    "hedef": "plate A7",
+    "hacim_ul": 100,
+    "reaktif": "1:64 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 22,
+    "islem": "karistir",
+    "kaynak": "plate A7",
+    "hedef": "plate A7",
+    "hacim_ul": 100,
+    "reaktif": "1:128 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 23,
+    "islem": "aktar",
+    "kaynak": "plate A7",
+    "hedef": "plate A8",
+    "hacim_ul": 100,
+    "reaktif": "1:128 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 24,
+    "islem": "karistir",
+    "kaynak": "plate A8",
+    "hedef": "plate A8",
+    "hacim_ul": 100,
+    "reaktif": "1:256 seyreltilmiş kırmızı boya"
+   },
+   {
+    "adim": 25,
+    "islem": "at",
+    "kaynak": "plate A8",
+    "hedef": "atik",
+    "hacim_ul": 100,
+    "reaktif": "1:256 seyreltilmiş kırmızı boya"
+   }
+  ],
+  "gerekce": "Plan, talimatta istenen her kuyunun son hacminin 100 µL olmasını sağlamıyor; suyla doldurulmuş kuyulara 100 µL boya eklenip ardından 100 µL karışım bir sonraki kuyulara aktarılıyor, bu da A1‑A8 tümünde toplam 200 µL hacim bırakıyor. Bu hacim hedefi (100 µL) ile çelişiyor, bu yüzden plan uygun değil.",
+  "kuyular": "plate A1: 100 µL (su 50, kırmızı boya 50)\nplate A2: 100 µL (su 75, kırmızı boya 25)\nplate A3: 100 µL (su 87.5, kırmızı boya 12.5)\nplate A4: 100 µL (su 93.75, kırmızı boya 6.25)\nplate A5: 100 µL (su 96.875, kırmızı boya 3.125)\nplate A6: 100 µL (su 98.4375, kırmızı boya 1.5625)\nplate A7: 100 µL (su 99.2188, kırmızı boya 0.78125)\nplate A8: 100 µL (su 99.6094, kırmızı boya 0.390625)"
+ },
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plan talimatla uyumlu; 8 kuyu, her birinin son hacmi 100 µL ve istenen 1:2 seri dilüsyon serisi sağlanmış. 50 µL transferler pipet kapasitesinin içinde ve boş kaynaktan çekim yok.",
+  "varsayimlar": [
+   "su hacmi: 50 µL (talimatta yok)",
+   "kırmızı boya hacmi: 50 µL (talimatta yok)",
+   "karıştırma hacmi: 100 µL (talimatta yok)",
+   "serili dilüsyon adımı: her adımda önce 50 µL su, sonra 50 µL bir önceki kuyudan alınan karışım (talimatta yok)"
+  ],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[order_operations.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: mixing performed with 3 repetitions\n    mix_reps = 3\n\n    # 1. Add 50 µL water to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 2. Add 50 µL red dye to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 3. Mix A1 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 4. Add 50 µL water to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 5. Transfer 50 µL of 1:2 diluted dye from A1 to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 6. Mix A2 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 7. Add 50 µL water to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 8. Transfer 50 µL of 1:4 diluted dye from A2 to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A2\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 9. Mix A3 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 10. Add 50 µL water to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 11. Transfer 50 µL of 1:8 diluted dye from A3 to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A3\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 12. Mix A4 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 13. Add 50 µL water to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 14. Transfer 50 µL of 1:16 diluted dye from A4 to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A4\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 15. Mix A5 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 16. Add 50 µL water to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 17. Transfer 50 µL of 1:32 diluted dye from A5 to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A5\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 18. Mix A6 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 19. Add 50 µL water to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 20. Transfer 50 µL of 1:64 diluted dye from A6 to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A6\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 21. Mix A7 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 22. Add 50 µL water to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 23. Transfer 50 µL of 1:128 diluted dye from A7 to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A7\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 24. Mix A8 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A8\"])\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A2 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from G1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from H1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from A2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from G2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from H2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from A3 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B3 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C3 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D3 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E3 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F3 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from G3 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from H3 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Mixing 3 times with a volume of 100.0 ul",
+  "\tAspirating 100.0 uL from A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 100.0 uL from A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 100.0 uL into A8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 128 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- su hacmi: 50 µL (talimatta yok)\n- kırmızı boya hacmi: 50 µL (talimatta yok)\n- karıştırma hacmi: 100 µL (talimatta yok)\n- serili dilüsyon adımı: her adımda önce 50 µL su, sonra 50 µL bir önceki kuyudan alınan karışım (talimatta yok)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Seri seyreltilmiş boyanın bir sonraki kuyunun aktarımı için doğru Opentrons komutu hangisidir?",
+    "sorgu": "Opentrons transfer command for serial dilution",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Seri seyreltilmiş boyanın bir sonraki kuyunun aktarımı için doğru Opentrons komutu hangisidir?",
+    "sorgu": "Opentrons transfer command for serial dilution",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Seri seyreltilmiş boyanın bir sonraki kuyunun aktarımı için doğru Opentrons komutu hangisidir?",
+    "sorgu": "Opentrons transfer command for serial dilution",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": false,
+   "rag_gerekce": "Plan, talimatta istenen her kuyunun son hacminin 100 µL olmasını sağlamıyor; suyla doldurulmuş kuyulara 100 µL boya eklenip ardından 100 µL karışım bir sonraki kuyulara aktarılıyor, bu da A1‑A8 tümünde toplam 200 µL hacim bırakıyor. Bu hacim hedefi (100 µL) ile çelişiyor, bu yüzden plan uygun değil.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": null,
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL aktarım adımları için doğru Opentrons komutu ve pipet hacmi uygunluğu kontrol edilmelidir.",
+    "sorgu": "Which command should be used for 50 µL serial dilution steps and does the volume fit within pipette limits?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL aktarım adımları için doğru Opentrons komutu ve pipet hacmi uygunluğu kontrol edilmelidir.",
+    "sorgu": "Which command should be used for 50 µL serial dilution steps and does the volume fit within pipette limits?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL aktarım adımları için doğru Opentrons komutu ve pipet hacmi uygunluğu kontrol edilmelidir.",
+    "sorgu": "Which command should be used for 50 µL serial dilution steps and does the volume fit within pipette limits?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumlu; 8 kuyu, her birinin son hacmi 100 µL ve istenen 1:2 seri dilüsyon serisi sağlanmış. 50 µL transferler pipet kapasitesinin içinde ve boş kaynaktan çekim yok.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL aktarım adımları için doğru Opentrons komutu ve pipet hacmi uygunluğu kontrol edilmelidir.",
+    "sorgu": "Which command should be used for 50 µL serial dilution steps and does the volume fit within pipette limits?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumlu; 8 kuyu, her birinin son hacmi 100 µL ve istenen 1:2 seri dilüsyon serisi sağlanmış. 50 µL transferler pipet kapasitesinin içinde ve boş kaynaktan çekim yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: mixing performed with 3 repetitions\n    mix_reps = 3\n\n    # 1. Add 50 µL water to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 2. Add 50 µL red dye to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 3. Mix A1 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 4. Add 50 µL water to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 5. Transfer 50 µL of 1:2 diluted dye from A1 to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 6. Mix A2 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 7. Add 50 µL water to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 8. Transfer 50 µL of 1:4 diluted dye from A2 to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A2\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 9. Mix A3 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 10. Add 50 µL water to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 11. Transfer 50 µL of 1:8 diluted dye from A3 to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A3\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 12. Mix A4 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 13. Add 50 µL water to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 14. Transfer 50 µL of 1:16 diluted dye from A4 to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A4\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 15. Mix A5 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 16. Add 50 µL water to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 17. Transfer 50 µL of 1:32 diluted dye from A5 to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A5\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 18. Mix A6 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 19. Add 50 µL water to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 20. Transfer 50 µL of 1:64 diluted dye from A6 to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A6\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 21. Mix A7 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 22. Add 50 µL water to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 23. Transfer 50 µL of 1:128 diluted dye from A7 to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A7\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 24. Mix A8 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A8\"])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL aktarım adımları için doğru Opentrons komutu ve pipet hacmi uygunluğu kontrol edilmelidir.",
+    "sorgu": "Which command should be used for 50 µL serial dilution steps and does the volume fit within pipette limits?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumlu; 8 kuyu, her birinin son hacmi 100 µL ve istenen 1:2 seri dilüsyon serisi sağlanmış. 50 µL transferler pipet kapasitesinin içinde ve boş kaynaktan çekim yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: mixing performed with 3 repetitions\n    mix_reps = 3\n\n    # 1. Add 50 µL water to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 2. Add 50 µL red dye to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 3. Mix A1 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 4. Add 50 µL water to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 5. Transfer 50 µL of 1:2 diluted dye from A1 to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 6. Mix A2 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 7. Add 50 µL water to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 8. Transfer 50 µL of 1:4 diluted dye from A2 to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A2\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 9. Mix A3 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 10. Add 50 µL water to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 11. Transfer 50 µL of 1:8 diluted dye from A3 to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A3\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 12. Mix A4 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 13. Add 50 µL water to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 14. Transfer 50 µL of 1:16 diluted dye from A4 to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A4\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 15. Mix A5 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 16. Add 50 µL water to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 17. Transfer 50 µL of 1:32 diluted dye from A5 to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A5\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 18. Mix A6 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 19. Add 50 µL water to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 20. Transfer 50 µL of 1:64 diluted dye from A6 to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A6\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 21. Mix A7 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 22. Add 50 µL water to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 23. Transfer 50 µL of 1:128 diluted dye from A7 to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A7\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 24. Mix A8 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A8\"])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL aktarım adımları için doğru Opentrons komutu ve pipet hacmi uygunluğu kontrol edilmelidir.",
+    "sorgu": "Which command should be used for 50 µL serial dilution steps and does the volume fit within pipette limits?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumlu; 8 kuyu, her birinin son hacmi 100 µL ve istenen 1:2 seri dilüsyon serisi sağlanmış. 50 µL transferler pipet kapasitesinin içinde ve boş kaynaktan çekim yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: mixing performed with 3 repetitions\n    mix_reps = 3\n\n    # 1. Add 50 µL water to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 2. Add 50 µL red dye to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 3. Mix A1 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 4. Add 50 µL water to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 5. Transfer 50 µL of 1:2 diluted dye from A1 to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 6. Mix A2 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 7. Add 50 µL water to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 8. Transfer 50 µL of 1:4 diluted dye from A2 to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A2\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 9. Mix A3 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 10. Add 50 µL water to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 11. Transfer 50 µL of 1:8 diluted dye from A3 to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A3\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 12. Mix A4 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 13. Add 50 µL water to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 14. Transfer 50 µL of 1:16 diluted dye from A4 to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A4\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 15. Mix A5 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 16. Add 50 µL water to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 17. Transfer 50 µL of 1:32 diluted dye from A5 to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A5\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 18. Mix A6 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 19. Add 50 µL water to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 20. Transfer 50 µL of 1:64 diluted dye from A6 to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A6\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 21. Mix A7 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 22. Add 50 µL water to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 23. Transfer 50 µL of 1:128 diluted dye from A7 to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A7\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 24. Mix A8 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A8\"])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL aktarım adımları için doğru Opentrons komutu ve pipet hacmi uygunluğu kontrol edilmelidir.",
+    "sorgu": "Which command should be used for 50 µL serial dilution steps and does the volume fit within pipette limits?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumlu; 8 kuyu, her birinin son hacmi 100 µL ve istenen 1:2 seri dilüsyon serisi sağlanmış. 50 µL transferler pipet kapasitesinin içinde ve boş kaynaktan çekim yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: mixing performed with 3 repetitions\n    mix_reps = 3\n\n    # 1. Add 50 µL water to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 2. Add 50 µL red dye to A1\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A2\"])\n    pipette.dispense(50, plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 3. Mix A1 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A1\"])\n    pipette.drop_tip()\n\n    # 4. Add 50 µL water to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 5. Transfer 50 µL of 1:2 diluted dye from A1 to A2\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A1\"])\n    pipette.dispense(50, plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 6. Mix A2 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A2\"])\n    pipette.drop_tip()\n\n    # 7. Add 50 µL water to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 8. Transfer 50 µL of 1:4 diluted dye from A2 to A3\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A2\"])\n    pipette.dispense(50, plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 9. Mix A3 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A3\"])\n    pipette.drop_tip()\n\n    # 10. Add 50 µL water to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 11. Transfer 50 µL of 1:8 diluted dye from A3 to A4\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A3\"])\n    pipette.dispense(50, plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 12. Mix A4 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A4\"])\n    pipette.drop_tip()\n\n    # 13. Add 50 µL water to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 14. Transfer 50 µL of 1:16 diluted dye from A4 to A5\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A4\"])\n    pipette.dispense(50, plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 15. Mix A5 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A5\"])\n    pipette.drop_tip()\n\n    # 16. Add 50 µL water to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 17. Transfer 50 µL of 1:32 diluted dye from A5 to A6\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A5\"])\n    pipette.dispense(50, plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 18. Mix A6 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A6\"])\n    pipette.drop_tip()\n\n    # 19. Add 50 µL water to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 20. Transfer 50 µL of 1:64 diluted dye from A6 to A7\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A6\"])\n    pipette.dispense(50, plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 21. Mix A7 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A7\"])\n    pipette.drop_tip()\n\n    # 22. Add 50 µL water to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, reservoir[\"A1\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 23. Transfer 50 µL of 1:128 diluted dye from A7 to A8\n    pipette.pick_up_tip()\n    pipette.aspirate(50, plate[\"A7\"])\n    pipette.dispense(50, plate[\"A8\"])\n    pipette.drop_tip()\n\n    # 24. Mix A8 (total 100 µL)\n    pipette.pick_up_tip()\n    pipette.mix(repetitions=mix_reps, volume=100, location=plate[\"A8\"])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL aktarım adımları için doğru Opentrons komutu ve pipet hacmi uygunluğu kontrol edilmelidir.",
+    "sorgu": "Which command should be used for 50 µL serial dilution steps and does the volume fit within pipette limits?",
+    "dosyalar": [
+     "liquids.txt",
+     "order_operations.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 1,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumlu; 8 kuyu, her birinin son hacmi 100 µL ve istenen 1:2 seri dilüsyon serisi sağlanmış. 50 µL transferler pipet kapasitesinin içinde ve boş kaynaktan çekim yok.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

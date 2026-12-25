@@ -1,0 +1,475 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T10",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T23:01:13+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: AttributeError [line 29]: 'InstrumentContext' object has no attribute 'change_tip'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 54.9,
+ "tekrar": 3,
+ "talimat": "Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerinin her birine 4900 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A7",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A8",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+  "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Karışım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'deki suyun saf olduğunu ve önceden karıştırma işlemine gerek olmadığını varsayıyoruz.\n    # İstek 4900 µL aktarımı gerektiriyor ancak pipet uçların maksimum kapasitesi 300 µL (labware'ın adı: opentrons_96_tiprack_300ul).\n    # Bu nedenle, 4900 µL'yi tek seferde çekip boşaltamayız. Opentrons API'si `transfer` metodunu kullanarak\n    # hacim sınırlaması ve tüp doldurma (tip refilling) işlemlerini otomatik yönetir.\n\n    # Adım 1: A1 -> A6 (4900 µL)\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # Adım 2: A1 -> A7 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı best practice olarak tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # Adım 3: A1 -> A8 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı tekrar tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # Protokol sonunda tüpü çöp kutusuna bırakmak için change_tip yapmamız gerekir (release_tip var değil).\n    pipette.change_tip()\n",
+ "log": [],
+ "hata": "AttributeError [line 29]: 'InstrumentContext' object has no attribute 'change_tip'",
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "Olmadı, işlemi yapmak için sistem kendi kodunda bir sorun buldu ve pipet ucu değiştirme adımlarını gerçekleştiremedi. Bu bir kullanıcı hatası değil, sistemin teknik bir arıza verdiği anlamına gelir. Lütfen işlemi tekrar deneyin ya da talimatınızı çok daha basit ve kısa hale getirerek yeniden iletin.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Karışım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1 su içerdiği için aslında karıştırılmadan direkt aktarım yapıyoruz.\n    # Eğer önceden karıştırmak gerekseydi, pipette mevcut sıvının hacmi 0'dan 4900'e kadar çekilmeliydi.\n    \n    # Adım 1: A1 -> A6 (4900 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A6\"])\n    pipette吹_out_tip()  # Kalan sıvıyı boşaltmak için (isteğe bağlı temizlik adımı)\n\n    # Adım 2: A1 -> A7 (4900 µL)\n    # Kontaminasyonu önlemek ve pipeti temizlemek adına tip değiştirmek gerekebilir, ancak aynı sıvı (su) olduğu için\n    # aynı tipten devam edebiliriz. Ancak iyi pratik olarak her aktarma sonrası veya kritik adımlarda \n    # tip değiştirme önerilir. Burada talimat \"Farklı sıvılar arasında uç değiştir\" dediği için,\n    # aynı sıvı olsa da temizlik adına tip değiştireceğiz (saf su taşıma için gereksiz ama hijyenik).\n    pipette.change_tip() \n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A7\"])\n\n    # Adım 3: A1 -> A8 (4900 µL)\n    pipette.change_tip() \n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A8\"])\n\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 20]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): InvalidAspirateVolumeError: Cannot aspirate 4900.0 µL when only 300 is available in the tip.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Karışım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1 su içerdiği için aslında karıştırılmadan direkt aktarım yapıyoruz.\n    # Eğer önceden karıştırmak gerekseydi, pipette mevcut sıvının hacmi 0'dan 4900'e kadar çekilmeliydi.\n    \n    # Adım 1: A1 -> A6 (4900 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A6\"])\n    pipette吹_out_tip()  # Kalan sıvıyı boşaltmak için (isteğe bağlı temizlik adımı)\n\n    # Adım 2: A1 -> A7 (4900 µL)\n    # Kontaminasyonu önlemek ve pipeti temizlemek adına tip değiştirmek gerekebilir, ancak aynı sıvı (su) olduğu için\n    # aynı tipten devam edebiliriz. Ancak iyi pratik olarak her aktarma sonrası veya kritik adımlarda \n    # tip değiştirme önerilir. Burada talimat \"Farklı sıvılar arasında uç değiştir\" dediği için,\n    # aynı sıvı olsa da temizlik adına tip değiştireceğiz (saf su taşıma için gereksiz ama hijyenik).\n    pipette.change_tip() \n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A7\"])\n\n    # Adım 3: A1 -> A8 (4900 µL)\n    pipette.change_tip() \n    pipette.aspirate(4900, reservoir[\"A1\"])\n    pipette.dispense(4900, reservoir[\"A8\"])\n\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Karışım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'deki suyun saf olduğunu ve önceden karıştırma işlemine gerek olmadığını varsayıyoruz.\n    # İstek 4900 µL aktarımı gerektiriyor ancak pipet uçların maksimum kapasitesi 300 µL (labware'ın adı: opentrons_96_tiprack_300ul).\n    # Bu nedenle, 4900 µL'yi tek seferde çekip boşaltamayız. Opentrons API'si `transfer` metodunu kullanarak\n    # hacim sınırlaması ve tüp doldurma (tip refilling) işlemlerini otomatik yönetir.\n\n    # Adım 1: A1 -> A6 (4900 µL)\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # Adım 2: A1 -> A7 (4900 µL)\n    # Aynı sıvı (su) olduğu için teknik olarak tip değişimi zorunlu değildir ancak hijyenik uygulama ve kontaminasyon riski \n    # karşıtı en iyi pratik (best practice) olarak her transfer sonrası veya kritik noktada tip değiştirme yapılır.\n    # Ancak Opentrons protokolü optimize edilmiş bir sıralama yapar; manuel tip değiştirmek performansı düşürebilir.\n    # Eğer kullanıcı \"Farklı sıvılar arasında uç değiştir\" kuralını sadece farklı reaktifler için istiyorsa, \n    # aynı sıvı için tip değişimi yapmamak daha hızlıdır. Talimat: \"Farklı sıvılar arasında uç değiştir\".\n    # Bu durumda A1'den çıkan su ile A6/A7/A8'e giden su aynı olduğu için teknik olarak aynı tipten devam edilebilir.\n    # Ancak, pipette kalan sıvıyı (wash) yaparsak veya tip değiştirmek istersek kodu daha güvenli hale getirebiliriz.\n    # Bu kısıtlama altında en temiz yöntem: transfer bitiminde tüpü çöp kutusuna bırakıp yeni tük çekmek (change_tip).\n    \n    # Transfer bitiminde tüp genellikle çöp kutusunda bırakılır veya boşaltılmıştır.\n    # Bir sonraki aktarma için tip değişimi yaparak hijyeni sağlıyoruz (Aynı sıvı olsa bile \"temiz\" işlem adına).\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # Adım 3: A1 -> A8 (4900 µL)\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    pipette.release_tip() # Son tüpü çöp kutusuna bırakır.\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "AttributeError [line 52]: 'InstrumentContext' object has no attribute 'release_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Karışım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'deki suyun saf olduğunu ve önceden karıştırma işlemine gerek olmadığını varsayıyoruz.\n    # İstek 4900 µL aktarımı gerektiriyor ancak pipet uçların maksimum kapasitesi 300 µL (labware'ın adı: opentrons_96_tiprack_300ul).\n    # Bu nedenle, 4900 µL'yi tek seferde çekip boşaltamayız. Opentrons API'si `transfer` metodunu kullanarak\n    # hacim sınırlaması ve tüp doldurma (tip refilling) işlemlerini otomatik yönetir.\n\n    # Adım 1: A1 -> A6 (4900 µL)\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # Adım 2: A1 -> A7 (4900 µL)\n    # Aynı sıvı (su) olduğu için teknik olarak tip değişimi zorunlu değildir ancak hijyenik uygulama ve kontaminasyon riski \n    # karşıtı en iyi pratik (best practice) olarak her transfer sonrası veya kritik noktada tip değiştirme yapılır.\n    # Ancak Opentrons protokolü optimize edilmiş bir sıralama yapar; manuel tip değiştirmek performansı düşürebilir.\n    # Eğer kullanıcı \"Farklı sıvılar arasında uç değiştir\" kuralını sadece farklı reaktifler için istiyorsa, \n    # aynı sıvı için tip değişimi yapmamak daha hızlıdır. Talimat: \"Farklı sıvılar arasında uç değiştir\".\n    # Bu durumda A1'den çıkan su ile A6/A7/A8'e giden su aynı olduğu için teknik olarak aynı tipten devam edilebilir.\n    # Ancak, pipette kalan sıvıyı (wash) yaparsak veya tip değiştirmek istersek kodu daha güvenli hale getirebiliriz.\n    # Bu kısıtlama altında en temiz yöntem: transfer bitiminde tüpü çöp kutusuna bırakıp yeni tük çekmek (change_tip).\n    \n    # Transfer bitiminde tüp genellikle çöp kutusunda bırakılır veya boşaltılmıştır.\n    # Bir sonraki aktarma için tip değişimi yaparak hijyeni sağlıyoruz (Aynı sıvı olsa bile \"temiz\" işlem adına).\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # Adım 3: A1 -> A8 (4900 µL)\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    pipette.release_tip() # Son tüpü çöp kutusuna bırakır.\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Karışım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'deki suyun saf olduğunu ve önceden karıştırma işlemine gerek olmadığını varsayıyoruz.\n    # İstek 4900 µL aktarımı gerektiriyor ancak pipet uçların maksimum kapasitesi 300 µL (labware'ın adı: opentrons_96_tiprack_300ul).\n    # Bu nedenle, 4900 µL'yi tek seferde çekip boşaltamayız. Opentrons API'si `transfer` metodunu kullanarak\n    # hacim sınırlaması ve tüp doldurma (tip refilling) işlemlerini otomatik yönetir.\n\n    # Adım 1: A1 -> A6 (4900 µL)\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # Adım 2: A1 -> A7 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı best practice olarak tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # Adım 3: A1 -> A8 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı tekrar tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # Protokol sonunda tüpü çöp kutusuna bırakmak için change_tip yapmamız gerekir (release_tip var değil).\n    pipette.change_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "AttributeError [line 29]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Karışım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'deki suyun saf olduğunu ve önceden karıştırma işlemine gerek olmadığını varsayıyoruz.\n    # İstek 4900 µL aktarımı gerektiriyor ancak pipet uçların maksimum kapasitesi 300 µL (labware'ın adı: opentrons_96_tiprack_300ul).\n    # Bu nedenle, 4900 µL'yi tek seferde çekip boşaltamayız. Opentrons API'si `transfer` metodunu kullanarak\n    # hacim sınırlaması ve tüp doldurma (tip refilling) işlemlerini otomatik yönetir.\n\n    # Adım 1: A1 -> A6 (4900 µL)\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # Adım 2: A1 -> A7 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı best practice olarak tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # Adım 3: A1 -> A8 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı tekrar tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # Protokol sonunda tüpü çöp kutusuna bırakmak için change_tip yapmamız gerekir (release_tip var değil).\n    pipette.change_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "AttributeError [line 29]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Karışım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'deki suyun saf olduğunu ve önceden karıştırma işlemine gerek olmadığını varsayıyoruz.\n    # İstek 4900 µL aktarımı gerektiriyor ancak pipet uçların maksimum kapasitesi 300 µL (labware'ın adı: opentrons_96_tiprack_300ul).\n    # Bu nedenle, 4900 µL'yi tek seferde çekip boşaltamayız. Opentrons API'si `transfer` metodunu kullanarak\n    # hacim sınırlaması ve tüp doldurma (tip refilling) işlemlerini otomatik yönetir.\n\n    # Adım 1: A1 -> A6 (4900 µL)\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # Adım 2: A1 -> A7 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı best practice olarak tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # Adım 3: A1 -> A8 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı tekrar tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # Protokol sonunda tüpü çöp kutusuna bırakmak için change_tip yapmamız gerekir (release_tip var değil).\n    pipette.change_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "AttributeError [line 29]: 'InstrumentContext' object has no attribute 'change_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Rezervuar Karışım\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'deki suyun saf olduğunu ve önceden karıştırma işlemine gerek olmadığını varsayıyoruz.\n    # İstek 4900 µL aktarımı gerektiriyor ancak pipet uçların maksimum kapasitesi 300 µL (labware'ın adı: opentrons_96_tiprack_300ul).\n    # Bu nedenle, 4900 µL'yi tek seferde çekip boşaltamayız. Opentrons API'si `transfer` metodunu kullanarak\n    # hacim sınırlaması ve tüp doldurma (tip refilling) işlemlerini otomatik yönetir.\n\n    # Adım 1: A1 -> A6 (4900 µL)\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A6\"]\n    )\n\n    # Adım 2: A1 -> A7 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı best practice olarak tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A7\"]\n    )\n\n    # Adım 3: A1 -> A8 (4900 µL)\n    # Hijyenik uygulama ve kontaminasyon riskine karşı tekrar tip değiştirdik.\n    pipette.change_tip()\n    pipette.transfer(\n        volume=4900, \n        source=reservoir[\"A1\"], \n        dest=reservoir[\"A8\"]\n    )\n\n    # Protokol sonunda tüpü çöp kutusuna bırakmak için change_tip yapmamız gerekir (release_tip var değil).\n    pipette.change_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Pipet tipinin maksimum yüklenme hacmi 4900 µL'yi aşıyorsa bu transferin başarısız olması veya 'loading.txt'te belirtildiği gibi doğru pipeti seçilmesi.",
+    "sorgu": "Can the pipette maximum volume be at least 4900 uL?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

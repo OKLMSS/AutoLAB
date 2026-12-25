@@ -1,0 +1,74 @@
+# Trash and Tip Disposal on the OT-2
+
+On an OT-2 the fixed trash sits in slot 12. Since API version 2.16 the trash is a TrashBin object, not a Labware. A TrashBin has no wells: it cannot be indexed and it has no wells() method. Treating the trash like a plate is the most common cause of run-time errors in generated protocols, so the correct and incorrect forms are both listed below.
+
+In almost every protocol you do not need to name the trash at all. Calling drop_tip() and blow_out() without arguments already uses the pipette's default trash container.
+
+# Correct Ways to Use the Trash
+
+Drop the tip in the default trash container::
+
+    pipette.drop_tip()
+
+Name the trash explicitly. ProtocolContext.fixed_trash and InstrumentContext.trash_container both return the same TrashBin object::
+
+    pipette.drop_tip(protocol.fixed_trash)
+    pipette.drop_tip(pipette.trash_container)
+
+Blow out at the current location, or into the trash bin::
+
+    pipette.blow_out()
+    pipette.blow_out(pipette.trash_container)
+
+Put the tip back in the tip rack instead of throwing it away::
+
+    pipette.return_tip()
+
+Choose where a complex command blows out. The allowed values are "trash", "source well" and "destination well"::
+
+    pipette.transfer(50, reservoir["A1"], plate["A1"], blow_out=True, blowout_location="trash")
+
+# Incorrect Ways That Raise Errors
+
+These four lines look reasonable but fail at run time. The error each one produces is given so that the mistake can be recognised from the log.
+
+protocol.trash_container raises "AttributeError: 'ProtocolContext' object has no attribute 'trash_container'". The name trash_container belongs to the PIPETTE (InstrumentContext). The property on the protocol context is called fixed_trash::
+
+    protocol.trash_container          # wrong
+    protocol.fixed_trash              # right
+
+protocol.fixed_trash["A1"] raises "TypeError: 'TrashBin' object is not subscriptable". A TrashBin has no wells, so it cannot be indexed by a well name. The same error comes from pipette.trash_container["A1"]::
+
+    pipette.drop_tip(protocol.fixed_trash["A1"])   # wrong
+    pipette.drop_tip(protocol.fixed_trash)         # right
+
+protocol.fixed_trash.wells() raises "AttributeError: 'TrashBin' object has no attribute 'wells'". For the same reason there is no wells_by_name() and no rows() either::
+
+    pipette.drop_tip(protocol.fixed_trash.wells()[0])   # wrong
+    pipette.drop_tip()                                  # right
+
+# Working Example With Tip Disposal
+
+A complete protocol that transfers liquid, mixes, blows out into the trash and drops the tip. It uses no trash object other than through the pipette::
+
+    from opentrons import protocol_api
+
+    metadata = {"apiLevel": "2.20"}
+
+    def run(protocol: protocol_api.ProtocolContext):
+        tips = protocol.load_labware("opentrons_96_tiprack_300ul", 1)
+        plate = protocol.load_labware("corning_96_wellplate_360ul_flat", 2)
+        reservoir = protocol.load_labware("nest_12_reservoir_15ml", 3)
+        pipette = protocol.load_instrument("p300_single_gen2", "left", tip_racks=[tips])
+
+        pipette.pick_up_tip()
+        pipette.aspirate(100, reservoir["A1"])
+        pipette.dispense(100, plate["A1"])
+        pipette.mix(3, 50, plate["A1"])
+        pipette.blow_out(pipette.trash_container)
+        pipette.drop_tip()
+
+The run log of the last two commands looks like this::
+
+    Blowing out at Trash Bin on slot 12
+    Dropping tip into Trash Bin on slot 12

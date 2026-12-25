@@ -1,0 +1,353 @@
+{
+ "kosul": "yalniz_llm",
+ "test": "T3",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T21:47:33+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: opentrons.protocols.execution.errors.ExceptionInProtocolError: AttributeError [line 21]: 'InstrumentContext' object has no attribute 'pick_tip'",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 57.5,
+ "tekrar": 2,
+ "talimat": "kırmızı/mavi 1:1, 1:3, 3:1 oranlarında 100 µL karışım",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A2",
+   "hedef": "plate D1",
+   "hacim_ul": 33.33,
+   "reaktif": "kırmızı boya"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A3",
+   "hedef": "plate D1",
+   "hacim_ul": 33.33,
+   "reaktif": "mavi boya"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate D1",
+   "hedef": "plate D1",
+   "hacim_ul": 66.66,
+   "reaktif": "D1"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+  "sorgu": "\"volume range\" AND \"capacity\"",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+  "varsayimlar": [],
+  "kaynaklar": []
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Oranlı Karıştırma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karıştırma için gerekli olan boşaltılacak hacim, toplam karışımın %66.66'sı olarak hesaplandı (100uL karışımdan 2/3'ü).\n    MIX_VOLUME = 66.67\n\n    # VARSAYIM: İlk aktarım öncesi uç durumu varsayılan olarak temiz kabul edilir, ekstra boşaltma gerektirmez ancak güvenli çalışma için blow_out yapacağız.\n\n    # ADIM 1: Kırmızı boyayı (A2) plate D1'e taşı (33.33 µL)\n    pipette.pick_tip() # Uç al\n    pipette.aspir(33.33, reservoir[\"A2\"]) # Aspire et\n    pipette.dispense(33.33, plate[\"D1\"]) # Boşalt\n\n    # Kontaminasyon önleme ve uç temizliği (blow_out ile kalan sıvıyı atmıyoruz çünkü ucu hemen değişireceğiz veya yeni bir aktarım yapacağız. Ancak best practice olarak aspir sonrası blow_out yapılmaz, dispens sonrası yapılırken tip change edilir.)\n    pipette.blow_out() # Kalan sıvıyı atm\n\n    # ADIM 2: Mavi boyayı (A3) plate D1'e taşı (33.33 µL)\n    # Farklı sıvı olduğu için ucu mutlaka değiştiriyoruz.\n    pipette.change_tip()\n    pipette.aspir(33.33, reservoir[\"A3\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n\n    # Uç temizliği/boşaltma (kontaminasyon önleme)\n    pipette.blow_out()\n\n    # ADIM 3: Plate D1 içinde karıştırma (MIX)\n    # Karıştırma işlemi için standart yöntem: Asıp, boşaltıp tekrar asıp tekrar boşaltmak ve fiziksel hareketlerle karıştırmaktır.\n    \n    # Karıştırma döngüsü: Genellikle 3-5 kez yapılır.\n    for i in range(3): \n        pipette.change_tip() # Her döngüde uç değişimi ile kontaminasyon riskini sıfıra indirir (En güvenli yöntem)\n        \n        # Karışımı as\n        pipette.aspir(MIX_VOLUME, plate[\"D1\"])\n        \n        # Varsayım: Karıştırma için standart Opentrons hareketi 'y' ekseni üzerinde yukarıaşağı veya x'e hafif kaydırma kullanılabilir. \n        # Burada D1 kuyusundan 66.67 ul asıyoruz. Genelde karıştırma için pipet ucu kuyunun içinde sallanır.\n        # İsteğe bağlı fiziksel hareket: Kuyu ortasında kalacak şekilde hareket etmeyelim, sadece aspir dispense döngüsünde yeterli olmayabilir.\n        # Daha iyi bir karıştırma protokolü: Asıp boşaltırken pipeti hafifçe hareket ettirmek veya 'mix' fonksiyonu yerine manuel döngü yapmak.\n        \n        # Karışımı homojenleştirmek için pipet ucu kuyu içinde hareket ettirilebilir ama basitlik adına as-dispense döngüsü yeterlidir.\n        # Ancak talimat \"plate D1'den D1'e 66.66 µL aktarma\" şeklinde tanımlı. Bu standart karıştırma (pipetting mixing) demektir.\n        \n        pipette.dispense(MIX_VOLUME, plate[\"D1\"])\n\n    pipette.reset_tip_mode()\n",
+ "log": [],
+ "hata": "opentrons.protocols.execution.errors.ExceptionInProtocolError: AttributeError [line 21]: 'InstrumentContext' object has no attribute 'pick_tip'",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, sistem bir hata verdi ve işlemi tamamlayamadı. Sorun laboratuvar yazılımının kodu üzerindedir; senin talimatların yanlış değil. Kod hatası yüzünden sistem pipet ucunu çekemediği için işlem durdu. Lütfen işlemi tekrar dene veya daha basit bir talimat vererek yeniden dene.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Oranlı Karıştırma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A2 (kırmızı), A3 (mavi) olarak tanımlandı.\n    \n    # ADIM 1: Kırmızı boyayı plate D1'e taşı\n    pipette.pick_tip()\n    pipette.aspir(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n    \n    # Uçu boşaltarak kirlenmeyi önle (isteğe bağlı, temizlik için iyi pratik)\n    pipette.blow_out()\n\n    # ADIM 2: Mavi boyayı plate D1'e taşı\n    # Kurala göre farklı sıvılar arasında uç değiştir yapılmalı. \n    # Kırmızı daldıktan sonra mavi almak için ucu değiştirmek kirlenmeyi azaltır.\n    pipette.change_tip()\n    pipette.aspir(33.33, reservoir[\"A3\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n    \n    # Varsayılan olarak uç değişimi sonrası boşaltma işlemi\n    pipette.blow_out()\n\n    # ADIM 3: Plate D1 içinde karıştırmak için hacim aktarımı (MIX)\n    # Talimatta \"karistir\" işleminin yolu plate D1'den D1'e 66.66 uL aktarıp boşaltarak \n    # tanımlanmış. Bu standart bir karıştırma protokolidir.\n    pipette.pick_tip()\n    pipette.aspir(66.66, plate[\"D1\"])\n    pipette.dispense(66.66, plate[\"D1\"])\n\n    pipette.reset_tip_mode()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "opentrons.protocols.execution.errors.ExceptionInProtocolError: AttributeError [line 18]: 'InstrumentContext' object has no attribute 'pick_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Oranlı Karıştırma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A2 (kırmızı), A3 (mavi) olarak tanımlandı.\n    \n    # ADIM 1: Kırmızı boyayı plate D1'e taşı\n    pipette.pick_tip()\n    pipette.aspir(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n    \n    # Uçu boşaltarak kirlenmeyi önle (isteğe bağlı, temizlik için iyi pratik)\n    pipette.blow_out()\n\n    # ADIM 2: Mavi boyayı plate D1'e taşı\n    # Kurala göre farklı sıvılar arasında uç değiştir yapılmalı. \n    # Kırmızı daldıktan sonra mavi almak için ucu değiştirmek kirlenmeyi azaltır.\n    pipette.change_tip()\n    pipette.aspir(33.33, reservoir[\"A3\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n    \n    # Varsayılan olarak uç değişimi sonrası boşaltma işlemi\n    pipette.blow_out()\n\n    # ADIM 3: Plate D1 içinde karıştırmak için hacim aktarımı (MIX)\n    # Talimatta \"karistir\" işleminin yolu plate D1'den D1'e 66.66 uL aktarıp boşaltarak \n    # tanımlanmış. Bu standart bir karıştırma protokolidir.\n    pipette.pick_tip()\n    pipette.aspir(66.66, plate[\"D1\"])\n    pipette.dispense(66.66, plate[\"D1\"])\n\n    pipette.reset_tip_mode()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Oranlı Karıştırma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Kırmızı boyayı (A2) plate D1'e taşı (33.33 µL)\n    pipette.pick_tip()\n    pipette.aspir(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n\n    # Uç temizliği/boşaltma (kontaminasyon önleme)\n    pipette.blow_out()\n\n    # ADIM 2: Mavi boyayı (A3) plate D1'e taşı (33.33 µL)\n    # Farklı sıvı olduğu için ucu mutlaka değiştiriyoruz.\n    pipette.change_tip()\n    pipette.aspir(33.33, reservoir[\"A3\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n\n    # Uç temizliği/boşaltma (kontaminasyon önleme)\n    pipette.blow_out()\n\n    # ADIM 3: Plate D1 içinde karıştırma (MIX)\n    # Karıştırma için standart yöntem: Aynı kuyudan belli bir hacim asıp,\n    # hemen arkasına veya aynı kuyuya boşaltmaktır. Talimatta \"karistir\" işlemi \n    # plate D1'den D1'e 66.66 µL aktarma şeklinde tanımlı.\n    \n    # Yeni uç alarak karıştırma işlemine başla (temizlik ve standart uygulama)\n    pipette.change_tip()\n    \n    # Karıştırma döngüsü: Asıp, hafifçe kaydırarak boşalt\n    for _ in range(3): \n        pipette.aspir(66.66, plate[\"D1\"])\n        pipette.move_to(x=2.0) # Hafif bir hareket yaparak karışımı dağıtmak için (opsiyonel)\n        pipette.dispense(66.66, plate[\"D1\"])\n\n    pipette.reset_tip_mode()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "opentrons.protocols.execution.errors.ExceptionInProtocolError: AttributeError [line 16]: 'InstrumentContext' object has no attribute 'pick_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Oranlı Karıştırma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Kırmızı boyayı (A2) plate D1'e taşı (33.33 µL)\n    pipette.pick_tip()\n    pipette.aspir(33.33, reservoir[\"A2\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n\n    # Uç temizliği/boşaltma (kontaminasyon önleme)\n    pipette.blow_out()\n\n    # ADIM 2: Mavi boyayı (A3) plate D1'e taşı (33.33 µL)\n    # Farklı sıvı olduğu için ucu mutlaka değiştiriyoruz.\n    pipette.change_tip()\n    pipette.aspir(33.33, reservoir[\"A3\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n\n    # Uç temizliği/boşaltma (kontaminasyon önleme)\n    pipette.blow_out()\n\n    # ADIM 3: Plate D1 içinde karıştırma (MIX)\n    # Karıştırma için standart yöntem: Aynı kuyudan belli bir hacim asıp,\n    # hemen arkasına veya aynı kuyuya boşaltmaktır. Talimatta \"karistir\" işlemi \n    # plate D1'den D1'e 66.66 µL aktarma şeklinde tanımlı.\n    \n    # Yeni uç alarak karıştırma işlemine başla (temizlik ve standart uygulama)\n    pipette.change_tip()\n    \n    # Karıştırma döngüsü: Asıp, hafifçe kaydırarak boşalt\n    for _ in range(3): \n        pipette.aspir(66.66, plate[\"D1\"])\n        pipette.move_to(x=2.0) # Hafif bir hareket yaparak karışımı dağıtmak için (opsiyonel)\n        pipette.dispense(66.66, plate[\"D1\"])\n\n    pipette.reset_tip_mode()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Oranlı Karıştırma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karıştırma için gerekli olan boşaltılacak hacim, toplam karışımın %66.66'sı olarak hesaplandı (100uL karışımdan 2/3'ü).\n    MIX_VOLUME = 66.67\n\n    # VARSAYIM: İlk aktarım öncesi uç durumu varsayılan olarak temiz kabul edilir, ekstra boşaltma gerektirmez ancak güvenli çalışma için blow_out yapacağız.\n\n    # ADIM 1: Kırmızı boyayı (A2) plate D1'e taşı (33.33 µL)\n    pipette.pick_tip() # Uç al\n    pipette.aspir(33.33, reservoir[\"A2\"]) # Aspire et\n    pipette.dispense(33.33, plate[\"D1\"]) # Boşalt\n\n    # Kontaminasyon önleme ve uç temizliği (blow_out ile kalan sıvıyı atmıyoruz çünkü ucu hemen değişireceğiz veya yeni bir aktarım yapacağız. Ancak best practice olarak aspir sonrası blow_out yapılmaz, dispens sonrası yapılırken tip change edilir.)\n    pipette.blow_out() # Kalan sıvıyı atm\n\n    # ADIM 2: Mavi boyayı (A3) plate D1'e taşı (33.33 µL)\n    # Farklı sıvı olduğu için ucu mutlaka değiştiriyoruz.\n    pipette.change_tip()\n    pipette.aspir(33.33, reservoir[\"A3\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n\n    # Uç temizliği/boşaltma (kontaminasyon önleme)\n    pipette.blow_out()\n\n    # ADIM 3: Plate D1 içinde karıştırma (MIX)\n    # Karıştırma işlemi için standart yöntem: Asıp, boşaltıp tekrar asıp tekrar boşaltmak ve fiziksel hareketlerle karıştırmaktır.\n    \n    # Karıştırma döngüsü: Genellikle 3-5 kez yapılır.\n    for i in range(3): \n        pipette.change_tip() # Her döngüde uç değişimi ile kontaminasyon riskini sıfıra indirir (En güvenli yöntem)\n        \n        # Karışımı as\n        pipette.aspir(MIX_VOLUME, plate[\"D1\"])\n        \n        # Varsayım: Karıştırma için standart Opentrons hareketi 'y' ekseni üzerinde yukarıaşağı veya x'e hafif kaydırma kullanılabilir. \n        # Burada D1 kuyusundan 66.67 ul asıyoruz. Genelde karıştırma için pipet ucu kuyunun içinde sallanır.\n        # İsteğe bağlı fiziksel hareket: Kuyu ortasında kalacak şekilde hareket etmeyelim, sadece aspir dispense döngüsünde yeterli olmayabilir.\n        # Daha iyi bir karıştırma protokolü: Asıp boşaltırken pipeti hafifçe hareket ettirmek veya 'mix' fonksiyonu yerine manuel döngü yapmak.\n        \n        # Karışımı homojenleştirmek için pipet ucu kuyu içinde hareket ettirilebilir ama basitlik adına as-dispense döngüsü yeterlidir.\n        # Ancak talimat \"plate D1'den D1'e 66.66 µL aktarma\" şeklinde tanımlı. Bu standart karıştırma (pipetting mixing) demektir.\n        \n        pipette.dispense(MIX_VOLUME, plate[\"D1\"])\n\n    pipette.reset_tip_mode()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "opentrons.protocols.execution.errors.ExceptionInProtocolError: AttributeError [line 21]: 'InstrumentContext' object has no attribute 'pick_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Oranlı Karıştırma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karıştırma için gerekli olan boşaltılacak hacim, toplam karışımın %66.66'sı olarak hesaplandı (100uL karışımdan 2/3'ü).\n    MIX_VOLUME = 66.67\n\n    # VARSAYIM: İlk aktarım öncesi uç durumu varsayılan olarak temiz kabul edilir, ekstra boşaltma gerektirmez ancak güvenli çalışma için blow_out yapacağız.\n\n    # ADIM 1: Kırmızı boyayı (A2) plate D1'e taşı (33.33 µL)\n    pipette.pick_tip() # Uç al\n    pipette.aspir(33.33, reservoir[\"A2\"]) # Aspire et\n    pipette.dispense(33.33, plate[\"D1\"]) # Boşalt\n\n    # Kontaminasyon önleme ve uç temizliği (blow_out ile kalan sıvıyı atmıyoruz çünkü ucu hemen değişireceğiz veya yeni bir aktarım yapacağız. Ancak best practice olarak aspir sonrası blow_out yapılmaz, dispens sonrası yapılırken tip change edilir.)\n    pipette.blow_out() # Kalan sıvıyı atm\n\n    # ADIM 2: Mavi boyayı (A3) plate D1'e taşı (33.33 µL)\n    # Farklı sıvı olduğu için ucu mutlaka değiştiriyoruz.\n    pipette.change_tip()\n    pipette.aspir(33.33, reservoir[\"A3\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n\n    # Uç temizliği/boşaltma (kontaminasyon önleme)\n    pipette.blow_out()\n\n    # ADIM 3: Plate D1 içinde karıştırma (MIX)\n    # Karıştırma işlemi için standart yöntem: Asıp, boşaltıp tekrar asıp tekrar boşaltmak ve fiziksel hareketlerle karıştırmaktır.\n    \n    # Karıştırma döngüsü: Genellikle 3-5 kez yapılır.\n    for i in range(3): \n        pipette.change_tip() # Her döngüde uç değişimi ile kontaminasyon riskini sıfıra indirir (En güvenli yöntem)\n        \n        # Karışımı as\n        pipette.aspir(MIX_VOLUME, plate[\"D1\"])\n        \n        # Varsayım: Karıştırma için standart Opentrons hareketi 'y' ekseni üzerinde yukarıaşağı veya x'e hafif kaydırma kullanılabilir. \n        # Burada D1 kuyusundan 66.67 ul asıyoruz. Genelde karıştırma için pipet ucu kuyunun içinde sallanır.\n        # İsteğe bağlı fiziksel hareket: Kuyu ortasında kalacak şekilde hareket etmeyelim, sadece aspir dispense döngüsünde yeterli olmayabilir.\n        # Daha iyi bir karıştırma protokolü: Asıp boşaltırken pipeti hafifçe hareket ettirmek veya 'mix' fonksiyonu yerine manuel döngü yapmak.\n        \n        # Karışımı homojenleştirmek için pipet ucu kuyu içinde hareket ettirilebilir ama basitlik adına as-dispense döngüsü yeterlidir.\n        # Ancak talimat \"plate D1'den D1'e 66.66 µL aktarma\" şeklinde tanımlı. Bu standart karıştırma (pipetting mixing) demektir.\n        \n        pipette.dispense(MIX_VOLUME, plate[\"D1\"])\n\n    pipette.reset_tip_mode()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "opentrons.protocols.execution.errors.ExceptionInProtocolError: AttributeError [line 21]: 'InstrumentContext' object has no attribute 'pick_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Oranlı Karıştırma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karıştırma için gerekli olan boşaltılacak hacim, toplam karışımın %66.66'sı olarak hesaplandı (100uL karışımdan 2/3'ü).\n    MIX_VOLUME = 66.67\n\n    # VARSAYIM: İlk aktarım öncesi uç durumu varsayılan olarak temiz kabul edilir, ekstra boşaltma gerektirmez ancak güvenli çalışma için blow_out yapacağız.\n\n    # ADIM 1: Kırmızı boyayı (A2) plate D1'e taşı (33.33 µL)\n    pipette.pick_tip() # Uç al\n    pipette.aspir(33.33, reservoir[\"A2\"]) # Aspire et\n    pipette.dispense(33.33, plate[\"D1\"]) # Boşalt\n\n    # Kontaminasyon önleme ve uç temizliği (blow_out ile kalan sıvıyı atmıyoruz çünkü ucu hemen değişireceğiz veya yeni bir aktarım yapacağız. Ancak best practice olarak aspir sonrası blow_out yapılmaz, dispens sonrası yapılırken tip change edilir.)\n    pipette.blow_out() # Kalan sıvıyı atm\n\n    # ADIM 2: Mavi boyayı (A3) plate D1'e taşı (33.33 µL)\n    # Farklı sıvı olduğu için ucu mutlaka değiştiriyoruz.\n    pipette.change_tip()\n    pipette.aspir(33.33, reservoir[\"A3\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n\n    # Uç temizliği/boşaltma (kontaminasyon önleme)\n    pipette.blow_out()\n\n    # ADIM 3: Plate D1 içinde karıştırma (MIX)\n    # Karıştırma işlemi için standart yöntem: Asıp, boşaltıp tekrar asıp tekrar boşaltmak ve fiziksel hareketlerle karıştırmaktır.\n    \n    # Karıştırma döngüsü: Genellikle 3-5 kez yapılır.\n    for i in range(3): \n        pipette.change_tip() # Her döngüde uç değişimi ile kontaminasyon riskini sıfıra indirir (En güvenli yöntem)\n        \n        # Karışımı as\n        pipette.aspir(MIX_VOLUME, plate[\"D1\"])\n        \n        # Varsayım: Karıştırma için standart Opentrons hareketi 'y' ekseni üzerinde yukarıaşağı veya x'e hafif kaydırma kullanılabilir. \n        # Burada D1 kuyusundan 66.67 ul asıyoruz. Genelde karıştırma için pipet ucu kuyunun içinde sallanır.\n        # İsteğe bağlı fiziksel hareket: Kuyu ortasında kalacak şekilde hareket etmeyelim, sadece aspir dispense döngüsünde yeterli olmayabilir.\n        # Daha iyi bir karıştırma protokolü: Asıp boşaltırken pipeti hafifçe hareket ettirmek veya 'mix' fonksiyonu yerine manuel döngü yapmak.\n        \n        # Karışımı homojenleştirmek için pipet ucu kuyu içinde hareket ettirilebilir ama basitlik adına as-dispense döngüsü yeterlidir.\n        # Ancak talimat \"plate D1'den D1'e 66.66 µL aktarma\" şeklinde tanımlı. Bu standart karıştırma (pipetting mixing) demektir.\n        \n        pipette.dispense(MIX_VOLUME, plate[\"D1\"])\n\n    pipette.reset_tip_mode()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "opentrons.protocols.execution.errors.ExceptionInProtocolError: AttributeError [line 21]: 'InstrumentContext' object has no attribute 'pick_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Kırmızı/Mavi Oranlı Karıştırma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.8\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Karıştırma için gerekli olan boşaltılacak hacim, toplam karışımın %66.66'sı olarak hesaplandı (100uL karışımdan 2/3'ü).\n    MIX_VOLUME = 66.67\n\n    # VARSAYIM: İlk aktarım öncesi uç durumu varsayılan olarak temiz kabul edilir, ekstra boşaltma gerektirmez ancak güvenli çalışma için blow_out yapacağız.\n\n    # ADIM 1: Kırmızı boyayı (A2) plate D1'e taşı (33.33 µL)\n    pipette.pick_tip() # Uç al\n    pipette.aspir(33.33, reservoir[\"A2\"]) # Aspire et\n    pipette.dispense(33.33, plate[\"D1\"]) # Boşalt\n\n    # Kontaminasyon önleme ve uç temizliği (blow_out ile kalan sıvıyı atmıyoruz çünkü ucu hemen değişireceğiz veya yeni bir aktarım yapacağız. Ancak best practice olarak aspir sonrası blow_out yapılmaz, dispens sonrası yapılırken tip change edilir.)\n    pipette.blow_out() # Kalan sıvıyı atm\n\n    # ADIM 2: Mavi boyayı (A3) plate D1'e taşı (33.33 µL)\n    # Farklı sıvı olduğu için ucu mutlaka değiştiriyoruz.\n    pipette.change_tip()\n    pipette.aspir(33.33, reservoir[\"A3\"])\n    pipette.dispense(33.33, plate[\"D1\"])\n\n    # Uç temizliği/boşaltma (kontaminasyon önleme)\n    pipette.blow_out()\n\n    # ADIM 3: Plate D1 içinde karıştırma (MIX)\n    # Karıştırma işlemi için standart yöntem: Asıp, boşaltıp tekrar asıp tekrar boşaltmak ve fiziksel hareketlerle karıştırmaktır.\n    \n    # Karıştırma döngüsü: Genellikle 3-5 kez yapılır.\n    for i in range(3): \n        pipette.change_tip() # Her döngüde uç değişimi ile kontaminasyon riskini sıfıra indirir (En güvenli yöntem)\n        \n        # Karışımı as\n        pipette.aspir(MIX_VOLUME, plate[\"D1\"])\n        \n        # Varsayım: Karıştırma için standart Opentrons hareketi 'y' ekseni üzerinde yukarıaşağı veya x'e hafif kaydırma kullanılabilir. \n        # Burada D1 kuyusundan 66.67 ul asıyoruz. Genelde karıştırma için pipet ucu kuyunun içinde sallanır.\n        # İsteğe bağlı fiziksel hareket: Kuyu ortasında kalacak şekilde hareket etmeyelim, sadece aspir dispense döngüsünde yeterli olmayabilir.\n        # Daha iyi bir karıştırma protokolü: Asıp boşaltırken pipeti hafifçe hareket ettirmek veya 'mix' fonksiyonu yerine manuel döngü yapmak.\n        \n        # Karışımı homojenleştirmek için pipet ucu kuyu içinde hareket ettirilebilir ama basitlik adına as-dispense döngüsü yeterlidir.\n        # Ancak talimat \"plate D1'den D1'e 66.66 µL aktarma\" şeklinde tanımlı. Bu standart karıştırma (pipetting mixing) demektir.\n        \n        pipette.dispense(MIX_VOLUME, plate[\"D1\"])\n\n    pipette.reset_tip_mode()\n",
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "33.33 µL ve 66.66 µL gibi ondalıklı hacimler standart pipetlerin (örn. P20, P100) aralıklarıyla uyumlu mu? loading.txt dosyasındaki 'pipette_volume_range' anahtar kelimeleriyle bu aralıkların ne olduğunu kontrol etmeliyiz.",
+    "sorgu": "\"volume range\" AND \"capacity\"",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (yalniz_llm): plan denetlenmedi",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

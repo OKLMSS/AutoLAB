@@ -1,0 +1,422 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T4",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T21:56:15+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: ProtocolCommandFailedError [line 23]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 49.2,
+ "tekrar": 2,
+ "talimat": "Rezervuar A1'deki sudan toplam 500 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C5",
+   "hacim_ul": 200,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C6",
+   "hacim_ul": 200,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate C7",
+   "hacim_ul": 100,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+  "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt",
+   "example_basic_transfer.py"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar A1'den Toplam 500 µL Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: reservoir A1 -> plate C5 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C5\"])\n    protocol.comment(\"ADIM 1 TAMAMLANDI: Su A1'den C5'e aktarıldı.\")\n\n    # ADIM 2: reservoir A1 -> plate C6 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C6\"])\n    protocol.comment(\"ADIM 2 TAMAMLANDI: Su A1'den C6'ya aktarıldı.\")\n\n    # ADIM 3: reservoir A1 -> plate C7 (100 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A1\"])\n    pipette.dispense(100, plate[\"C7\"])\n    protocol.comment(\"ADIM 3 TAMAMLANDI: Su A1'den C7'ye aktarıldı.\")\n\n    # Ucu at (hijyen ve tip boşaltma için gereklidir)\n    pipette.drop_tip()\n\n    # Toplam hacim kontrolü (bilgilendirme)\n    total_dispensed = 200 + 200 + 100\n    protocol.comment(f\"TOPLAM AKTARILAN HACİM: {total_dispensed} µL\")\n",
+ "log": [],
+ "hata": "ProtocolCommandFailedError [line 23]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "onaylar": {},
+ "sonuc_mesaji": "Olmadı, hatanın kaynağı sistemin kendi kodudur ve bir uç takılı kaldığı için işlem başlatılamadı. Lütfen bu durumu göz önünde bulundurarak talimatınızı tekrar dene, böylece sorun çözülecektir.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar A1'den Toplam 500 µL Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Pipet başlangıçta boş sayılır, su rezervuarından aspire etme yapılacak.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: reservoir A1 -> plate C5 (200 µL)\n    pipette.pick_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C5\"])\n    protocol.comment(\"ADIM 1 TAMAMLANDI: Su A1'den C5'e aktarıldı.\")\n\n    # ADIM 2: reservoir A1 -> plate C6 (200 µL)\n    pipette.pick_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C6\"])\n    protocol.comment(\"ADIM 2 TAMAMLANDI: Su A1'den C6'ya aktarıldı.\")\n\n    # ADIM 3: reservoir A1 -> plate C7 (100 µL)\n    pipette.pick_tip()\n    pipette.aspirate(100, reservoir[\"A1\"])\n    pipette.dispense(100, plate[\"C7\"])\n    protocol.comment(\"ADIM 3 TAMAMLANDI: Su A1'den C7'ye aktarıldı.\")\n\n    # Toplam hacim kontrolü (opsiyonel bilgilendirme)\n    total_dispensed = 200 + 200 + 100\n    protocol.comment(f\"TOPLAM AKTARILAN HACİM: {total_dispensed} µL\")\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 18]: 'InstrumentContext' object has no attribute 'pick_tip'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar A1'den Toplam 500 µL Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Pipet başlangıçta boş sayılır, su rezervuarından aspire etme yapılacak.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: reservoir A1 -> plate C5 (200 µL)\n    pipette.pick_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C5\"])\n    protocol.comment(\"ADIM 1 TAMAMLANDI: Su A1'den C5'e aktarıldı.\")\n\n    # ADIM 2: reservoir A1 -> plate C6 (200 µL)\n    pipette.pick_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C6\"])\n    protocol.comment(\"ADIM 2 TAMAMLANDI: Su A1'den C6'ya aktarıldı.\")\n\n    # ADIM 3: reservoir A1 -> plate C7 (100 µL)\n    pipette.pick_tip()\n    pipette.aspirate(100, reservoir[\"A1\"])\n    pipette.dispense(100, plate[\"C7\"])\n    protocol.comment(\"ADIM 3 TAMAMLANDI: Su A1'den C7'ye aktarıldı.\")\n\n    # Toplam hacim kontrolü (opsiyonel bilgilendirme)\n    total_dispensed = 200 + 200 + 100\n    protocol.comment(f\"TOPLAM AKTARILAN HACİM: {total_dispensed} µL\")\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar A1'den Toplam 500 µL Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: reservoir A1 -> plate C5 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C5\"])\n    protocol.comment(\"ADIM 1 TAMAMLANDI: Su A1'den C5'e aktarıldı.\")\n\n    # ADIM 2: reservoir A1 -> plate C6 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C6\"])\n    protocol.comment(\"ADIM 2 TAMAMLANDI: Su A1'den C6'ya aktarıldı.\")\n\n    # ADIM 3: reservoir A1 -> plate C7 (100 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A1\"])\n    pipette.dispense(100, plate[\"C7\"])\n    protocol.comment(\"ADIM 3 TAMAMLANDI: Su A1'den C7'ye aktarıldı.\")\n\n    # Varsayılan olarak uç atma (opsiyonel ama hijyen için iyidir)\n    pipette.drop_tip()\n\n    # Toplam hacim kontrolü (bilgilendirme)\n    total_dispensed = 200 + 200 + 100\n    protocol.comment(f\"TOPLAM AKTARILAN HACİM: {total_dispensed} µL\")\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[example_transfer.py]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "ProtocolCommandFailedError [line 23]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar A1'den Toplam 500 µL Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: reservoir A1 -> plate C5 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C5\"])\n    protocol.comment(\"ADIM 1 TAMAMLANDI: Su A1'den C5'e aktarıldı.\")\n\n    # ADIM 2: reservoir A1 -> plate C6 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C6\"])\n    protocol.comment(\"ADIM 2 TAMAMLANDI: Su A1'den C6'ya aktarıldı.\")\n\n    # ADIM 3: reservoir A1 -> plate C7 (100 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A1\"])\n    pipette.dispense(100, plate[\"C7\"])\n    protocol.comment(\"ADIM 3 TAMAMLANDI: Su A1'den C7'ye aktarıldı.\")\n\n    # Varsayılan olarak uç atma (opsiyonel ama hijyen için iyidir)\n    pipette.drop_tip()\n\n    # Toplam hacim kontrolü (bilgilendirme)\n    total_dispensed = 200 + 200 + 100\n    protocol.comment(f\"TOPLAM AKTARILAN HACİM: {total_dispensed} µL\")\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[example_transfer.py]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar A1'den Toplam 500 µL Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: reservoir A1 -> plate C5 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C5\"])\n    protocol.comment(\"ADIM 1 TAMAMLANDI: Su A1'den C5'e aktarıldı.\")\n\n    # ADIM 2: reservoir A1 -> plate C6 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C6\"])\n    protocol.comment(\"ADIM 2 TAMAMLANDI: Su A1'den C6'ya aktarıldı.\")\n\n    # ADIM 3: reservoir A1 -> plate C7 (100 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A1\"])\n    pipette.dispense(100, plate[\"C7\"])\n    protocol.comment(\"ADIM 3 TAMAMLANDI: Su A1'den C7'ye aktarıldı.\")\n\n    # Ucu at (hijyen ve tip boşaltma için gereklidir)\n    pipette.drop_tip()\n\n    # Toplam hacim kontrolü (bilgilendirme)\n    total_dispensed = 200 + 200 + 100\n    protocol.comment(f\"TOPLAM AKTARILAN HACİM: {total_dispensed} µL\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 23]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar A1'den Toplam 500 µL Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: reservoir A1 -> plate C5 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C5\"])\n    protocol.comment(\"ADIM 1 TAMAMLANDI: Su A1'den C5'e aktarıldı.\")\n\n    # ADIM 2: reservoir A1 -> plate C6 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C6\"])\n    protocol.comment(\"ADIM 2 TAMAMLANDI: Su A1'den C6'ya aktarıldı.\")\n\n    # ADIM 3: reservoir A1 -> plate C7 (100 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A1\"])\n    pipette.dispense(100, plate[\"C7\"])\n    protocol.comment(\"ADIM 3 TAMAMLANDI: Su A1'den C7'ye aktarıldı.\")\n\n    # Ucu at (hijyen ve tip boşaltma için gereklidir)\n    pipette.drop_tip()\n\n    # Toplam hacim kontrolü (bilgilendirme)\n    total_dispensed = 200 + 200 + 100\n    protocol.comment(f\"TOPLAM AKTARILAN HACİM: {total_dispensed} µL\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 23]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar A1'den Toplam 500 µL Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: reservoir A1 -> plate C5 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C5\"])\n    protocol.comment(\"ADIM 1 TAMAMLANDI: Su A1'den C5'e aktarıldı.\")\n\n    # ADIM 2: reservoir A1 -> plate C6 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C6\"])\n    protocol.comment(\"ADIM 2 TAMAMLANDI: Su A1'den C6'ya aktarıldı.\")\n\n    # ADIM 3: reservoir A1 -> plate C7 (100 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A1\"])\n    pipette.dispense(100, plate[\"C7\"])\n    protocol.comment(\"ADIM 3 TAMAMLANDI: Su A1'den C7'ye aktarıldı.\")\n\n    # Ucu at (hijyen ve tip boşaltma için gereklidir)\n    pipette.drop_tip()\n\n    # Toplam hacim kontrolü (bilgilendirme)\n    total_dispensed = 200 + 200 + 100\n    protocol.comment(f\"TOPLAM AKTARILAN HACİM: {total_dispensed} µL\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 23]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar A1'den Toplam 500 µL Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: reservoir A1 -> plate C5 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C5\"])\n    protocol.comment(\"ADIM 1 TAMAMLANDI: Su A1'den C5'e aktarıldı.\")\n\n    # ADIM 2: reservoir A1 -> plate C6 (200 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, plate[\"C6\"])\n    protocol.comment(\"ADIM 2 TAMAMLANDI: Su A1'den C6'ya aktarıldı.\")\n\n    # ADIM 3: reservoir A1 -> plate C7 (100 µL)\n    pipette.pick_up_tip()\n    pipette.aspirate(100, reservoir[\"A1\"])\n    pipette.dispense(100, plate[\"C7\"])\n    protocol.comment(\"ADIM 3 TAMAMLANDI: Su A1'den C7'ye aktarıldı.\")\n\n    # Ucu at (hijyen ve tip boşaltma için gereklidir)\n    pipette.drop_tip()\n\n    # Toplam hacim kontrolü (bilgilendirme)\n    total_dispensed = 200 + 200 + 100\n    protocol.comment(f\"TOPLAM AKTARILAN HACİM: {total_dispensed} µL\")\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "300 µL (200+100) veya daha fazla hacimli tek bir aktarma işleminde PipetteToks veya Opentrons v9.6+ sürümünün 'dispense' komutu ile maksimum 300 µL aktarmayı destekleyip desteklemediği ve pipet tipinin bu hacmi kaldırıp kaldıramayacağı?",
+    "sorgu": "Does PipetteToks support dispensing volumes of 300 uL in a single dispense command with the standard P200 or P1000 tip, and are there specific volume limits for single-step aspiration vs multi-step dispensing in Opentrons v9.6+?",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "example_basic_transfer.py"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "basarisiz"
+  }
+ ]
+}

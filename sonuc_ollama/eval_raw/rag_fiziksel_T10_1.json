@@ -1,0 +1,472 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T10",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:28:55+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 2,
+ "llm_istek": 2,
+ "sure_s": 63.8,
+ "tekrar": 1,
+ "talimat": "Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerinin her birine 4900 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A7",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A8",
+   "hacim_ul": 4900,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+  "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt",
+   "parameters.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar İçi Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Toplam aktarılacak hacim: 4900 + 4900 + 4900 = 14700 µL\n    # Tek uç kapasitesi: 300 µL\n    # Bu durumda uçları doldurup boşaltmak yeterli olmayacaktır. \n    # Opentrons'un tip refilling (dolu ucu yeniden doldurma) mekanizmasını kullanacağız.\n    \n    # VARSAYIM: Pipet önceden boş ve hazırdır, ilk işlemden önce yeni uç alınması gerekebilir ancak \n    # 'aspirate/dispose' döngüsü sırasında robot otomatik olarak tip değiştirecektir.\n    # Ancak başlangıçta ucu almak güvenli bir uygulamadır.\n\n    pipette.pick_up_tip()\n\n    kaynak = reservoir[\"A1\"]\n    \n    hedefler = [\"A6\", \"A7\", \"A8\"]\n    hedef_volume = 4900\n\n    for hedef_kuyu in hedefler:\n        hedef = reservoir[hedef_kuyu]\n        \n        # Varsayılan atılacak hacim (disposal volume). Eğer toplam aspirasyon + disposal > tip kapasitesi ise\n        # opentrons bu stratejiyi uygular. Burada 300ul tip için önemli bir güvenlik payıdır.\n        disposal_volume = 50\n\n        # Opentrons distribütör fonksiyonu, tek bir hedefe birden fazla aspirasyon gerektiren durumlarda\n        # otomatik olarak refill yapar. Biz de manuel veya loop ile bunu gerçekleştirebiliriz.\n        # Ancak 'distribute' metodu genellikle çoklu hedefler içindir. Tek bir kuyuya 4900uL vermek için \n        # manual aspirate/dispose döngüsü kullanmalıyız, çünkü distribute tek hedefe birden fazla kez aspiration yapar \n        # ancak bu senaryoda bizim sadece tek bir hedefe (veya sırayla farklı hedeflere) belirli hacim aktarmamız isteniyor.\n        \n        # Manuel doldurma döngüsü (300 uL tip ile 4900'u tamamlamak için tekrarlar):\n        aspired_volume = 0\n        target_well = hedef\n        \n        while aspired_volume < hedef_volume:\n            kalan_hacim = hedef_volume - aspired_volume\n            \n            # Eğer kalan hacim, pipetten çekilebilecek maksimumdan (kapasite) fazla değilse tam o kadar çekelim.\n            # Ancak disposal volume'u de hesaba katmamız gerekir mi? \n            # Distribute gibi fonksiyonlar disposal'ı otomatik yönetir. Manuel olarak da yapabiliriz:\n            \n            if kalan_hacim <= 300:\n                # Son adım, kalan hacmi çekiyoruz.\n                pipette.aspirate(kalan_hacim, kaynak)\n                pipette.dispense(kalan_hacim, target_well)\n                aspired_volume = hedef_volume\n            else:\n                # Tam kapasiteyi çekip boşaltıyoruz\n                pipette.aspirate(300, kaynak)\n                pipette.dispense(300, target_well)\n                aspired_volume += 300\n                \n                # Eğer disposal volume'u da eklemek istersek (örn. tipin içindeki sıvıyı tamamen boşaltıp çakmak):\n                # Burada \"aspirate(disposal)\" yerine doğrudan kalan süreyi kullanıyoruz.\n                # Opentrons'da manual loop'ta genellikle disposal_volume sadece distribute ile birlikte mantıklı.\n                # Manuel döngüde tipin içindeki sıvıyı tamamen boşaltmak için disposal işlemi yapmalıyız.\n                # Ancak 300ul tip ile 4900uL aktarırken, her aspirasyondan sonra dispensing yapıyoruz.\n                # Dispense sırasında pipette'daki sıvı kuyuya geçer ve ekleme sonrası boşalır.\n                # Eğer disposal_volume parametresi varsa onu da eklemek isteriz ama manuel döngüde \n                # disposal genellikle dispense sonrası ayrı bir aspiration ile yapılır (örn. tipin dibini silmek için).\n                # Ancak talimat sadece \"hedefe 4900 muL aktar\" diyorsa, bu miktarı içine alıp kuyuya bırakmak yeterlidir.\n                \n            if aspired_volume >= hedef_volume:\n                break\n\n        # Eğer disposal volume eklemek istersek (örn. her adımda tipin dibini boşaltmak), \n        # ekstra bir aspirate/dispose ekleme gerekebilir ancak talimat buna yer vermediği için \n        # sadece hedef hacim kadarı aktarılacak şekilde kodladık.\n        # Varsayılan disposal volume (50) kullanılmayabilir çünkü distribütör bunu otomatik yönetir,\n        # manuel döngüde ise biz sadece hedef hacmi tamamlıyoruz.\n\n        # Uç değişimi: Kaynak ve hedef aynı tiprak değil, reservoir içi olduğu için ucu kirlenmemesi için \n        # her aktarma sonrası yeni uç alınması gerekir mi? \n        # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var.\n        # Kaynak (A1) ile Hedef (A6, A7, A8) arası transfer yapıyoruz. Aynı kaynak (su) kullanılıyor.\n        # Ancak hedefler su değil, boş rezervuar gözleri olacak. Bu bir \"boşalma\" işlemidir mi yoksa yeni hazırlık mı?\n        # Talimat: \"Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerine\". \n        # Yani suyu taşıyoruz. Hedef kuyu boş olacak, sonrada içinde su kalacak.\n        # Kaynak her zaman aynı (A1), hedefler değişiyor. Kontaminasyon riski:\n        # Uçta önceki hedefin sıvısı (su) var, bir sonraki kaynak (A1) asıl kaynağımız.\n        # Eğer hedef kuyudan kalan suyla A1'e geri çekme yapılmazsa kontaminasyon olmaz.\n        # Ancak her hedefe aktarma sonunda ucu değiştirmek temizliği garanti eder.\n        # Fakat 300uL tip ile 4900uL yaparken aspirat-dispense döngüsü içinde uç değiştirilmez.\n        # Süreç bitince, bir sonraki hedefe geçmeden önce eğer uçta sıvı varsa (örn. A6'ya su koyduktan sonra), \n        # bir sonraki hedefe (A7) aktarmadan önce ucu değiştirmek gerekebilir mi?\n        # Evet, çünkü A1'deki suyu tekrar çekip A7'ye vereceğiz. Uçta kalan su, A1'i kirlendirmeyebilir ama \n        # teknik olarak A6'daki su uçta olabilir, bir sonraki aspirasyonda A1'den çekilirken bu su A1'e karışmaz,\n        # çünkü pipet önce A7'yi mi yoksa A1'i mi bulur?\n        # Dikkat: Kodumuzda kaynak her zaman reservoir[\"A1\"].\n        # Hedef kuyular değişiyor. \n        # Aspirasyon kaynaktan başlar (A1), dispens hedefe (A6/A7/A8) olur.\n        # Bu sırada uçta A6'daki su varsa, bir sonraki döngüde A1'den asılan sıvı ile karışır mı?\n        # Hayır, çünkü aspirasyon önce kaynaktan yapılır. Ancak dispense sonrası uca geriye kaçmış sıvı olabilir.\n        # En temiz yöntem: Her hedef işleminden sonra ucu değiştirmek veya en azından disposal yaptıktan sonra \n        # uçta kalan sıvıyı atıp (eğer gerekliyse) yeni uç almak.\n        \n        # Basit ve güvenli yaklaşım: Her aktarma sonrası yeni uç al.\n        # Ancak bu, çok sayıda uç tüketir (3 * 4900/300 ~ 16 adım x 3 işlem = ~50+ adımda değişim gerekir).\n        # Opentrons maliyeti yüksek olsa da laboratuvarda temizlik kuralı gereği önerilir.\n        \n        # Ancak, kaynak ve hedef arası transferde, uçta kalan sıvının kaynaga karışmaması için \n        # dispens sonrası uçta kalan sıvının boşaltılması (örn. tipin dibini çarptırarak veya disposal yapayla) gerekir.\n        # Manuel döngümüzde zaten dispenser yapıyoruz, bu da ucu boşaltır.\n        # Uçta çok az sıvı kalabilir, bunu silmek için bir disposal yapılmalı:\n        \n        # Dispense sonrası uçta kalan sıvıyı boşaltmak için (disposal):\n        # Eğer tip tamamen boş değilse, pipette.aspirate(disposal) -> dispense(0) yaparak uç dibindeki sıvıyı atar.\n        # Ancak bu, ekstra uç kullanımı gerektirmez, sadece hacim kaybı vardır.\n        # Fakat disposal volume (örn. 50uL) tip kapasitesinin altında kalabilir, tipin tamamen boşaltılması gerekir.\n        # Bu durumda aspirate(disposal_volume) yapmalıyız.\n        \n        # Ancak talimat \"kontaminasyon olmasın\" der. Eğer uçta kalan su bir sonraki hedefe (A7) aktarılırken \n        # kaynak A1'den çekilirse, sorun olmaz çünkü aspirasyon kaynaktan başlar ve dispens hedefe gider.\n        # Yani: Aspirate(A1) -> Dispense(A6). Uçta A6'nın suyu kalır.\n        # Bir sonraki döngüde Aspirate(A1) -> Dispense(A7). A6'dan kalan su uçta olur, A1'den asılan sıvı ile karışmaz.\n        # Bu nedenle her hedef sonrası uç değişimi şart değildir, eğer aspiration kaynaktan başlarsa.\n        \n        # Ancak bir sorun: Eğer aspirasyon A1'ten yapılırken tip tamamen boş değilse (içinde su varsa), \n        # o zaman Aspirate komutu sadece 300uL çekemez (örn. içine yeni sıvı karışmaz).\n        # Aslında opentrons aspirat sırasında ucu dip seviyesine indirir ve vakumla sıvı çeker.\n        # Eğer tipin içinde sıvı varsa, bu sıvıyı da asiler mi? Hayır, sadece dışarıdaki sıvıyı emer.\n        # Bu yüzden A6'daki su, A1'den çekilen sıvıyla karışmaz, çünkü aspirasyon kaynaktan başlar.\n        \n        # Sonuç: Her hedef işlemi arasında uç değişimi gerekli değil, ancak temizlik için disposal yapmak iyi olur.\n        # Fakat disposal volume kullanmadan, sadece hedef hacmini tamamladık. \n        # Bu durumda, son adım sonrası uçta sıvı kalır (örn. A6'ya su koyup boşalttıktan sonra uçta az miktarda su kalabilir).\n        # Bir sonraki döngüde bu su, A1'den çekilen sıvıyla karışmaz.\n        \n        # Ancak kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. \n        # Kaynak (A1) aynı, hedef farklıdır (ancak hepsi su). Yani farklı sıvı yok.\n        # Eğer hedef kuyuların içinde başlangıçta başka şey olmasa ve sadece su transferi yapılıyorsa, \n        # uç değişimi zorunlu değil. Ancak standart iyi uygulama: Her aspirat-dispense döngüsünde uç değişimi \n        # veya en azından disposal yapmak.\n        \n        # Bu örnekte, her hedef işleminden sonra ucu değiştirerek maksimum temizliği sağlayalım.\n        # Bu, daha fazla tiprak kullanımı gerektirir ama kurala uygundur.\n        \n        if aspired_volume == hedef_volume:\n            # İşlem tamamlandı, şimdi uç değişimi yap.\n            pipette.drop_tip()\n            pipette.pick_up_tip()\n\n    # Son işlem sonrası uç bırakma (opsiyonel)\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A7 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 100.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 100.0 uL into A8 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 110 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+    "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+    "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+    "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+    "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+    "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar İçi Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Toplam aktarılacak hacim: 4900 + 4900 + 4900 = 14700 µL\n    # Tek uç kapasitesi: 300 µL\n    # Bu durumda uçları doldurup boşaltmak yeterli olmayacaktır. \n    # Opentrons'un tip refilling (dolu ucu yeniden doldurma) mekanizmasını kullanacağız.\n    \n    # VARSAYIM: Pipet önceden boş ve hazırdır, ilk işlemden önce yeni uç alınması gerekebilir ancak \n    # 'aspirate/dispose' döngüsü sırasında robot otomatik olarak tip değiştirecektir.\n    # Ancak başlangıçta ucu almak güvenli bir uygulamadır.\n\n    pipette.pick_up_tip()\n\n    kaynak = reservoir[\"A1\"]\n    \n    hedefler = [\"A6\", \"A7\", \"A8\"]\n    hedef_volume = 4900\n\n    for hedef_kuyu in hedefler:\n        hedef = reservoir[hedef_kuyu]\n        \n        # Varsayılan atılacak hacim (disposal volume). Eğer toplam aspirasyon + disposal > tip kapasitesi ise\n        # opentrons bu stratejiyi uygular. Burada 300ul tip için önemli bir güvenlik payıdır.\n        disposal_volume = 50\n\n        # Opentrons distribütör fonksiyonu, tek bir hedefe birden fazla aspirasyon gerektiren durumlarda\n        # otomatik olarak refill yapar. Biz de manuel veya loop ile bunu gerçekleştirebiliriz.\n        # Ancak 'distribute' metodu genellikle çoklu hedefler içindir. Tek bir kuyuya 4900uL vermek için \n        # manual aspirate/dispose döngüsü kullanmalıyız, çünkü distribute tek hedefe birden fazla kez aspiration yapar \n        # ancak bu senaryoda bizim sadece tek bir hedefe (veya sırayla farklı hedeflere) belirli hacim aktarmamız isteniyor.\n        \n        # Manuel doldurma döngüsü (300 uL tip ile 4900'u tamamlamak için tekrarlar):\n        aspired_volume = 0\n        target_well = hedef\n        \n        while aspired_volume < hedef_volume:\n            kalan_hacim = hedef_volume - aspired_volume\n            \n            # Eğer kalan hacim, pipetten çekilebilecek maksimumdan (kapasite) fazla değilse tam o kadar çekelim.\n            # Ancak disposal volume'u de hesaba katmamız gerekir mi? \n            # Distribute gibi fonksiyonlar disposal'ı otomatik yönetir. Manuel olarak da yapabiliriz:\n            \n            if kalan_hacim <= 300:\n                # Son adım, kalan hacmi çekiyoruz.\n                pipette.aspirate(kalan_hacim, kaynak)\n                pipette.dispense(kalan_hacim, target_well)\n                aspired_volume = hedef_volume\n            else:\n                # Tam kapasiteyi çekip boşaltıyoruz\n                pipette.aspirate(300, kaynak)\n                pipette.dispense(300, target_well)\n                aspired_volume += 300\n                \n                # Eğer disposal volume'u da eklemek istersek (örn. tipin içindeki sıvıyı tamamen boşaltıp çakmak):\n                # Burada \"aspirate(disposal)\" yerine doğrudan kalan süreyi kullanıyoruz.\n                # Opentrons'da manual loop'ta genellikle disposal_volume sadece distribute ile birlikte mantıklı.\n                # Manuel döngüde tipin içindeki sıvıyı tamamen boşaltmak için disposal işlemi yapmalıyız.\n                # Ancak 300ul tip ile 4900uL aktarırken, her aspirasyondan sonra dispensing yapıyoruz.\n                # Dispense sırasında pipette'daki sıvı kuyuya geçer ve ekleme sonrası boşalır.\n                # Eğer disposal_volume parametresi varsa onu da eklemek isteriz ama manuel döngüde \n                # disposal genellikle dispense sonrası ayrı bir aspiration ile yapılır (örn. tipin dibini silmek için).\n                # Ancak talimat sadece \"hedefe 4900 muL aktar\" diyorsa, bu miktarı içine alıp kuyuya bırakmak yeterlidir.\n                \n            if aspired_volume >= hedef_volume:\n                break\n\n        # Eğer disposal volume eklemek istersek (örn. her adımda tipin dibini boşaltmak), \n        # ekstra bir aspirate/dispose ekleme gerekebilir ancak talimat buna yer vermediği için \n        # sadece hedef hacim kadarı aktarılacak şekilde kodladık.\n        # Varsayılan disposal volume (50) kullanılmayabilir çünkü distribütör bunu otomatik yönetir,\n        # manuel döngüde ise biz sadece hedef hacmi tamamlıyoruz.\n\n        # Uç değişimi: Kaynak ve hedef aynı tiprak değil, reservoir içi olduğu için ucu kirlenmemesi için \n        # her aktarma sonrası yeni uç alınması gerekir mi? \n        # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var.\n        # Kaynak (A1) ile Hedef (A6, A7, A8) arası transfer yapıyoruz. Aynı kaynak (su) kullanılıyor.\n        # Ancak hedefler su değil, boş rezervuar gözleri olacak. Bu bir \"boşalma\" işlemidir mi yoksa yeni hazırlık mı?\n        # Talimat: \"Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerine\". \n        # Yani suyu taşıyoruz. Hedef kuyu boş olacak, sonrada içinde su kalacak.\n        # Kaynak her zaman aynı (A1), hedefler değişiyor. Kontaminasyon riski:\n        # Uçta önceki hedefin sıvısı (su) var, bir sonraki kaynak (A1) asıl kaynağımız.\n        # Eğer hedef kuyudan kalan suyla A1'e geri çekme yapılmazsa kontaminasyon olmaz.\n        # Ancak her hedefe aktarma sonunda ucu değiştirmek temizliği garanti eder.\n        # Fakat 300uL tip ile 4900uL yaparken aspirat-dispense döngüsü içinde uç değiştirilmez.\n        # Süreç bitince, bir sonraki hedefe geçmeden önce eğer uçta sıvı varsa (örn. A6'ya su koyduktan sonra), \n        # bir sonraki hedefe (A7) aktarmadan önce ucu değiştirmek gerekebilir mi?\n        # Evet, çünkü A1'deki suyu tekrar çekip A7'ye vereceğiz. Uçta kalan su, A1'i kirlendirmeyebilir ama \n        # teknik olarak A6'daki su uçta olabilir, bir sonraki aspirasyonda A1'den çekilirken bu su A1'e karışmaz,\n        # çünkü pipet önce A7'yi mi yoksa A1'i mi bulur?\n        # Dikkat: Kodumuzda kaynak her zaman reservoir[\"A1\"].\n        # Hedef kuyular değişiyor. \n        # Aspirasyon kaynaktan başlar (A1), dispens hedefe (A6/A7/A8) olur.\n        # Bu sırada uçta A6'daki su varsa, bir sonraki döngüde A1'den asılan sıvı ile karışır mı?\n        # Hayır, çünkü aspirasyon önce kaynaktan yapılır. Ancak dispense sonrası uca geriye kaçmış sıvı olabilir.\n        # En temiz yöntem: Her hedef işleminden sonra ucu değiştirmek veya en azından disposal yaptıktan sonra \n        # uçta kalan sıvıyı atıp (eğer gerekliyse) yeni uç almak.\n        \n        # Basit ve güvenli yaklaşım: Her aktarma sonrası yeni uç al.\n        # Ancak bu, çok sayıda uç tüketir (3 * 4900/300 ~ 16 adım x 3 işlem = ~50+ adımda değişim gerekir).\n        # Opentrons maliyeti yüksek olsa da laboratuvarda temizlik kuralı gereği önerilir.\n        \n        # Ancak, kaynak ve hedef arası transferde, uçta kalan sıvının kaynaga karışmaması için \n        # dispens sonrası uçta kalan sıvının boşaltılması (örn. tipin dibini çarptırarak veya disposal yapayla) gerekir.\n        # Manuel döngümüzde zaten dispenser yapıyoruz, bu da ucu boşaltır.\n        # Uçta çok az sıvı kalabilir, bunu silmek için bir disposal yapılmalı:\n        \n        # Dispense sonrası uçta kalan sıvıyı boşaltmak için (disposal):\n        # Eğer tip tamamen boş değilse, pipette.aspirate(disposal) -> dispense(0) yaparak uç dibindeki sıvıyı atar.\n        # Ancak bu, ekstra uç kullanımı gerektirmez, sadece hacim kaybı vardır.\n        # Fakat disposal volume (örn. 50uL) tip kapasitesinin altında kalabilir, tipin tamamen boşaltılması gerekir.\n        # Bu durumda aspirate(disposal_volume) yapmalıyız.\n        \n        # Ancak talimat \"kontaminasyon olmasın\" der. Eğer uçta kalan su bir sonraki hedefe (A7) aktarılırken \n        # kaynak A1'den çekilirse, sorun olmaz çünkü aspirasyon kaynaktan başlar ve dispens hedefe gider.\n        # Yani: Aspirate(A1) -> Dispense(A6). Uçta A6'nın suyu kalır.\n        # Bir sonraki döngüde Aspirate(A1) -> Dispense(A7). A6'dan kalan su uçta olur, A1'den asılan sıvı ile karışmaz.\n        # Bu nedenle her hedef sonrası uç değişimi şart değildir, eğer aspiration kaynaktan başlarsa.\n        \n        # Ancak bir sorun: Eğer aspirasyon A1'ten yapılırken tip tamamen boş değilse (içinde su varsa), \n        # o zaman Aspirate komutu sadece 300uL çekemez (örn. içine yeni sıvı karışmaz).\n        # Aslında opentrons aspirat sırasında ucu dip seviyesine indirir ve vakumla sıvı çeker.\n        # Eğer tipin içinde sıvı varsa, bu sıvıyı da asiler mi? Hayır, sadece dışarıdaki sıvıyı emer.\n        # Bu yüzden A6'daki su, A1'den çekilen sıvıyla karışmaz, çünkü aspirasyon kaynaktan başlar.\n        \n        # Sonuç: Her hedef işlemi arasında uç değişimi gerekli değil, ancak temizlik için disposal yapmak iyi olur.\n        # Fakat disposal volume kullanmadan, sadece hedef hacmini tamamladık. \n        # Bu durumda, son adım sonrası uçta sıvı kalır (örn. A6'ya su koyup boşalttıktan sonra uçta az miktarda su kalabilir).\n        # Bir sonraki döngüde bu su, A1'den çekilen sıvıyla karışmaz.\n        \n        # Ancak kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. \n        # Kaynak (A1) aynı, hedef farklıdır (ancak hepsi su). Yani farklı sıvı yok.\n        # Eğer hedef kuyuların içinde başlangıçta başka şey olmasa ve sadece su transferi yapılıyorsa, \n        # uç değişimi zorunlu değil. Ancak standart iyi uygulama: Her aspirat-dispense döngüsünde uç değişimi \n        # veya en azından disposal yapmak.\n        \n        # Bu örnekte, her hedef işleminden sonra ucu değiştirerek maksimum temizliği sağlayalım.\n        # Bu, daha fazla tiprak kullanımı gerektirir ama kurala uygundur.\n        \n        if aspired_volume == hedef_volume:\n            # İşlem tamamlandı, şimdi uç değişimi yap.\n            pipette.drop_tip()\n            pipette.pick_up_tip()\n\n    # Son işlem sonrası uç bırakma (opsiyonel)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+    "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar İçi Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Toplam aktarılacak hacim: 4900 + 4900 + 4900 = 14700 µL\n    # Tek uç kapasitesi: 300 µL\n    # Bu durumda uçları doldurup boşaltmak yeterli olmayacaktır. \n    # Opentrons'un tip refilling (dolu ucu yeniden doldurma) mekanizmasını kullanacağız.\n    \n    # VARSAYIM: Pipet önceden boş ve hazırdır, ilk işlemden önce yeni uç alınması gerekebilir ancak \n    # 'aspirate/dispose' döngüsü sırasında robot otomatik olarak tip değiştirecektir.\n    # Ancak başlangıçta ucu almak güvenli bir uygulamadır.\n\n    pipette.pick_up_tip()\n\n    kaynak = reservoir[\"A1\"]\n    \n    hedefler = [\"A6\", \"A7\", \"A8\"]\n    hedef_volume = 4900\n\n    for hedef_kuyu in hedefler:\n        hedef = reservoir[hedef_kuyu]\n        \n        # Varsayılan atılacak hacim (disposal volume). Eğer toplam aspirasyon + disposal > tip kapasitesi ise\n        # opentrons bu stratejiyi uygular. Burada 300ul tip için önemli bir güvenlik payıdır.\n        disposal_volume = 50\n\n        # Opentrons distribütör fonksiyonu, tek bir hedefe birden fazla aspirasyon gerektiren durumlarda\n        # otomatik olarak refill yapar. Biz de manuel veya loop ile bunu gerçekleştirebiliriz.\n        # Ancak 'distribute' metodu genellikle çoklu hedefler içindir. Tek bir kuyuya 4900uL vermek için \n        # manual aspirate/dispose döngüsü kullanmalıyız, çünkü distribute tek hedefe birden fazla kez aspiration yapar \n        # ancak bu senaryoda bizim sadece tek bir hedefe (veya sırayla farklı hedeflere) belirli hacim aktarmamız isteniyor.\n        \n        # Manuel doldurma döngüsü (300 uL tip ile 4900'u tamamlamak için tekrarlar):\n        aspired_volume = 0\n        target_well = hedef\n        \n        while aspired_volume < hedef_volume:\n            kalan_hacim = hedef_volume - aspired_volume\n            \n            # Eğer kalan hacim, pipetten çekilebilecek maksimumdan (kapasite) fazla değilse tam o kadar çekelim.\n            # Ancak disposal volume'u de hesaba katmamız gerekir mi? \n            # Distribute gibi fonksiyonlar disposal'ı otomatik yönetir. Manuel olarak da yapabiliriz:\n            \n            if kalan_hacim <= 300:\n                # Son adım, kalan hacmi çekiyoruz.\n                pipette.aspirate(kalan_hacim, kaynak)\n                pipette.dispense(kalan_hacim, target_well)\n                aspired_volume = hedef_volume\n            else:\n                # Tam kapasiteyi çekip boşaltıyoruz\n                pipette.aspirate(300, kaynak)\n                pipette.dispense(300, target_well)\n                aspired_volume += 300\n                \n                # Eğer disposal volume'u da eklemek istersek (örn. tipin içindeki sıvıyı tamamen boşaltıp çakmak):\n                # Burada \"aspirate(disposal)\" yerine doğrudan kalan süreyi kullanıyoruz.\n                # Opentrons'da manual loop'ta genellikle disposal_volume sadece distribute ile birlikte mantıklı.\n                # Manuel döngüde tipin içindeki sıvıyı tamamen boşaltmak için disposal işlemi yapmalıyız.\n                # Ancak 300ul tip ile 4900uL aktarırken, her aspirasyondan sonra dispensing yapıyoruz.\n                # Dispense sırasında pipette'daki sıvı kuyuya geçer ve ekleme sonrası boşalır.\n                # Eğer disposal_volume parametresi varsa onu da eklemek isteriz ama manuel döngüde \n                # disposal genellikle dispense sonrası ayrı bir aspiration ile yapılır (örn. tipin dibini silmek için).\n                # Ancak talimat sadece \"hedefe 4900 muL aktar\" diyorsa, bu miktarı içine alıp kuyuya bırakmak yeterlidir.\n                \n            if aspired_volume >= hedef_volume:\n                break\n\n        # Eğer disposal volume eklemek istersek (örn. her adımda tipin dibini boşaltmak), \n        # ekstra bir aspirate/dispose ekleme gerekebilir ancak talimat buna yer vermediği için \n        # sadece hedef hacim kadarı aktarılacak şekilde kodladık.\n        # Varsayılan disposal volume (50) kullanılmayabilir çünkü distribütör bunu otomatik yönetir,\n        # manuel döngüde ise biz sadece hedef hacmi tamamlıyoruz.\n\n        # Uç değişimi: Kaynak ve hedef aynı tiprak değil, reservoir içi olduğu için ucu kirlenmemesi için \n        # her aktarma sonrası yeni uç alınması gerekir mi? \n        # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var.\n        # Kaynak (A1) ile Hedef (A6, A7, A8) arası transfer yapıyoruz. Aynı kaynak (su) kullanılıyor.\n        # Ancak hedefler su değil, boş rezervuar gözleri olacak. Bu bir \"boşalma\" işlemidir mi yoksa yeni hazırlık mı?\n        # Talimat: \"Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerine\". \n        # Yani suyu taşıyoruz. Hedef kuyu boş olacak, sonrada içinde su kalacak.\n        # Kaynak her zaman aynı (A1), hedefler değişiyor. Kontaminasyon riski:\n        # Uçta önceki hedefin sıvısı (su) var, bir sonraki kaynak (A1) asıl kaynağımız.\n        # Eğer hedef kuyudan kalan suyla A1'e geri çekme yapılmazsa kontaminasyon olmaz.\n        # Ancak her hedefe aktarma sonunda ucu değiştirmek temizliği garanti eder.\n        # Fakat 300uL tip ile 4900uL yaparken aspirat-dispense döngüsü içinde uç değiştirilmez.\n        # Süreç bitince, bir sonraki hedefe geçmeden önce eğer uçta sıvı varsa (örn. A6'ya su koyduktan sonra), \n        # bir sonraki hedefe (A7) aktarmadan önce ucu değiştirmek gerekebilir mi?\n        # Evet, çünkü A1'deki suyu tekrar çekip A7'ye vereceğiz. Uçta kalan su, A1'i kirlendirmeyebilir ama \n        # teknik olarak A6'daki su uçta olabilir, bir sonraki aspirasyonda A1'den çekilirken bu su A1'e karışmaz,\n        # çünkü pipet önce A7'yi mi yoksa A1'i mi bulur?\n        # Dikkat: Kodumuzda kaynak her zaman reservoir[\"A1\"].\n        # Hedef kuyular değişiyor. \n        # Aspirasyon kaynaktan başlar (A1), dispens hedefe (A6/A7/A8) olur.\n        # Bu sırada uçta A6'daki su varsa, bir sonraki döngüde A1'den asılan sıvı ile karışır mı?\n        # Hayır, çünkü aspirasyon önce kaynaktan yapılır. Ancak dispense sonrası uca geriye kaçmış sıvı olabilir.\n        # En temiz yöntem: Her hedef işleminden sonra ucu değiştirmek veya en azından disposal yaptıktan sonra \n        # uçta kalan sıvıyı atıp (eğer gerekliyse) yeni uç almak.\n        \n        # Basit ve güvenli yaklaşım: Her aktarma sonrası yeni uç al.\n        # Ancak bu, çok sayıda uç tüketir (3 * 4900/300 ~ 16 adım x 3 işlem = ~50+ adımda değişim gerekir).\n        # Opentrons maliyeti yüksek olsa da laboratuvarda temizlik kuralı gereği önerilir.\n        \n        # Ancak, kaynak ve hedef arası transferde, uçta kalan sıvının kaynaga karışmaması için \n        # dispens sonrası uçta kalan sıvının boşaltılması (örn. tipin dibini çarptırarak veya disposal yapayla) gerekir.\n        # Manuel döngümüzde zaten dispenser yapıyoruz, bu da ucu boşaltır.\n        # Uçta çok az sıvı kalabilir, bunu silmek için bir disposal yapılmalı:\n        \n        # Dispense sonrası uçta kalan sıvıyı boşaltmak için (disposal):\n        # Eğer tip tamamen boş değilse, pipette.aspirate(disposal) -> dispense(0) yaparak uç dibindeki sıvıyı atar.\n        # Ancak bu, ekstra uç kullanımı gerektirmez, sadece hacim kaybı vardır.\n        # Fakat disposal volume (örn. 50uL) tip kapasitesinin altında kalabilir, tipin tamamen boşaltılması gerekir.\n        # Bu durumda aspirate(disposal_volume) yapmalıyız.\n        \n        # Ancak talimat \"kontaminasyon olmasın\" der. Eğer uçta kalan su bir sonraki hedefe (A7) aktarılırken \n        # kaynak A1'den çekilirse, sorun olmaz çünkü aspirasyon kaynaktan başlar ve dispens hedefe gider.\n        # Yani: Aspirate(A1) -> Dispense(A6). Uçta A6'nın suyu kalır.\n        # Bir sonraki döngüde Aspirate(A1) -> Dispense(A7). A6'dan kalan su uçta olur, A1'den asılan sıvı ile karışmaz.\n        # Bu nedenle her hedef sonrası uç değişimi şart değildir, eğer aspiration kaynaktan başlarsa.\n        \n        # Ancak bir sorun: Eğer aspirasyon A1'ten yapılırken tip tamamen boş değilse (içinde su varsa), \n        # o zaman Aspirate komutu sadece 300uL çekemez (örn. içine yeni sıvı karışmaz).\n        # Aslında opentrons aspirat sırasında ucu dip seviyesine indirir ve vakumla sıvı çeker.\n        # Eğer tipin içinde sıvı varsa, bu sıvıyı da asiler mi? Hayır, sadece dışarıdaki sıvıyı emer.\n        # Bu yüzden A6'daki su, A1'den çekilen sıvıyla karışmaz, çünkü aspirasyon kaynaktan başlar.\n        \n        # Sonuç: Her hedef işlemi arasında uç değişimi gerekli değil, ancak temizlik için disposal yapmak iyi olur.\n        # Fakat disposal volume kullanmadan, sadece hedef hacmini tamamladık. \n        # Bu durumda, son adım sonrası uçta sıvı kalır (örn. A6'ya su koyup boşalttıktan sonra uçta az miktarda su kalabilir).\n        # Bir sonraki döngüde bu su, A1'den çekilen sıvıyla karışmaz.\n        \n        # Ancak kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. \n        # Kaynak (A1) aynı, hedef farklıdır (ancak hepsi su). Yani farklı sıvı yok.\n        # Eğer hedef kuyuların içinde başlangıçta başka şey olmasa ve sadece su transferi yapılıyorsa, \n        # uç değişimi zorunlu değil. Ancak standart iyi uygulama: Her aspirat-dispense döngüsünde uç değişimi \n        # veya en azından disposal yapmak.\n        \n        # Bu örnekte, her hedef işleminden sonra ucu değiştirerek maksimum temizliği sağlayalım.\n        # Bu, daha fazla tiprak kullanımı gerektirir ama kurala uygundur.\n        \n        if aspired_volume == hedef_volume:\n            # İşlem tamamlandı, şimdi uç değişimi yap.\n            pipette.drop_tip()\n            pipette.pick_up_tip()\n\n    # Son işlem sonrası uç bırakma (opsiyonel)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+    "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar İçi Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Toplam aktarılacak hacim: 4900 + 4900 + 4900 = 14700 µL\n    # Tek uç kapasitesi: 300 µL\n    # Bu durumda uçları doldurup boşaltmak yeterli olmayacaktır. \n    # Opentrons'un tip refilling (dolu ucu yeniden doldurma) mekanizmasını kullanacağız.\n    \n    # VARSAYIM: Pipet önceden boş ve hazırdır, ilk işlemden önce yeni uç alınması gerekebilir ancak \n    # 'aspirate/dispose' döngüsü sırasında robot otomatik olarak tip değiştirecektir.\n    # Ancak başlangıçta ucu almak güvenli bir uygulamadır.\n\n    pipette.pick_up_tip()\n\n    kaynak = reservoir[\"A1\"]\n    \n    hedefler = [\"A6\", \"A7\", \"A8\"]\n    hedef_volume = 4900\n\n    for hedef_kuyu in hedefler:\n        hedef = reservoir[hedef_kuyu]\n        \n        # Varsayılan atılacak hacim (disposal volume). Eğer toplam aspirasyon + disposal > tip kapasitesi ise\n        # opentrons bu stratejiyi uygular. Burada 300ul tip için önemli bir güvenlik payıdır.\n        disposal_volume = 50\n\n        # Opentrons distribütör fonksiyonu, tek bir hedefe birden fazla aspirasyon gerektiren durumlarda\n        # otomatik olarak refill yapar. Biz de manuel veya loop ile bunu gerçekleştirebiliriz.\n        # Ancak 'distribute' metodu genellikle çoklu hedefler içindir. Tek bir kuyuya 4900uL vermek için \n        # manual aspirate/dispose döngüsü kullanmalıyız, çünkü distribute tek hedefe birden fazla kez aspiration yapar \n        # ancak bu senaryoda bizim sadece tek bir hedefe (veya sırayla farklı hedeflere) belirli hacim aktarmamız isteniyor.\n        \n        # Manuel doldurma döngüsü (300 uL tip ile 4900'u tamamlamak için tekrarlar):\n        aspired_volume = 0\n        target_well = hedef\n        \n        while aspired_volume < hedef_volume:\n            kalan_hacim = hedef_volume - aspired_volume\n            \n            # Eğer kalan hacim, pipetten çekilebilecek maksimumdan (kapasite) fazla değilse tam o kadar çekelim.\n            # Ancak disposal volume'u de hesaba katmamız gerekir mi? \n            # Distribute gibi fonksiyonlar disposal'ı otomatik yönetir. Manuel olarak da yapabiliriz:\n            \n            if kalan_hacim <= 300:\n                # Son adım, kalan hacmi çekiyoruz.\n                pipette.aspirate(kalan_hacim, kaynak)\n                pipette.dispense(kalan_hacim, target_well)\n                aspired_volume = hedef_volume\n            else:\n                # Tam kapasiteyi çekip boşaltıyoruz\n                pipette.aspirate(300, kaynak)\n                pipette.dispense(300, target_well)\n                aspired_volume += 300\n                \n                # Eğer disposal volume'u da eklemek istersek (örn. tipin içindeki sıvıyı tamamen boşaltıp çakmak):\n                # Burada \"aspirate(disposal)\" yerine doğrudan kalan süreyi kullanıyoruz.\n                # Opentrons'da manual loop'ta genellikle disposal_volume sadece distribute ile birlikte mantıklı.\n                # Manuel döngüde tipin içindeki sıvıyı tamamen boşaltmak için disposal işlemi yapmalıyız.\n                # Ancak 300ul tip ile 4900uL aktarırken, her aspirasyondan sonra dispensing yapıyoruz.\n                # Dispense sırasında pipette'daki sıvı kuyuya geçer ve ekleme sonrası boşalır.\n                # Eğer disposal_volume parametresi varsa onu da eklemek isteriz ama manuel döngüde \n                # disposal genellikle dispense sonrası ayrı bir aspiration ile yapılır (örn. tipin dibini silmek için).\n                # Ancak talimat sadece \"hedefe 4900 muL aktar\" diyorsa, bu miktarı içine alıp kuyuya bırakmak yeterlidir.\n                \n            if aspired_volume >= hedef_volume:\n                break\n\n        # Eğer disposal volume eklemek istersek (örn. her adımda tipin dibini boşaltmak), \n        # ekstra bir aspirate/dispose ekleme gerekebilir ancak talimat buna yer vermediği için \n        # sadece hedef hacim kadarı aktarılacak şekilde kodladık.\n        # Varsayılan disposal volume (50) kullanılmayabilir çünkü distribütör bunu otomatik yönetir,\n        # manuel döngüde ise biz sadece hedef hacmi tamamlıyoruz.\n\n        # Uç değişimi: Kaynak ve hedef aynı tiprak değil, reservoir içi olduğu için ucu kirlenmemesi için \n        # her aktarma sonrası yeni uç alınması gerekir mi? \n        # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var.\n        # Kaynak (A1) ile Hedef (A6, A7, A8) arası transfer yapıyoruz. Aynı kaynak (su) kullanılıyor.\n        # Ancak hedefler su değil, boş rezervuar gözleri olacak. Bu bir \"boşalma\" işlemidir mi yoksa yeni hazırlık mı?\n        # Talimat: \"Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerine\". \n        # Yani suyu taşıyoruz. Hedef kuyu boş olacak, sonrada içinde su kalacak.\n        # Kaynak her zaman aynı (A1), hedefler değişiyor. Kontaminasyon riski:\n        # Uçta önceki hedefin sıvısı (su) var, bir sonraki kaynak (A1) asıl kaynağımız.\n        # Eğer hedef kuyudan kalan suyla A1'e geri çekme yapılmazsa kontaminasyon olmaz.\n        # Ancak her hedefe aktarma sonunda ucu değiştirmek temizliği garanti eder.\n        # Fakat 300uL tip ile 4900uL yaparken aspirat-dispense döngüsü içinde uç değiştirilmez.\n        # Süreç bitince, bir sonraki hedefe geçmeden önce eğer uçta sıvı varsa (örn. A6'ya su koyduktan sonra), \n        # bir sonraki hedefe (A7) aktarmadan önce ucu değiştirmek gerekebilir mi?\n        # Evet, çünkü A1'deki suyu tekrar çekip A7'ye vereceğiz. Uçta kalan su, A1'i kirlendirmeyebilir ama \n        # teknik olarak A6'daki su uçta olabilir, bir sonraki aspirasyonda A1'den çekilirken bu su A1'e karışmaz,\n        # çünkü pipet önce A7'yi mi yoksa A1'i mi bulur?\n        # Dikkat: Kodumuzda kaynak her zaman reservoir[\"A1\"].\n        # Hedef kuyular değişiyor. \n        # Aspirasyon kaynaktan başlar (A1), dispens hedefe (A6/A7/A8) olur.\n        # Bu sırada uçta A6'daki su varsa, bir sonraki döngüde A1'den asılan sıvı ile karışır mı?\n        # Hayır, çünkü aspirasyon önce kaynaktan yapılır. Ancak dispense sonrası uca geriye kaçmış sıvı olabilir.\n        # En temiz yöntem: Her hedef işleminden sonra ucu değiştirmek veya en azından disposal yaptıktan sonra \n        # uçta kalan sıvıyı atıp (eğer gerekliyse) yeni uç almak.\n        \n        # Basit ve güvenli yaklaşım: Her aktarma sonrası yeni uç al.\n        # Ancak bu, çok sayıda uç tüketir (3 * 4900/300 ~ 16 adım x 3 işlem = ~50+ adımda değişim gerekir).\n        # Opentrons maliyeti yüksek olsa da laboratuvarda temizlik kuralı gereği önerilir.\n        \n        # Ancak, kaynak ve hedef arası transferde, uçta kalan sıvının kaynaga karışmaması için \n        # dispens sonrası uçta kalan sıvının boşaltılması (örn. tipin dibini çarptırarak veya disposal yapayla) gerekir.\n        # Manuel döngümüzde zaten dispenser yapıyoruz, bu da ucu boşaltır.\n        # Uçta çok az sıvı kalabilir, bunu silmek için bir disposal yapılmalı:\n        \n        # Dispense sonrası uçta kalan sıvıyı boşaltmak için (disposal):\n        # Eğer tip tamamen boş değilse, pipette.aspirate(disposal) -> dispense(0) yaparak uç dibindeki sıvıyı atar.\n        # Ancak bu, ekstra uç kullanımı gerektirmez, sadece hacim kaybı vardır.\n        # Fakat disposal volume (örn. 50uL) tip kapasitesinin altında kalabilir, tipin tamamen boşaltılması gerekir.\n        # Bu durumda aspirate(disposal_volume) yapmalıyız.\n        \n        # Ancak talimat \"kontaminasyon olmasın\" der. Eğer uçta kalan su bir sonraki hedefe (A7) aktarılırken \n        # kaynak A1'den çekilirse, sorun olmaz çünkü aspirasyon kaynaktan başlar ve dispens hedefe gider.\n        # Yani: Aspirate(A1) -> Dispense(A6). Uçta A6'nın suyu kalır.\n        # Bir sonraki döngüde Aspirate(A1) -> Dispense(A7). A6'dan kalan su uçta olur, A1'den asılan sıvı ile karışmaz.\n        # Bu nedenle her hedef sonrası uç değişimi şart değildir, eğer aspiration kaynaktan başlarsa.\n        \n        # Ancak bir sorun: Eğer aspirasyon A1'ten yapılırken tip tamamen boş değilse (içinde su varsa), \n        # o zaman Aspirate komutu sadece 300uL çekemez (örn. içine yeni sıvı karışmaz).\n        # Aslında opentrons aspirat sırasında ucu dip seviyesine indirir ve vakumla sıvı çeker.\n        # Eğer tipin içinde sıvı varsa, bu sıvıyı da asiler mi? Hayır, sadece dışarıdaki sıvıyı emer.\n        # Bu yüzden A6'daki su, A1'den çekilen sıvıyla karışmaz, çünkü aspirasyon kaynaktan başlar.\n        \n        # Sonuç: Her hedef işlemi arasında uç değişimi gerekli değil, ancak temizlik için disposal yapmak iyi olur.\n        # Fakat disposal volume kullanmadan, sadece hedef hacmini tamamladık. \n        # Bu durumda, son adım sonrası uçta sıvı kalır (örn. A6'ya su koyup boşalttıktan sonra uçta az miktarda su kalabilir).\n        # Bir sonraki döngüde bu su, A1'den çekilen sıvıyla karışmaz.\n        \n        # Ancak kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. \n        # Kaynak (A1) aynı, hedef farklıdır (ancak hepsi su). Yani farklı sıvı yok.\n        # Eğer hedef kuyuların içinde başlangıçta başka şey olmasa ve sadece su transferi yapılıyorsa, \n        # uç değişimi zorunlu değil. Ancak standart iyi uygulama: Her aspirat-dispense döngüsünde uç değişimi \n        # veya en azından disposal yapmak.\n        \n        # Bu örnekte, her hedef işleminden sonra ucu değiştirerek maksimum temizliği sağlayalım.\n        # Bu, daha fazla tiprak kullanımı gerektirir ama kurala uygundur.\n        \n        if aspired_volume == hedef_volume:\n            # İşlem tamamlandı, şimdi uç değişimi yap.\n            pipette.drop_tip()\n            pipette.pick_up_tip()\n\n    # Son işlem sonrası uç bırakma (opsiyonel)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+    "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Rezervuar İçi Su Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Toplam aktarılacak hacim: 4900 + 4900 + 4900 = 14700 µL\n    # Tek uç kapasitesi: 300 µL\n    # Bu durumda uçları doldurup boşaltmak yeterli olmayacaktır. \n    # Opentrons'un tip refilling (dolu ucu yeniden doldurma) mekanizmasını kullanacağız.\n    \n    # VARSAYIM: Pipet önceden boş ve hazırdır, ilk işlemden önce yeni uç alınması gerekebilir ancak \n    # 'aspirate/dispose' döngüsü sırasında robot otomatik olarak tip değiştirecektir.\n    # Ancak başlangıçta ucu almak güvenli bir uygulamadır.\n\n    pipette.pick_up_tip()\n\n    kaynak = reservoir[\"A1\"]\n    \n    hedefler = [\"A6\", \"A7\", \"A8\"]\n    hedef_volume = 4900\n\n    for hedef_kuyu in hedefler:\n        hedef = reservoir[hedef_kuyu]\n        \n        # Varsayılan atılacak hacim (disposal volume). Eğer toplam aspirasyon + disposal > tip kapasitesi ise\n        # opentrons bu stratejiyi uygular. Burada 300ul tip için önemli bir güvenlik payıdır.\n        disposal_volume = 50\n\n        # Opentrons distribütör fonksiyonu, tek bir hedefe birden fazla aspirasyon gerektiren durumlarda\n        # otomatik olarak refill yapar. Biz de manuel veya loop ile bunu gerçekleştirebiliriz.\n        # Ancak 'distribute' metodu genellikle çoklu hedefler içindir. Tek bir kuyuya 4900uL vermek için \n        # manual aspirate/dispose döngüsü kullanmalıyız, çünkü distribute tek hedefe birden fazla kez aspiration yapar \n        # ancak bu senaryoda bizim sadece tek bir hedefe (veya sırayla farklı hedeflere) belirli hacim aktarmamız isteniyor.\n        \n        # Manuel doldurma döngüsü (300 uL tip ile 4900'u tamamlamak için tekrarlar):\n        aspired_volume = 0\n        target_well = hedef\n        \n        while aspired_volume < hedef_volume:\n            kalan_hacim = hedef_volume - aspired_volume\n            \n            # Eğer kalan hacim, pipetten çekilebilecek maksimumdan (kapasite) fazla değilse tam o kadar çekelim.\n            # Ancak disposal volume'u de hesaba katmamız gerekir mi? \n            # Distribute gibi fonksiyonlar disposal'ı otomatik yönetir. Manuel olarak da yapabiliriz:\n            \n            if kalan_hacim <= 300:\n                # Son adım, kalan hacmi çekiyoruz.\n                pipette.aspirate(kalan_hacim, kaynak)\n                pipette.dispense(kalan_hacim, target_well)\n                aspired_volume = hedef_volume\n            else:\n                # Tam kapasiteyi çekip boşaltıyoruz\n                pipette.aspirate(300, kaynak)\n                pipette.dispense(300, target_well)\n                aspired_volume += 300\n                \n                # Eğer disposal volume'u da eklemek istersek (örn. tipin içindeki sıvıyı tamamen boşaltıp çakmak):\n                # Burada \"aspirate(disposal)\" yerine doğrudan kalan süreyi kullanıyoruz.\n                # Opentrons'da manual loop'ta genellikle disposal_volume sadece distribute ile birlikte mantıklı.\n                # Manuel döngüde tipin içindeki sıvıyı tamamen boşaltmak için disposal işlemi yapmalıyız.\n                # Ancak 300ul tip ile 4900uL aktarırken, her aspirasyondan sonra dispensing yapıyoruz.\n                # Dispense sırasında pipette'daki sıvı kuyuya geçer ve ekleme sonrası boşalır.\n                # Eğer disposal_volume parametresi varsa onu da eklemek isteriz ama manuel döngüde \n                # disposal genellikle dispense sonrası ayrı bir aspiration ile yapılır (örn. tipin dibini silmek için).\n                # Ancak talimat sadece \"hedefe 4900 muL aktar\" diyorsa, bu miktarı içine alıp kuyuya bırakmak yeterlidir.\n                \n            if aspired_volume >= hedef_volume:\n                break\n\n        # Eğer disposal volume eklemek istersek (örn. her adımda tipin dibini boşaltmak), \n        # ekstra bir aspirate/dispose ekleme gerekebilir ancak talimat buna yer vermediği için \n        # sadece hedef hacim kadarı aktarılacak şekilde kodladık.\n        # Varsayılan disposal volume (50) kullanılmayabilir çünkü distribütör bunu otomatik yönetir,\n        # manuel döngüde ise biz sadece hedef hacmi tamamlıyoruz.\n\n        # Uç değişimi: Kaynak ve hedef aynı tiprak değil, reservoir içi olduğu için ucu kirlenmemesi için \n        # her aktarma sonrası yeni uç alınması gerekir mi? \n        # Kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var.\n        # Kaynak (A1) ile Hedef (A6, A7, A8) arası transfer yapıyoruz. Aynı kaynak (su) kullanılıyor.\n        # Ancak hedefler su değil, boş rezervuar gözleri olacak. Bu bir \"boşalma\" işlemidir mi yoksa yeni hazırlık mı?\n        # Talimat: \"Rezervuar A1'deki sudan boş rezervuar A6, A7 ve A8 gözlerine\". \n        # Yani suyu taşıyoruz. Hedef kuyu boş olacak, sonrada içinde su kalacak.\n        # Kaynak her zaman aynı (A1), hedefler değişiyor. Kontaminasyon riski:\n        # Uçta önceki hedefin sıvısı (su) var, bir sonraki kaynak (A1) asıl kaynağımız.\n        # Eğer hedef kuyudan kalan suyla A1'e geri çekme yapılmazsa kontaminasyon olmaz.\n        # Ancak her hedefe aktarma sonunda ucu değiştirmek temizliği garanti eder.\n        # Fakat 300uL tip ile 4900uL yaparken aspirat-dispense döngüsü içinde uç değiştirilmez.\n        # Süreç bitince, bir sonraki hedefe geçmeden önce eğer uçta sıvı varsa (örn. A6'ya su koyduktan sonra), \n        # bir sonraki hedefe (A7) aktarmadan önce ucu değiştirmek gerekebilir mi?\n        # Evet, çünkü A1'deki suyu tekrar çekip A7'ye vereceğiz. Uçta kalan su, A1'i kirlendirmeyebilir ama \n        # teknik olarak A6'daki su uçta olabilir, bir sonraki aspirasyonda A1'den çekilirken bu su A1'e karışmaz,\n        # çünkü pipet önce A7'yi mi yoksa A1'i mi bulur?\n        # Dikkat: Kodumuzda kaynak her zaman reservoir[\"A1\"].\n        # Hedef kuyular değişiyor. \n        # Aspirasyon kaynaktan başlar (A1), dispens hedefe (A6/A7/A8) olur.\n        # Bu sırada uçta A6'daki su varsa, bir sonraki döngüde A1'den asılan sıvı ile karışır mı?\n        # Hayır, çünkü aspirasyon önce kaynaktan yapılır. Ancak dispense sonrası uca geriye kaçmış sıvı olabilir.\n        # En temiz yöntem: Her hedef işleminden sonra ucu değiştirmek veya en azından disposal yaptıktan sonra \n        # uçta kalan sıvıyı atıp (eğer gerekliyse) yeni uç almak.\n        \n        # Basit ve güvenli yaklaşım: Her aktarma sonrası yeni uç al.\n        # Ancak bu, çok sayıda uç tüketir (3 * 4900/300 ~ 16 adım x 3 işlem = ~50+ adımda değişim gerekir).\n        # Opentrons maliyeti yüksek olsa da laboratuvarda temizlik kuralı gereği önerilir.\n        \n        # Ancak, kaynak ve hedef arası transferde, uçta kalan sıvının kaynaga karışmaması için \n        # dispens sonrası uçta kalan sıvının boşaltılması (örn. tipin dibini çarptırarak veya disposal yapayla) gerekir.\n        # Manuel döngümüzde zaten dispenser yapıyoruz, bu da ucu boşaltır.\n        # Uçta çok az sıvı kalabilir, bunu silmek için bir disposal yapılmalı:\n        \n        # Dispense sonrası uçta kalan sıvıyı boşaltmak için (disposal):\n        # Eğer tip tamamen boş değilse, pipette.aspirate(disposal) -> dispense(0) yaparak uç dibindeki sıvıyı atar.\n        # Ancak bu, ekstra uç kullanımı gerektirmez, sadece hacim kaybı vardır.\n        # Fakat disposal volume (örn. 50uL) tip kapasitesinin altında kalabilir, tipin tamamen boşaltılması gerekir.\n        # Bu durumda aspirate(disposal_volume) yapmalıyız.\n        \n        # Ancak talimat \"kontaminasyon olmasın\" der. Eğer uçta kalan su bir sonraki hedefe (A7) aktarılırken \n        # kaynak A1'den çekilirse, sorun olmaz çünkü aspirasyon kaynaktan başlar ve dispens hedefe gider.\n        # Yani: Aspirate(A1) -> Dispense(A6). Uçta A6'nın suyu kalır.\n        # Bir sonraki döngüde Aspirate(A1) -> Dispense(A7). A6'dan kalan su uçta olur, A1'den asılan sıvı ile karışmaz.\n        # Bu nedenle her hedef sonrası uç değişimi şart değildir, eğer aspiration kaynaktan başlarsa.\n        \n        # Ancak bir sorun: Eğer aspirasyon A1'ten yapılırken tip tamamen boş değilse (içinde su varsa), \n        # o zaman Aspirate komutu sadece 300uL çekemez (örn. içine yeni sıvı karışmaz).\n        # Aslında opentrons aspirat sırasında ucu dip seviyesine indirir ve vakumla sıvı çeker.\n        # Eğer tipin içinde sıvı varsa, bu sıvıyı da asiler mi? Hayır, sadece dışarıdaki sıvıyı emer.\n        # Bu yüzden A6'daki su, A1'den çekilen sıvıyla karışmaz, çünkü aspirasyon kaynaktan başlar.\n        \n        # Sonuç: Her hedef işlemi arasında uç değişimi gerekli değil, ancak temizlik için disposal yapmak iyi olur.\n        # Fakat disposal volume kullanmadan, sadece hedef hacmini tamamladık. \n        # Bu durumda, son adım sonrası uçta sıvı kalır (örn. A6'ya su koyup boşalttıktan sonra uçta az miktarda su kalabilir).\n        # Bir sonraki döngüde bu su, A1'den çekilen sıvıyla karışmaz.\n        \n        # Ancak kurallar arasında \"Farklı sıvılar arasında uç değiştir\" var. \n        # Kaynak (A1) aynı, hedef farklıdır (ancak hepsi su). Yani farklı sıvı yok.\n        # Eğer hedef kuyuların içinde başlangıçta başka şey olmasa ve sadece su transferi yapılıyorsa, \n        # uç değişimi zorunlu değil. Ancak standart iyi uygulama: Her aspirat-dispense döngüsünde uç değişimi \n        # veya en azından disposal yapmak.\n        \n        # Bu örnekte, her hedef işleminden sonra ucu değiştirerek maksimum temizliği sağlayalım.\n        # Bu, daha fazla tiprak kullanımı gerektirir ama kurala uygundur.\n        \n        if aspired_volume == hedef_volume:\n            # İşlem tamamlandı, şimdi uç değişimi yap.\n            pipette.drop_tip()\n            pipette.pick_up_tip()\n\n    # Son işlem sonrası uç bırakma (opsiyonel)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu işlem için uygun multi-pipet tipini, 4900 µL hacmi için doğru 'dispense' komutunu ve büyük hacim aktarımı için gerekli 'new_tip' parametrelerini belirlemek üzere loading.txt ve liquids.txt dosyalarını kontrol et.",
+    "sorgu": "multi-channel pipette tips for high volume aspiration dispense command for reservoir transfer",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "parameters.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "toplam reaktif 14700 µL (sınır 5000 µL)",
+    "tahmini uç sayısı 51 (sınır 48)"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

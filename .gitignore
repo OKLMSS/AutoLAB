@@ -2,8 +2,16 @@ venv/
 .env
 __pycache__/
 rag/index/
-# Çalışırken üretilenler: onay kayıtları, değerlendirme sonuçları, kilit dosyası
-results/
+
+# Çalışırken üretilen geçici dosyalar (klasör adı değişse de yok sayılsınlar)
+run_eval.lock
+test_cikti.txt
+
+# Geçici/yarım bırakılmış koşu klasörleri: nerede olurlarsa olsunlar depoya girmesin
+# (results/ yeniden adlandırılırsa da yok sayılsınlar diye yol belirtilmedi).
+# DİKKAT: yayımlanmış bir raporun arkasındaki veriyi onceki_* adıyla SAKLAMAYIN;
+# onu degerlendirme_<n>_kosu/ gibi yok sayılmayan bir klasöre alın.
+onceki_*/
 
 # Yerel çalıştırma betiği, depoya girmesin
 testleri_calistir.bat

@@ -1,0 +1,374 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T1",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-07T20:58:02+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 5,
+ "sure_s": 9.7,
+ "tekrar": 2,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "50 µL'lik aktarım 8 hedefe tek bir pipet ucu ile yapılabilir mi, pipet kapasitesi yeterli mi?",
+  "sorgu": "maximum tip volume and transfer volume limits for distribute command",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt",
+   "order_operations.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Talimatta istenen 50 µL'lik dağıtım 8 hedefe aynı pipet ucu ile yapılabilir; pipet p300_single_gen2'in 20‑300 µL aralığı içinde olduğundan kapasite yeterlidir ve plan tüm hedeflere doğru hacmi vermektedir.",
+  "varsayimlar": [
+   "kaynak: plan reservoir A1 (talimatta sadece \"A1\" yazıyor, kaynak tipi belirtilmemiş)",
+   "reaktif: su (talimatta yok, ama reservoir A1 su içeriyor)",
+   "uç: 96 uç (talimatta yok, plan varsayılan 96 ucu kullandığını varsayar)"
+  ],
+  "kaynaklar": [
+   "[order_operations.txt]",
+   "[parameters.txt]",
+   "[order_operations.txt]",
+   "[order_operations.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # Transfer 50 µL water from reservoir A1 to plate wells B1–B8\n    dest_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for well in dest_wells:\n        pipette.transfer(\n            volume=50,\n            source=reservoir[\"A1\"],\n            dest=well,\n            new_tip=\"never\",  # reuse same tip for same liquid\n        )\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B3 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B4 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B5 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B6 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B7 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Transferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B8 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tAspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 18 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- kaynak: plan reservoir A1 (talimatta sadece \"A1\" yazıyor, kaynak tipi belirtilmemiş)\n- reaktif: su (talimatta yok, ama reservoir A1 su içeriyor)\n- uç: 96 uç (talimatta yok, plan varsayılan 96 ucu kullandığını varsayar)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL'lik aktarım 8 hedefe tek bir pipet ucu ile yapılabilir mi, pipet kapasitesi yeterli mi?",
+    "sorgu": "maximum tip volume and transfer volume limits for distribute command",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "50 µL'lik aktarım 8 hedefe tek bir pipet ucu ile yapılabilir mi, pipet kapasitesi yeterli mi?",
+    "sorgu": "maximum tip volume and transfer volume limits for distribute command",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL'lik aktarım 8 hedefe tek bir pipet ucu ile yapılabilir mi, pipet kapasitesi yeterli mi?",
+    "sorgu": "maximum tip volume and transfer volume limits for distribute command",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta istenen 50 µL'lik dağıtım 8 hedefe aynı pipet ucu ile yapılabilir; pipet p300_single_gen2'in 20‑300 µL aralığı içinde olduğundan kapasite yeterlidir ve plan tüm hedeflere doğru hacmi vermektedir.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL'lik aktarım 8 hedefe tek bir pipet ucu ile yapılabilir mi, pipet kapasitesi yeterli mi?",
+    "sorgu": "maximum tip volume and transfer volume limits for distribute command",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta istenen 50 µL'lik dağıtım 8 hedefe aynı pipet ucu ile yapılabilir; pipet p300_single_gen2'in 20‑300 µL aralığı içinde olduğundan kapasite yeterlidir ve plan tüm hedeflere doğru hacmi vermektedir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # Transfer 50 µL water from reservoir A1 to plate wells B1–B8\n    dest_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for well in dest_wells:\n        pipette.transfer(\n            volume=50,\n            source=reservoir[\"A1\"],\n            dest=well,\n            new_tip=\"never\",  # reuse same tip for same liquid\n        )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL'lik aktarım 8 hedefe tek bir pipet ucu ile yapılabilir mi, pipet kapasitesi yeterli mi?",
+    "sorgu": "maximum tip volume and transfer volume limits for distribute command",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta istenen 50 µL'lik dağıtım 8 hedefe aynı pipet ucu ile yapılabilir; pipet p300_single_gen2'in 20‑300 µL aralığı içinde olduğundan kapasite yeterlidir ve plan tüm hedeflere doğru hacmi vermektedir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # Transfer 50 µL water from reservoir A1 to plate wells B1–B8\n    dest_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for well in dest_wells:\n        pipette.transfer(\n            volume=50,\n            source=reservoir[\"A1\"],\n            dest=well,\n            new_tip=\"never\",  # reuse same tip for same liquid\n        )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL'lik aktarım 8 hedefe tek bir pipet ucu ile yapılabilir mi, pipet kapasitesi yeterli mi?",
+    "sorgu": "maximum tip volume and transfer volume limits for distribute command",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta istenen 50 µL'lik dağıtım 8 hedefe aynı pipet ucu ile yapılabilir; pipet p300_single_gen2'in 20‑300 µL aralığı içinde olduğundan kapasite yeterlidir ve plan tüm hedeflere doğru hacmi vermektedir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # Transfer 50 µL water from reservoir A1 to plate wells B1–B8\n    dest_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for well in dest_wells:\n        pipette.transfer(\n            volume=50,\n            source=reservoir[\"A1\"],\n            dest=well,\n            new_tip=\"never\",  # reuse same tip for same liquid\n        )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL'lik aktarım 8 hedefe tek bir pipet ucu ile yapılabilir mi, pipet kapasitesi yeterli mi?",
+    "sorgu": "maximum tip volume and transfer volume limits for distribute command",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta istenen 50 µL'lik dağıtım 8 hedefe aynı pipet ucu ile yapılabilir; pipet p300_single_gen2'in 20‑300 µL aralığı içinde olduğundan kapasite yeterlidir ve plan tüm hedeflere doğru hacmi vermektedir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n    # Transfer 50 µL water from reservoir A1 to plate wells B1–B8\n    dest_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n\n    pipette.pick_up_tip()\n    for well in dest_wells:\n        pipette.transfer(\n            volume=50,\n            source=reservoir[\"A1\"],\n            dest=well,\n            new_tip=\"never\",  # reuse same tip for same liquid\n        )\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[order_operations.txt]",
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "50 µL'lik aktarım 8 hedefe tek bir pipet ucu ile yapılabilir mi, pipet kapasitesi yeterli mi?",
+    "sorgu": "maximum tip volume and transfer volume limits for distribute command",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "order_operations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimatta istenen 50 µL'lik dağıtım 8 hedefe aynı pipet ucu ile yapılabilir; pipet p300_single_gen2'in 20‑300 µL aralığı içinde olduğundan kapasite yeterlidir ve plan tüm hedeflere doğru hacmi vermektedir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

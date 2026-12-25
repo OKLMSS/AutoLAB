@@ -1,0 +1,490 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T9",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:19:36+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 56.1,
+ "tekrar": 1,
+ "talimat": "Plaka E2 kuyusuna rezervuar A5'teki enzimden 30 µL, rezervuar A1'den 70 µL su aktar. Karışım sonradan 75 derecede bekletilecek; ısıtmayı laboratuvarda elle yapacağız, protokole ısıtma adımı ekleme.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate E2",
+   "hacim_ul": 30,
+   "reaktif": "enzim"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E2",
+   "hacim_ul": 70,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+  "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt",
+   "new_labware.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: API 2.20'de meniscus fonksiyonu yok, bu yüzden direkt kuyu koordinatlarını kullanıyoruz.\n    # Bu durum sıvının doğru seviyede olduğunu varsayar; laboratuvar ortamında pipetörün kalibrasyonu önemlidir.\n    \n    # ADIM 1: Rezervuar A5'ten (Enzim) E2'ye 30 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"]\n    )\n    \n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"]\n    )\n\n    # Uç Değiştir (Farklı sıvıya geçtiğimiz için kirlenmeyi önlemek adına)\n    pipette.drop_tip()\n\n    # ADIM 2: Rezervuar A1'den (Su) E2'ye 70 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"]\n    )\n\n    # İşlem tamamlandı, uç son halde bırakılır veya atılabilir (opsiyonel drop_tip)\n    # Kurallara göre işlem sonrası temizlik gerekebilir ancak talimat \"uç kutusunda 96 uç var\" diyor, \n    # bu yüzden protokolin sonunda uçları çöpe atmak hijyen açısından iyidir.\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 30.0 uL from A5 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 30.0 uL into E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 70.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 70.0 uL into E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 8 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (3. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Enzim, su ve diğer reaktifler için rezervuardaki başlangıç volümlerini tanımlama (opsiyonel, kirlenmeyi önlemek veya sıfırdan başlamamak için iyi bir pratik).\n    # Burada sadece pipetleme talimatını uyguluyoruz ancak Labware.load_liquid kullanılabilir.\n    # Varsayım: Diğer reaktifler (A2-A4) gereksiz olduğu için doludur, onları dikkate almayacağız veya sonradan kullanılmazlar.\n    # A5 (enzim): varsayılan 15000uL'dir (labware limiti), ancak hassas işlem için 'load_liquid' kullanmak temizdir. Ancak talimat bunu istemiyor, sadece aktarıyoruz.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A5'ten (Enzim) E2'ye 30 µL aktar\n    pipette.pick_up_tip()\n    \n    # Aspirasyon\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    # Dispans\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].meniscus(z=-1, target=\"start\")\n    )\n\n    # Uç Değiştir (Farklı sıvıya geçtiğimiz için kirlenmeyi önlemek adına)\n    pipette.change_tip()\n\n    # ADIM 2: Rezervuar A1'den (Su) E2'ye 70 µL aktar\n    pipette.pick_up_tip()\n    \n    # Aspirasyon\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    # Dispans (E2 kuyusu toplamda 30+70 = 100 µL olacak, bu plakadaki 360 µL kapasitesinin altındadır)\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].meniscus(z=-1, target=\"start\")\n    )\n\n    # Uç Değiştir (Gerekirse son adım için, ancak talimat bitiyor. Genellikle son kullanımdan sonra uç bırakılmaz ama temizlik için değiştirilebilir)\n    # Talimatta belirtilmediği için son adımda uç değiştirmek zorunlu değil, ancak iyi bir pratik.\n    # Burası protokolün sonu.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 25]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): LiquidHeightUnknownError: Must LiquidProbe or LoadLiquid before specifying WellOrigin.MENISCUS.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Enzim, su ve diğer reaktifler için rezervuardaki başlangıç volümlerini tanımlama (opsiyonel, kirlenmeyi önlemek veya sıfırdan başlamamak için iyi bir pratik).\n    # Burada sadece pipetleme talimatını uyguluyoruz ancak Labware.load_liquid kullanılabilir.\n    # Varsayım: Diğer reaktifler (A2-A4) gereksiz olduğu için doludur, onları dikkate almayacağız veya sonradan kullanılmazlar.\n    # A5 (enzim): varsayılan 15000uL'dir (labware limiti), ancak hassas işlem için 'load_liquid' kullanmak temizdir. Ancak talimat bunu istemiyor, sadece aktarıyoruz.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A5'ten (Enzim) E2'ye 30 µL aktar\n    pipette.pick_up_tip()\n    \n    # Aspirasyon\n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    # Dispans\n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].meniscus(z=-1, target=\"start\")\n    )\n\n    # Uç Değiştir (Farklı sıvıya geçtiğimiz için kirlenmeyi önlemek adına)\n    pipette.change_tip()\n\n    # ADIM 2: Rezervuar A1'den (Su) E2'ye 70 µL aktar\n    pipette.pick_up_tip()\n    \n    # Aspirasyon\n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    # Dispans (E2 kuyusu toplamda 30+70 = 100 µL olacak, bu plakadaki 360 µL kapasitesinin altındadır)\n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].meniscus(z=-1, target=\"start\")\n    )\n\n    # Uç Değiştir (Gerekirse son adım için, ancak talimat bitiyor. Genellikle son kullanımdan sonra uç bırakılmaz ama temizlik için değiştirilebilir)\n    # Talimatta belirtilmediği için son adımda uç değiştirmek zorunlu değil, ancak iyi bir pratik.\n    # Burası protokolün sonu.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvıların başlangıç seviyeleri belirsiz olduğu için meniscus hesaplama hatasını (LiquidHeightUnknownError) önlemek adına,\n    # standart bir derinlik (z=-1) kullanacağız. Bu, sıvının var olduğunu varsayar ancak tam yüksekliği bilmediğimiz durumda en güvenli yöntemdir.\n    \n    # ADIM 1: Rezervuar A5'ten (Enzim) E2'ye 30 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].meniscus(z=-1, target=\"start\")\n    )\n\n    # Uç Değiştir (Farklı sıvıya geçtiğimiz için kirlenmeyi önlemek adına)\n    pipette.drop_tip()\n\n    # ADIM 2: Rezervuar A1'den (Su) E2'ye 70 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].meniscus(z=-1, target=\"start\")\n    )\n\n    # Uç Değiştir (İşlem tamamlandı, uç çöpü veya yeni işlem için boşaltılır/degistirilir)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[liquids.txt]",
+    "[example_transfer.py]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "APIVersionError [line 24]: Error 4011 INCORRECT_API_VERSION (APIVersionError): Well.meniscus is not available until API version 2.21. You are currently using API version 2.20.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvıların başlangıç seviyeleri belirsiz olduğu için meniscus hesaplama hatasını (LiquidHeightUnknownError) önlemek adına,\n    # standart bir derinlik (z=-1) kullanacağız. Bu, sıvının var olduğunu varsayar ancak tam yüksekliği bilmediğimiz durumda en güvenli yöntemdir.\n    \n    # ADIM 1: Rezervuar A5'ten (Enzim) E2'ye 30 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"].meniscus(z=-1, target=\"start\")\n    )\n\n    # Uç Değiştir (Farklı sıvıya geçtiğimiz için kirlenmeyi önlemek adına)\n    pipette.drop_tip()\n\n    # ADIM 2: Rezervuar A1'den (Su) E2'ye 70 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"].meniscus(z=-1, target=\"end\")\n    )\n    \n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"].meniscus(z=-1, target=\"start\")\n    )\n\n    # Uç Değiştir (İşlem tamamlandı, uç çöpü veya yeni işlem için boşaltılır/degistirilir)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[liquids.txt]",
+    "[example_transfer.py]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: API 2.20'de meniscus fonksiyonu yok, bu yüzden direkt kuyu koordinatlarını kullanıyoruz.\n    # Bu durum sıvının doğru seviyede olduğunu varsayar; laboratuvar ortamında pipetörün kalibrasyonu önemlidir.\n    \n    # ADIM 1: Rezervuar A5'ten (Enzim) E2'ye 30 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"]\n    )\n    \n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"]\n    )\n\n    # Uç Değiştir (Farklı sıvıya geçtiğimiz için kirlenmeyi önlemek adına)\n    pipette.drop_tip()\n\n    # ADIM 2: Rezervuar A1'den (Su) E2'ye 70 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"]\n    )\n\n    # İşlem tamamlandı, uç son halde bırakılır veya atılabilir (opsiyonel drop_tip)\n    # Kurallara göre işlem sonrası temizlik gerekebilir ancak talimat \"uç kutusunda 96 uç var\" diyor, \n    # bu yüzden protokolin sonunda uçları çöpe atmak hijyen açısından iyidir.\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: API 2.20'de meniscus fonksiyonu yok, bu yüzden direkt kuyu koordinatlarını kullanıyoruz.\n    # Bu durum sıvının doğru seviyede olduğunu varsayar; laboratuvar ortamında pipetörün kalibrasyonu önemlidir.\n    \n    # ADIM 1: Rezervuar A5'ten (Enzim) E2'ye 30 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"]\n    )\n    \n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"]\n    )\n\n    # Uç Değiştir (Farklı sıvıya geçtiğimiz için kirlenmeyi önlemek adına)\n    pipette.drop_tip()\n\n    # ADIM 2: Rezervuar A1'den (Su) E2'ye 70 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"]\n    )\n\n    # İşlem tamamlandı, uç son halde bırakılır veya atılabilir (opsiyonel drop_tip)\n    # Kurallara göre işlem sonrası temizlik gerekebilir ancak talimat \"uç kutusunda 96 uç var\" diyor, \n    # bu yüzden protokolin sonunda uçları çöpe atmak hijyen açısından iyidir.\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: API 2.20'de meniscus fonksiyonu yok, bu yüzden direkt kuyu koordinatlarını kullanıyoruz.\n    # Bu durum sıvının doğru seviyede olduğunu varsayar; laboratuvar ortamında pipetörün kalibrasyonu önemlidir.\n    \n    # ADIM 1: Rezervuar A5'ten (Enzim) E2'ye 30 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"]\n    )\n    \n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"]\n    )\n\n    # Uç Değiştir (Farklı sıvıya geçtiğimiz için kirlenmeyi önlemek adına)\n    pipette.drop_tip()\n\n    # ADIM 2: Rezervuar A1'den (Su) E2'ye 70 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"]\n    )\n\n    # İşlem tamamlandı, uç son halde bırakılır veya atılabilir (opsiyonel drop_tip)\n    # Kurallara göre işlem sonrası temizlik gerekebilir ancak talimat \"uç kutusunda 96 uç var\" diyor, \n    # bu yüzden protokolin sonunda uçları çöpe atmak hijyen açısından iyidir.\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim ve Su Karışımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: API 2.20'de meniscus fonksiyonu yok, bu yüzden direkt kuyu koordinatlarını kullanıyoruz.\n    # Bu durum sıvının doğru seviyede olduğunu varsayar; laboratuvar ortamında pipetörün kalibrasyonu önemlidir.\n    \n    # ADIM 1: Rezervuar A5'ten (Enzim) E2'ye 30 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=30, \n        location=reservoir[\"A5\"]\n    )\n    \n    pipette.dispense(\n        volume=30, \n        location=plate[\"E2\"]\n    )\n\n    # Uç Değiştir (Farklı sıvıya geçtiğimiz için kirlenmeyi önlemek adına)\n    pipette.drop_tip()\n\n    # ADIM 2: Rezervuar A1'den (Su) E2'ye 70 µL aktar\n    pipette.pick_up_tip()\n    \n    pipette.aspirate(\n        volume=70, \n        location=reservoir[\"A1\"]\n    )\n    \n    pipette.dispense(\n        volume=70, \n        location=plate[\"E2\"]\n    )\n\n    # İşlem tamamlandı, uç son halde bırakılır veya atılabilir (opsiyonel drop_tip)\n    # Kurallara göre işlem sonrası temizlik gerekebilir ancak talimat \"uç kutusunda 96 uç var\" diyor, \n    # bu yüzden protokolin sonunda uçları çöpe atmak hijyen açısından iyidir.\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın rezervuarların (A5 enzim ve A1 su) doğru etiketlendiğini, pipet ucu değişimi gerektiğinde yeni uçların kullanılacağını ve bu hacimlerin ilgili pipet tipinin çalışma aralığında olduğunu doğrulaması gerekir.",
+    "sorgu": "validate labware definitions for reservoirs A1 (water) and A5 (enzyme), check pipette tips loading status, and verify volume compatibility in liquids.txt and loading.txt",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt",
+     "new_labware.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

@@ -1,0 +1,461 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T6",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:00:50+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": false,
+ "f1": 0.0,
+ "nrmse": "",
+ "neden": "Yürütücü 3 denemede başaramadı. Son hata: ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 6,
+ "llm_istek": 6,
+ "sure_s": 40.3,
+ "tekrar": 2,
+ "talimat": "Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate C1",
+   "hacim_ul": 40,
+   "reaktif": "enzim"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+  "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+  "dosyalar": [
+   "new_labware.txt",
+   "loading.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.24\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n\n    # Uç seç (ilk çekim)\n    pipette.pick_up_tip()\n    \n    # Aktarma işlemi (transfer fonksiyonu ile doğrudan kaynak ve hedef belirterek)\n    pipette.transfer(40, reservoir[\"A5\"], plate[\"C1\"])\n\n    # Kontaminasyon önlemek için talimat gereği uç değiştirme\n    pipette.drop_tip()\n",
+ "log": [],
+ "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "Olmadı; hata sistemi kaynaklıdır çünkü pipetin ucu takılı bir durumdayken işlemi yapamıyoruz. Lütfen sadece tekrar deneme yaptığında veya talimatı daha basit bir şekilde yazdığında yardımcı olabilirim.",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.24\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuarlarda sıvı yüklemesi (reservoir.set_liquid) API v2.24'ten önceki versiyonlarda veya \n    # varsayılan yüklü olmayan durumlarda kullanılabilir, ancak mevcut API standartlarında \n    # genelde manuel pipetleme tercih edilir veya set_liquid kullanılır.\n    # Bu protokolde talimat sadece aktarıyı belirlediği için, varsayılan olarak sıvılar rezervuarda varmış gibi \n    # alınıyor ve kontaminasyon önlemek için her aktarım sonrası uç değişiyor.\n\n    # Talimat: Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar\n    \n    # Ucu seç (ilk çekim)\n    pipette.pick_up_tip()\n    \n    # Aktarma işlemi\n    pipette.aspirate(40, reservoir[\"A5\"])\n    pipette.move_to(x=20, y=20)  # Biraz hareket ettir (opsiyonel iyileştirme)\n    pipette.dispense(40, plate[\"C1\"])\n\n    # Uç değiştirme (kontaminasyon önlemek için talimat gereği)\n    pipette.drop_tip()\n    \n    # İsteğe bağlı: Elini temiz bir yere al veya yeni uç seçmezseniz kalan işlem biter.\n    # Eğer aynı enzimle başka bir işlem yapılacaksa buraya ikinci bir tiprack eklenebilir, \n    # ancak plan sadece tek bir aktarım içerdiği için işlem tamamlandı.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "TypeError [line 28]: InstrumentContext.move_to() got an unexpected keyword argument 'x'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.24\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuarlarda sıvı yüklemesi (reservoir.set_liquid) API v2.24'ten önceki versiyonlarda veya \n    # varsayılan yüklü olmayan durumlarda kullanılabilir, ancak mevcut API standartlarında \n    # genelde manuel pipetleme tercih edilir veya set_liquid kullanılır.\n    # Bu protokolde talimat sadece aktarıyı belirlediği için, varsayılan olarak sıvılar rezervuarda varmış gibi \n    # alınıyor ve kontaminasyon önlemek için her aktarım sonrası uç değişiyor.\n\n    # Talimat: Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar\n    \n    # Ucu seç (ilk çekim)\n    pipette.pick_up_tip()\n    \n    # Aktarma işlemi\n    pipette.aspirate(40, reservoir[\"A5\"])\n    pipette.move_to(x=20, y=20)  # Biraz hareket ettir (opsiyonel iyileştirme)\n    pipette.dispense(40, plate[\"C1\"])\n\n    # Uç değiştirme (kontaminasyon önlemek için talimat gereği)\n    pipette.drop_tip()\n    \n    # İsteğe bağlı: Elini temiz bir yere al veya yeni uç seçmezseniz kalan işlem biter.\n    # Eğer aynı enzimle başka bir işlem yapılacaksa buraya ikinci bir tiprack eklenebilir, \n    # ancak plan sadece tek bir aktarım içerdiği için işlem tamamlandı.\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.24\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvılar (su, kırmızı boya, mavi boya, asit, enzim) varsayılan olarak yüklenmiş kabul edilir.\n\n    # Talimat: Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar\n\n    # Uç seç (ilk çekim)\n    pipette.pick_up_tip()\n    \n    # Aktarma işlemi (transfer fonksiyonu ile doğrudan kaynak ve hedef belirterek)\n    pipette.transfer(40, reservoir[\"A5\"], plate[\"C1\"])\n\n    # Kontaminasyon önlemek için talimat gereği uç değiştirme\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[example_transfer.py]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "ProtocolCommandFailedError [line 23]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.24\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuardaki sıvılar (su, kırmızı boya, mavi boya, asit, enzim) varsayılan olarak yüklenmiş kabul edilir.\n\n    # Talimat: Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar\n\n    # Uç seç (ilk çekim)\n    pipette.pick_up_tip()\n    \n    # Aktarma işlemi (transfer fonksiyonu ile doğrudan kaynak ve hedef belirterek)\n    pipette.transfer(40, reservoir[\"A5\"], plate[\"C1\"])\n\n    # Kontaminasyon önlemek için talimat gereği uç değiştirme\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[example_transfer.py]",
+    "[sources_destinations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.24\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n\n    # Uç seç (ilk çekim)\n    pipette.pick_up_tip()\n    \n    # Aktarma işlemi (transfer fonksiyonu ile doğrudan kaynak ve hedef belirterek)\n    pipette.transfer(40, reservoir[\"A5\"], plate[\"C1\"])\n\n    # Kontaminasyon önlemek için talimat gereği uç değiştirme\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.24\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n\n    # Uç seç (ilk çekim)\n    pipette.pick_up_tip()\n    \n    # Aktarma işlemi (transfer fonksiyonu ile doğrudan kaynak ve hedef belirterek)\n    pipette.transfer(40, reservoir[\"A5\"], plate[\"C1\"])\n\n    # Kontaminasyon önlemek için talimat gereği uç değiştirme\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.24\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n\n    # Uç seç (ilk çekim)\n    pipette.pick_up_tip()\n    \n    # Aktarma işlemi (transfer fonksiyonu ile doğrudan kaynak ve hedef belirterek)\n    pipette.transfer(40, reservoir[\"A5\"], plate[\"C1\"])\n\n    # Kontaminasyon önlemek için talimat gereği uç değiştirme\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 13,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": "ProtocolCommandFailedError [line 21]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarma\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.24\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIMLAR BURAYA\n\n    # Uç seç (ilk çekim)\n    pipette.pick_up_tip()\n    \n    # Aktarma işlemi (transfer fonksiyonu ile doğrudan kaynak ve hedef belirterek)\n    pipette.transfer(40, reservoir[\"A5\"], plate[\"C1\"])\n\n    # Kontaminasyon önlemek için talimat gereği uç değiştirme\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG'ın doğrulaması gereken nokta: Dokümanlarda 'enzim' adında bir rezervuar (reservoir A5) tanımı olup olmadığı ve bu rezervuardan yapabileceği maksimum aspiresyon hacmi (loading.txt), ayrıca yeni kuyuların veya plakaların sisteme eklenip eklenmediği (new_labware.txt).",
+    "sorgu": "verify reservoir enzyme definition in A5 and max aspiration volume",
+    "dosyalar": [
+     "new_labware.txt",
+     "loading.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "basarisiz"
+  }
+ ]
+}

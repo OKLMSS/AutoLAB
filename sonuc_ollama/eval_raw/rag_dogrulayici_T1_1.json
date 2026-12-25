@@ -1,0 +1,486 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T1",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T22:42:21+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 2,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 5,
+ "llm_istek": 5,
+ "sure_s": 61.3,
+ "tekrar": 1,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+  "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+  "varsayimlar": [
+   "reaktif: reservoir A1 içerikleri 'su' olarak belirlendi (talimat açıkça 'reaktif' belirtmediği için varsayılan su kullanıldı)",
+   "kaynak: reservoir A1 (talimatta 'A1'den' yazıyor)",
+   "hedef: plate B1-B8 (talimatta 'B1-B8'e' yazıyor)"
+  ],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Uç kutusundan ilk ucu seç ve tak\n    pipette.pick_up_tip()\n\n    # Aktarma döngüsü: A1'den B1-B8'e (toplam 8 kuyu) 50 µL'lik transferler\n    hedef_kuyular = [plate[\"B\" + str(i)] for i in range(1, 9)]\n\n    for hedef in hedef_kuyular:\n        # Aspirasyon aşaması\n        pipette.aspirate(50, reservoir[\"A1\"])\n        \n        # Dispense aşaması\n        pipette.dispense(50, hedef)\n\n        # Her transfer sonrası uç değiştirme işlemi (kontaminasyon önlemek için)\n        # Varsayım: \"reset()\" metodu yerine açıkça drop_tip ve pick_up_tip kullanıyoruz.\n        pipette.drop_tip()\n        pipette.pick_up_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from C1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from D1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from E1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from F1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from G1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from H1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from A2 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 33 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (3. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- reaktif: reservoir A1 içerikleri 'su' olarak belirlendi (talimat açıkça 'reaktif' belirtmediği için varsayılan su kullanıldı)\n- kaynak: reservoir A1 (talimatta 'A1'den' yazıyor)\n- hedef: plate B1-B8 (talimatta 'B1-B8'e' yazıyor)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'deki sıvı hacmini başlangıçta 500 µL (8 adet 50µL dağıtımdan sonra yeterli kalması için) olarak ayarladım.\n    # Eğer rezervuarda tam dolu ise bu işlemi yapmaya gerek yoktur, ancak güvenli çalışma için set ediyoruz.\n    reservoir.set_liquid(\"A1\", volume=500)\n\n    # Aktarma döngüsü: A1'den B1-B8'e (toplam 8 kuyu) 50 µL'lik transferler\n    hedef_kuyular = [plate[\"B\" + str(i)] for i in range(1, 9)]\n\n    for hedef in hedef_kuyular:\n        # Aspirasyon aşaması\n        pipette.aspirate(50, reservoir[\"A1\"])\n        \n        # Dispense aşaması (Menisküse hizalı çalışması için opsiyonel target kullanımı eklenebilir ama standart dispense yeterli)\n        pipette.dispense(50, hedef)\n\n        # Her transfer sonrası uç temizliği ve değiştirme işlemi (kontaminasyon önlemek için)\n        pipette.reset()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "AttributeError [line 17]: 'Labware' object has no attribute 'set_liquid'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'deki sıvı hacmini başlangıçta 500 µL (8 adet 50µL dağıtımdan sonra yeterli kalması için) olarak ayarladım.\n    # Eğer rezervuarda tam dolu ise bu işlemi yapmaya gerek yoktur, ancak güvenli çalışma için set ediyoruz.\n    reservoir.set_liquid(\"A1\", volume=500)\n\n    # Aktarma döngüsü: A1'den B1-B8'e (toplam 8 kuyu) 50 µL'lik transferler\n    hedef_kuyular = [plate[\"B\" + str(i)] for i in range(1, 9)]\n\n    for hedef in hedef_kuyular:\n        # Aspirasyon aşaması\n        pipette.aspirate(50, reservoir[\"A1\"])\n        \n        # Dispense aşaması (Menisküse hizalı çalışması için opsiyonel target kullanımı eklenebilir ama standart dispense yeterli)\n        pipette.dispense(50, hedef)\n\n        # Her transfer sonrası uç temizliği ve değiştirme işlemi (kontaminasyon önlemek için)\n        pipette.reset()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'de 8 x 50 µL (400 µL) dağıtımdan sonra hala yeterli sıvı kalsın diye\n    # başlangıçta 500 µL belirledim. Eğer rezervuarda zaten bu kadar doluyse set_liquid gerektirmez\n    # ancak OpenTrons API'de set_liquid yoktur (eski sürüm veya hata), bu yüzden manuel olarak\n    # dispensing yapmadan önce sıvının var olduğunu varsayıyoruz ve kod sadece aktarım yapacak.\n    # Eğer laboratuvarcu rezervuarda tam dolu değilse, fiziksel olarak doldurmalı ya da\n    # protocol API'sinin liquid load özelliğini (eğer mevcut sürümde ise) kullanmalıydı.\n    # Mevcut API seviyesinde set_liquid yok olduğundan, sıfırdan başlıyoruz.\n\n    # Aktarma döngüsü: A1'den B1-B8'e (toplam 8 kuyu) 50 µL'lik transferler\n    hedef_kuyular = [plate[\"B\" + str(i)] for i in range(1, 9)]\n\n    for hedef in hedef_kuyular:\n        # Aspirasyon aşaması\n        pipette.aspirate(50, reservoir[\"A1\"])\n        \n        # Dispense aşaması\n        pipette.dispense(50, hedef)\n\n        # Her transfer sonrası uç temizliği ve değiştirme işlemi (kontaminasyon önlemek için)\n        pipette.reset()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[new_labware.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": "ProtocolCommandFailedError [line 28]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'de 8 x 50 µL (400 µL) dağıtımdan sonra hala yeterli sıvı kalsın diye\n    # başlangıçta 500 µL belirledim. Eğer rezervuarda zaten bu kadar doluyse set_liquid gerektirmez\n    # ancak OpenTrons API'de set_liquid yoktur (eski sürüm veya hata), bu yüzden manuel olarak\n    # dispensing yapmadan önce sıvının var olduğunu varsayıyoruz ve kod sadece aktarım yapacak.\n    # Eğer laboratuvarcu rezervuarda tam dolu değilse, fiziksel olarak doldurmalı ya da\n    # protocol API'sinin liquid load özelliğini (eğer mevcut sürümde ise) kullanmalıydı.\n    # Mevcut API seviyesinde set_liquid yok olduğundan, sıfırdan başlıyoruz.\n\n    # Aktarma döngüsü: A1'den B1-B8'e (toplam 8 kuyu) 50 µL'lik transferler\n    hedef_kuyular = [plate[\"B\" + str(i)] for i in range(1, 9)]\n\n    for hedef in hedef_kuyular:\n        # Aspirasyon aşaması\n        pipette.aspirate(50, reservoir[\"A1\"])\n        \n        # Dispense aşaması\n        pipette.dispense(50, hedef)\n\n        # Her transfer sonrası uç temizliği ve değiştirme işlemi (kontaminasyon önlemek için)\n        pipette.reset()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[new_labware.txt]",
+    "[sources_destinations.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "coder",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Uç kutusundan ilk ucu seç ve tak\n    pipette.pick_up_tip()\n\n    # Aktarma döngüsü: A1'den B1-B8'e (toplam 8 kuyu) 50 µL'lik transferler\n    hedef_kuyular = [plate[\"B\" + str(i)] for i in range(1, 9)]\n\n    for hedef in hedef_kuyular:\n        # Aspirasyon aşaması\n        pipette.aspirate(50, reservoir[\"A1\"])\n        \n        # Dispense aşaması\n        pipette.dispense(50, hedef)\n\n        # Her transfer sonrası uç değiştirme işlemi (kontaminasyon önlemek için)\n        # Varsayım: \"reset()\" metodu yerine açıkça drop_tip ve pick_up_tip kullanıyoruz.\n        pipette.drop_tip()\n        pipette.pick_up_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[pipette_tips.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "supervisor",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Uç kutusundan ilk ucu seç ve tak\n    pipette.pick_up_tip()\n\n    # Aktarma döngüsü: A1'den B1-B8'e (toplam 8 kuyu) 50 µL'lik transferler\n    hedef_kuyular = [plate[\"B\" + str(i)] for i in range(1, 9)]\n\n    for hedef in hedef_kuyular:\n        # Aspirasyon aşaması\n        pipette.aspirate(50, reservoir[\"A1\"])\n        \n        # Dispense aşaması\n        pipette.dispense(50, hedef)\n\n        # Her transfer sonrası uç değiştirme işlemi (kontaminasyon önlemek için)\n        # Varsayım: \"reset()\" metodu yerine açıkça drop_tip ve pick_up_tip kullanıyoruz.\n        pipette.drop_tip()\n        pipette.pick_up_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[pipette_tips.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "reporter",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Uç kutusundan ilk ucu seç ve tak\n    pipette.pick_up_tip()\n\n    # Aktarma döngüsü: A1'den B1-B8'e (toplam 8 kuyu) 50 µL'lik transferler\n    hedef_kuyular = [plate[\"B\" + str(i)] for i in range(1, 9)]\n\n    for hedef in hedef_kuyular:\n        # Aspirasyon aşaması\n        pipette.aspirate(50, reservoir[\"A1\"])\n        \n        # Dispense aşaması\n        pipette.dispense(50, hedef)\n\n        # Her transfer sonrası uç değiştirme işlemi (kontaminasyon önlemek için)\n        # Varsayım: \"reset()\" metodu yerine açıkça drop_tip ve pick_up_tip kullanıyoruz.\n        pipette.drop_tip()\n        pipette.pick_up_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[pipette_tips.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 12,
+   "dugum": "end",
+   "deneme": 3,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"A1'den B1-B8'e Su Dağıtımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # Uç kutusundan ilk ucu seç ve tak\n    pipette.pick_up_tip()\n\n    # Aktarma döngüsü: A1'den B1-B8'e (toplam 8 kuyu) 50 µL'lik transferler\n    hedef_kuyular = [plate[\"B\" + str(i)] for i in range(1, 9)]\n\n    for hedef in hedef_kuyular:\n        # Aspirasyon aşaması\n        pipette.aspirate(50, reservoir[\"A1\"])\n        \n        # Dispense aşaması\n        pipette.dispense(50, hedef)\n\n        # Her transfer sonrası uç değiştirme işlemi (kontaminasyon önlemek için)\n        # Varsayım: \"reset()\" metodu yerine açıkça drop_tip ve pick_up_tip kullanıyoruz.\n        pipette.drop_tip()\n        pipette.pick_up_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[pipette_tips.txt]",
+    "[sources_destinations.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Pipet yükleme (loading.txt) ve sıvı komutları (liquids.txt) dosyalarında 'reservoir A1' adı geçer mi? Ayrıca bu hacim (50 µL) için uygun pipet boyutu (örneğin P20 vs P300) belirlendiği sürece tek bir tipik transfer işlemi mi yapılabileceğini kontrol et.",
+    "sorgu": "verify liquid definitions for reservoir A1 and confirm single-dispense capability for 50 uL",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Talimat: 'A1'den B1–B8'e 50 µL dağıt'. Plan bu hedefi tam karşılıyor. p300 pipet 50 µL'yi tek adımda taşır (20-300 aralığı). Reservoir A1 dolu (su) ve hedef kuyular boş. Her kuyuda 50 µL topumu 360 µL'den az.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

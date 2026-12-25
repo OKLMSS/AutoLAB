@@ -1,0 +1,392 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T6",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-23T23:10:56+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 3,
+ "sure_s": 25.5,
+ "tekrar": 1,
+ "talimat": "Rezervuar A5'teki enzimden plaka C1 kuyusuna 40 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate C1",
+   "hacim_ul": 40,
+   "reaktif": "enzim"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+  "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı: Reservoir A5 -> Plate C1\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI 1: Rezervuar A5'ten Plaka C1'e enzim aktarma\n    \n    pipette.pick_up_tip()\n    \n    # Aspirasyon (meniscus_offset argümanı API 2.23+ ile eklendi, mevcut kod hatası bunun için)\n    pipette.aspirate(\n        volume=40, \n        location=reservoir[\"A5\"]\n    )\n    \n    dispense_location = plate[\"C1\"]\n    pipette.dispense(40, dispense_location)\n    \n    # Uç değişimi (Kirlenme önlemek için gerekli, son işlem sonrası standart prosedürdür.)\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 40.0 uL from A5 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 40.0 uL into C1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 4 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı: Reservoir A5 -> Plate C1\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Reaktifleri rezervuarda tanımla (VARSAYIM: Başlangıç hacimleri yüklemelerden önce belirtilmemiş, \n    # ancak kirlenme önlemek için her aktarma işlemi sonrası uç değişimi yapılacak olduğu için \n    # başlangıç volümü ayarı kritik değil. Ancak temizlik prosedürü kodun içinde mevcut.)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Reaktifler rezervuarda var sayılıyor, Load_liquid kullanılmadı çünkü \n    # talimat spesifik olarak A5'ten 40uL alma diyor ve başka bir işlem yok.\n    \n    # PLAN ADIMI 1: Rezervuar A5'ten Plate C1'e enzim aktarma\n    \n    pipette.pick_up_tip()\n    \n    # Aspirasyon\n    pipette.aspirate(\n        volume=40, \n        location=reservoir[\"A5\"],\n        meniscus_offset=0.3  # VARSAYIM: Meniskusun altına girmek için standart bir offset eklendi (API v2.23+)\n    )\n    \n    dispense_location = plate[\"C1\"]\n    pipette.dispense(40, dispense_location)\n    \n    # Uç değişimi (Kirlenme önlemek için gerekli, talimatta belirtilen tek işlem olduğu ve \n    # rezervuardaki sıvıyı tam tahliye etmek için uç değişimi standart prosedürdür.)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "TypeError [line 28]: InstrumentContext.aspirate() got an unexpected keyword argument 'meniscus_offset'",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı: Reservoir A5 -> Plate C1\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Reaktifleri rezervuarda tanımla (VARSAYIM: Başlangıç hacimleri yüklemelerden önce belirtilmemiş, \n    # ancak kirlenme önlemek için her aktarma işlemi sonrası uç değişimi yapılacak olduğu için \n    # başlangıç volümü ayarı kritik değil. Ancak temizlik prosedürü kodun içinde mevcut.)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Reaktifler rezervuarda var sayılıyor, Load_liquid kullanılmadı çünkü \n    # talimat spesifik olarak A5'ten 40uL alma diyor ve başka bir işlem yok.\n    \n    # PLAN ADIMI 1: Rezervuar A5'ten Plate C1'e enzim aktarma\n    \n    pipette.pick_up_tip()\n    \n    # Aspirasyon\n    pipette.aspirate(\n        volume=40, \n        location=reservoir[\"A5\"],\n        meniscus_offset=0.3  # VARSAYIM: Meniskusun altına girmek için standart bir offset eklendi (API v2.23+)\n    )\n    \n    dispense_location = plate[\"C1\"]\n    pipette.dispense(40, dispense_location)\n    \n    # Uç değişimi (Kirlenme önlemek için gerekli, talimatta belirtilen tek işlem olduğu ve \n    # rezervuardaki sıvıyı tam tahliye etmek için uç değişimi standart prosedürdür.)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı: Reservoir A5 -> Plate C1\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI 1: Rezervuar A5'ten Plaka C1'e enzim aktarma\n    \n    pipette.pick_up_tip()\n    \n    # Aspirasyon (meniscus_offset argümanı API 2.23+ ile eklendi, mevcut kod hatası bunun için)\n    pipette.aspirate(\n        volume=40, \n        location=reservoir[\"A5\"]\n    )\n    \n    dispense_location = plate[\"C1\"]\n    pipette.dispense(40, dispense_location)\n    \n    # Uç değişimi (Kirlenme önlemek için gerekli, son işlem sonrası standart prosedürdür.)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı: Reservoir A5 -> Plate C1\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI 1: Rezervuar A5'ten Plaka C1'e enzim aktarma\n    \n    pipette.pick_up_tip()\n    \n    # Aspirasyon (meniscus_offset argümanı API 2.23+ ile eklendi, mevcut kod hatası bunun için)\n    pipette.aspirate(\n        volume=40, \n        location=reservoir[\"A5\"]\n    )\n    \n    dispense_location = plate[\"C1\"]\n    pipette.dispense(40, dispense_location)\n    \n    # Uç değişimi (Kirlenme önlemek için gerekli, son işlem sonrası standart prosedürdür.)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı: Reservoir A5 -> Plate C1\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI 1: Rezervuar A5'ten Plaka C1'e enzim aktarma\n    \n    pipette.pick_up_tip()\n    \n    # Aspirasyon (meniscus_offset argümanı API 2.23+ ile eklendi, mevcut kod hatası bunun için)\n    pipette.aspirate(\n        volume=40, \n        location=reservoir[\"A5\"]\n    )\n    \n    dispense_location = plate[\"C1\"]\n    pipette.dispense(40, dispense_location)\n    \n    # Uç değişimi (Kirlenme önlemek için gerekli, son işlem sonrası standart prosedürdür.)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 11,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Enzim Aktarımı: Reservoir A5 -> Plate C1\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # PLAN ADIMI 1: Rezervuar A5'ten Plaka C1'e enzim aktarma\n    \n    pipette.pick_up_tip()\n    \n    # Aspirasyon (meniscus_offset argümanı API 2.23+ ile eklendi, mevcut kod hatası bunun için)\n    pipette.aspirate(\n        volume=40, \n        location=reservoir[\"A5\"]\n    )\n    \n    dispense_location = plate[\"C1\"]\n    pipette.dispense(40, dispense_location)\n    \n    # Uç değişimi (Kirlenme önlemek için gerekli, son işlem sonrası standart prosedürdür.)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[sources_destinations.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim rezervuarından (A5) 40 µL aktarım yapabilmek için hangi pipet boyutu kullanılır ve 'liquid' listesinde bu işlem için hangisi tanımlıdır?",
+    "sorgu": "\"enzim\" reservoir liquid definition, A1-A6 volume limits",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

@@ -1,0 +1,296 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T12",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T23:13:59+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 0.5,
+ "nrmse": 0.354,
+ "neden": "plate G1: beklenen A1:150, bulunan A1:100",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 3,
+ "sure_s": 34.6,
+ "tekrar": 3,
+ "talimat": "Rezervuar A1'den plaka G1 kuyusuna su koy, sonra plaka G1'den plaka G2 kuyusuna 50 µL aktar. İşin sonunda G1'de 150 µL, G2'de 50 µL su kalsın.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G1",
+   "hacim_ul": 150,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "plate G1",
+   "hedef": "plate G2",
+   "hacim_ul": 50,
+   "reaktif": "G1"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "RAG, plaka G1 kuyusunun 360 µL sınırını aşmadan 150 µL su alıp aktarabileceğini ve ardından kalan 150 µL'yi de transfer edebildiğini doğrulamalı mı? Ayrıca bu hacim (150 µL) kullanılan pipet tipinin (P200/P300 gibi) kapasitesine uygun mu?",
+  "sorgu": "plate well capacity check volume 150 uL aspirate dispense transfer liquid water",
+  "dosyalar": [
+   "liquids.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "RAG raporu okunamadı (JSON okunamadı: Invalid control character at: line 25 column 182 (char 1158))",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Transferi ve Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuar gözlerine sıvı yüklemesi talimatın dışında olduğu için yapılmayacak.\n    # Sadece su transferi yapılacak ve bu işlem rezervuardan plakaya yapılacaktır.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den (su) plaka G1 kuyusuna 150 µL aktar\n    pipette.pick_up_tip()\n    \n    # Rezervuardan asiret et\n    reservoir_A1_bottom = reservoir[\"A1\"].bottom(z=2) # VARSAYIM: Rezervuar altı noktası için z=2 ayarlandı.\n    pipette.aspirate(150, reservoir_A1_bottom)\n    \n    # Plaka G1'ye dök\n    plate_G1_top = plate[\"G1\"].top(z=-2) # VARSAYIM: Plaka üstü noktası için z=-2 ayarlandı.\n    pipette.dispense(150, plate_G1_top)\n    \n    # Uç değiştir (kirlenme önlemek için iyi bir uygulamadır, özellikle rezervuardan asiret edildikten sonra)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    \n    # VARSAYIM: Aktarmadan önce uç kuru olmasını sağlamak için G1'nin biraz yukarısından aşağısına gidip gel.\n    # Bu, pipetin kenarlardan kaçan sıvıyı (menisküsten) temizlemek içindir.\n    plate_G2_bottom = plate[\"G2\"].bottom(z=0) \n    pipette.dispense(50, plate_G2_bottom)\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 150.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 150.0 uL into G1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 50.0 uL from G1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into G2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 7 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG, plaka G1 kuyusunun 360 µL sınırını aşmadan 150 µL su alıp aktarabileceğini ve ardından kalan 150 µL'yi de transfer edebildiğini doğrulamalı mı? Ayrıca bu hacim (150 µL) kullanılan pipet tipinin (P200/P300 gibi) kapasitesine uygun mu?",
+    "sorgu": "plate well capacity check volume 150 uL aspirate dispense transfer liquid water",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "RAG, plaka G1 kuyusunun 360 µL sınırını aşmadan 150 µL su alıp aktarabileceğini ve ardından kalan 150 µL'yi de transfer edebildiğini doğrulamalı mı? Ayrıca bu hacim (150 µL) kullanılan pipet tipinin (P200/P300 gibi) kapasitesine uygun mu?",
+    "sorgu": "plate well capacity check volume 150 uL aspirate dispense transfer liquid water",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, plaka G1 kuyusunun 360 µL sınırını aşmadan 150 µL su alıp aktarabileceğini ve ardından kalan 150 µL'yi de transfer edebildiğini doğrulamalı mı? Ayrıca bu hacim (150 µL) kullanılan pipet tipinin (P200/P300 gibi) kapasitesine uygun mu?",
+    "sorgu": "plate well capacity check volume 150 uL aspirate dispense transfer liquid water",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Invalid control character at: line 25 column 182 (char 1158))",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, plaka G1 kuyusunun 360 µL sınırını aşmadan 150 µL su alıp aktarabileceğini ve ardından kalan 150 µL'yi de transfer edebildiğini doğrulamalı mı? Ayrıca bu hacim (150 µL) kullanılan pipet tipinin (P200/P300 gibi) kapasitesine uygun mu?",
+    "sorgu": "plate well capacity check volume 150 uL aspirate dispense transfer liquid water",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Invalid control character at: line 25 column 182 (char 1158))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Transferi ve Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuar gözlerine sıvı yüklemesi talimatın dışında olduğu için yapılmayacak.\n    # Sadece su transferi yapılacak ve bu işlem rezervuardan plakaya yapılacaktır.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den (su) plaka G1 kuyusuna 150 µL aktar\n    pipette.pick_up_tip()\n    \n    # Rezervuardan asiret et\n    reservoir_A1_bottom = reservoir[\"A1\"].bottom(z=2) # VARSAYIM: Rezervuar altı noktası için z=2 ayarlandı.\n    pipette.aspirate(150, reservoir_A1_bottom)\n    \n    # Plaka G1'ye dök\n    plate_G1_top = plate[\"G1\"].top(z=-2) # VARSAYIM: Plaka üstü noktası için z=-2 ayarlandı.\n    pipette.dispense(150, plate_G1_top)\n    \n    # Uç değiştir (kirlenme önlemek için iyi bir uygulamadır, özellikle rezervuardan asiret edildikten sonra)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    \n    # VARSAYIM: Aktarmadan önce uç kuru olmasını sağlamak için G1'nin biraz yukarısından aşağısına gidip gel.\n    # Bu, pipetin kenarlardan kaçan sıvıyı (menisküsten) temizlemek içindir.\n    plate_G2_bottom = plate[\"G2\"].bottom(z=0) \n    pipette.dispense(50, plate_G2_bottom)\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, plaka G1 kuyusunun 360 µL sınırını aşmadan 150 µL su alıp aktarabileceğini ve ardından kalan 150 µL'yi de transfer edebildiğini doğrulamalı mı? Ayrıca bu hacim (150 µL) kullanılan pipet tipinin (P200/P300 gibi) kapasitesine uygun mu?",
+    "sorgu": "plate well capacity check volume 150 uL aspirate dispense transfer liquid water",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Invalid control character at: line 25 column 182 (char 1158))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Transferi ve Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuar gözlerine sıvı yüklemesi talimatın dışında olduğu için yapılmayacak.\n    # Sadece su transferi yapılacak ve bu işlem rezervuardan plakaya yapılacaktır.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den (su) plaka G1 kuyusuna 150 µL aktar\n    pipette.pick_up_tip()\n    \n    # Rezervuardan asiret et\n    reservoir_A1_bottom = reservoir[\"A1\"].bottom(z=2) # VARSAYIM: Rezervuar altı noktası için z=2 ayarlandı.\n    pipette.aspirate(150, reservoir_A1_bottom)\n    \n    # Plaka G1'ye dök\n    plate_G1_top = plate[\"G1\"].top(z=-2) # VARSAYIM: Plaka üstü noktası için z=-2 ayarlandı.\n    pipette.dispense(150, plate_G1_top)\n    \n    # Uç değiştir (kirlenme önlemek için iyi bir uygulamadır, özellikle rezervuardan asiret edildikten sonra)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    \n    # VARSAYIM: Aktarmadan önce uç kuru olmasını sağlamak için G1'nin biraz yukarısından aşağısına gidip gel.\n    # Bu, pipetin kenarlardan kaçan sıvıyı (menisküsten) temizlemek içindir.\n    plate_G2_bottom = plate[\"G2\"].bottom(z=0) \n    pipette.dispense(50, plate_G2_bottom)\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, plaka G1 kuyusunun 360 µL sınırını aşmadan 150 µL su alıp aktarabileceğini ve ardından kalan 150 µL'yi de transfer edebildiğini doğrulamalı mı? Ayrıca bu hacim (150 µL) kullanılan pipet tipinin (P200/P300 gibi) kapasitesine uygun mu?",
+    "sorgu": "plate well capacity check volume 150 uL aspirate dispense transfer liquid water",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Invalid control character at: line 25 column 182 (char 1158))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Transferi ve Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuar gözlerine sıvı yüklemesi talimatın dışında olduğu için yapılmayacak.\n    # Sadece su transferi yapılacak ve bu işlem rezervuardan plakaya yapılacaktır.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den (su) plaka G1 kuyusuna 150 µL aktar\n    pipette.pick_up_tip()\n    \n    # Rezervuardan asiret et\n    reservoir_A1_bottom = reservoir[\"A1\"].bottom(z=2) # VARSAYIM: Rezervuar altı noktası için z=2 ayarlandı.\n    pipette.aspirate(150, reservoir_A1_bottom)\n    \n    # Plaka G1'ye dök\n    plate_G1_top = plate[\"G1\"].top(z=-2) # VARSAYIM: Plaka üstü noktası için z=-2 ayarlandı.\n    pipette.dispense(150, plate_G1_top)\n    \n    # Uç değiştir (kirlenme önlemek için iyi bir uygulamadır, özellikle rezervuardan asiret edildikten sonra)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    \n    # VARSAYIM: Aktarmadan önce uç kuru olmasını sağlamak için G1'nin biraz yukarısından aşağısına gidip gel.\n    # Bu, pipetin kenarlardan kaçan sıvıyı (menisküsten) temizlemek içindir.\n    plate_G2_bottom = plate[\"G2\"].bottom(z=0) \n    pipette.dispense(50, plate_G2_bottom)\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, plaka G1 kuyusunun 360 µL sınırını aşmadan 150 µL su alıp aktarabileceğini ve ardından kalan 150 µL'yi de transfer edebildiğini doğrulamalı mı? Ayrıca bu hacim (150 µL) kullanılan pipet tipinin (P200/P300 gibi) kapasitesine uygun mu?",
+    "sorgu": "plate well capacity check volume 150 uL aspirate dispense transfer liquid water",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Invalid control character at: line 25 column 182 (char 1158))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Transferi ve Aktarımı\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # VARSAYIM: Rezervuar gözlerine sıvı yüklemesi talimatın dışında olduğu için yapılmayacak.\n    # Sadece su transferi yapılacak ve bu işlem rezervuardan plakaya yapılacaktır.\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # ADIM 1: Rezervuar A1'den (su) plaka G1 kuyusuna 150 µL aktar\n    pipette.pick_up_tip()\n    \n    # Rezervuardan asiret et\n    reservoir_A1_bottom = reservoir[\"A1\"].bottom(z=2) # VARSAYIM: Rezervuar altı noktası için z=2 ayarlandı.\n    pipette.aspirate(150, reservoir_A1_bottom)\n    \n    # Plaka G1'ye dök\n    plate_G1_top = plate[\"G1\"].top(z=-2) # VARSAYIM: Plaka üstü noktası için z=-2 ayarlandı.\n    pipette.dispense(150, plate_G1_top)\n    \n    # Uç değiştir (kirlenme önlemek için iyi bir uygulamadır, özellikle rezervuardan asiret edildikten sonra)\n    pipette.drop_tip()\n    pipette.pick_up_tip()\n\n    # ADIM 2: Plaka G1'den plaka G2'ye 50 µL aktar\n    pipette.aspirate(50, plate[\"G1\"])\n    \n    # VARSAYIM: Aktarmadan önce uç kuru olmasını sağlamak için G1'nin biraz yukarısından aşağısına gidip gel.\n    # Bu, pipetin kenarlardan kaçan sıvıyı (menisküsten) temizlemek içindir.\n    plate_G2_bottom = plate[\"G2\"].bottom(z=0) \n    pipette.dispense(50, plate_G2_bottom)\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "RAG, plaka G1 kuyusunun 360 µL sınırını aşmadan 150 µL su alıp aktarabileceğini ve ardından kalan 150 µL'yi de transfer edebildiğini doğrulamalı mı? Ayrıca bu hacim (150 µL) kullanılan pipet tipinin (P200/P300 gibi) kapasitesine uygun mu?",
+    "sorgu": "plate well capacity check volume 150 uL aspirate dispense transfer liquid water",
+    "dosyalar": [
+     "liquids.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "RAG raporu okunamadı (JSON okunamadı: Invalid control character at: line 25 column 182 (char 1158))",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

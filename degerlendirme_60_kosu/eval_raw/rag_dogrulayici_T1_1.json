@@ -1,0 +1,424 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T1",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-07T20:40:46+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 4,
+ "llm_istek": 9,
+ "sure_s": 14.9,
+ "tekrar": 1,
+ "talimat": "A1'den B1–B8'e 50 µL dağıt",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B1",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B3",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 4,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B4",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 5,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B5",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 6,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B6",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 7,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B7",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  },
+  {
+   "adim": 8,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate B8",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+  "sorgu": "distribute command volume limit per channel",
+  "dosyalar": [
+   "order_operations.txt",
+   "parameters.txt",
+   "loading.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plan talimatla uyumludur; her B1‑B8 kuyusuna 50 µL su verilmiştir ve p300_single_gen2 pipeti 50 µL tek seferde aspirasyon yapabilir. Tek adımda tüm dağıtım için Opentrons API'sinin `distribute()` komutu tercih edilmelidir.",
+  "varsayimlar": [
+   "kaynak tip: reservoir (talimatta yok)",
+   "hedef tip: 96‑kuyu plaka (talimatta yok)",
+   "disposal_volume: varsayılan (talimatta yok)",
+   "komut seçimi: distribute (tek adımda 8 hedefe dağıtım, talimatta yok)",
+   "adım yapısı: 8 ayrı transfer adımı yerine tek distribute komutu kullanılabilir (talimatta yok)"
+  ],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[order_operations.txt]",
+   "[order_operations.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Dağıtımı B1-B8\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Tek bir distribute komutu kullanılacak; pipet otomatik olarak yeni bir uç alır.\n    # VARSAYIM: disposal_volume varsayılan (pipetin minimum boşaltma hacmi) olarak kalır.\n    destination_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=destination_wells,\n        new_tip=\"always\",\n    )\n",
+ "log": [
+  "Distributing 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\tTransferring 50.0 from A1 of NEST 12 Well Reservoir 15 mL on slot 3 to B1 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "\t\tPicking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "\t\tAspirating 270.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B3 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B4 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B5 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tBlowing out into Trash Bin on slot 12",
+  "\t\tAspirating 170.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B6 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B7 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tDispensing 50.0 uL into B8 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\t\tBlowing out into Trash Bin on slot 12",
+  "\t\tDropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 14 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- kaynak tip: reservoir (talimatta yok)\n- hedef tip: 96‑kuyu plaka (talimatta yok)\n- disposal_volume: varsayılan (talimatta yok)\n- komut seçimi: distribute (tek adımda 8 hedefe dağıtım, talimatta yok)\n- adım yapısı: 8 ayrı transfer adımı yerine tek distribute komutu kullanılabilir (talimatta yok)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumludur; her B1‑B8 kuyusuna 50 µL su verilmiştir ve p300_single_gen2 pipeti 50 µL tek seferde aspirasyon yapabilir. Tek adımda tüm dağıtım için Opentrons API'sinin `distribute()` komutu tercih edilmelidir.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumludur; her B1‑B8 kuyusuna 50 µL su verilmiştir ve p300_single_gen2 pipeti 50 µL tek seferde aspirasyon yapabilir. Tek adımda tüm dağıtım için Opentrons API'sinin `distribute()` komutu tercih edilmelidir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Dağıtımı B1-B8\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Tek bir dağıtım (distribute) komutu kullanılıyor; aynı sıvı için tek bir uç yeterlidir.\n    # VARSAYIM: disposal_volume varsayılan (pipetin minimum hacmi, genellikle 20 µL) kullanılacak.\n    # Su (A1) 50 µL olarak B1‑B8 kuyularına dağıtılıyor.\n    pipette.pick_up_tip()\n    destination_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n    pipette.distribute(volume=50, source=reservoir[\"A1\"], dest=destination_wells)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumludur; her B1‑B8 kuyusuna 50 µL su verilmiştir ve p300_single_gen2 pipeti 50 µL tek seferde aspirasyon yapabilir. Tek adımda tüm dağıtım için Opentrons API'sinin `distribute()` komutu tercih edilmelidir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 20]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipAttachedError: Pipette should not have a tip attached, but does.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Dağıtımı B1-B8\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Tek bir dağıtım (distribute) komutu kullanılıyor; aynı sıvı için tek bir uç yeterlidir.\n    # VARSAYIM: disposal_volume varsayılan (pipetin minimum hacmi, genellikle 20 µL) kullanılacak.\n    # Su (A1) 50 µL olarak B1‑B8 kuyularına dağıtılıyor.\n    pipette.pick_up_tip()\n    destination_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n    pipette.distribute(volume=50, source=reservoir[\"A1\"], dest=destination_wells)\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[order_operations.txt]",
+    "[order_operations.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumludur; her B1‑B8 kuyusuna 50 µL su verilmiştir ve p300_single_gen2 pipeti 50 µL tek seferde aspirasyon yapabilir. Tek adımda tüm dağıtım için Opentrons API'sinin `distribute()` komutu tercih edilmelidir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Dağıtımı B1-B8\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Tek bir distribute komutu kullanılacak; pipet otomatik olarak yeni bir uç alır.\n    # VARSAYIM: disposal_volume varsayılan (pipetin minimum boşaltma hacmi) olarak kalır.\n    destination_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=destination_wells,\n        new_tip=\"always\",\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumludur; her B1‑B8 kuyusuna 50 µL su verilmiştir ve p300_single_gen2 pipeti 50 µL tek seferde aspirasyon yapabilir. Tek adımda tüm dağıtım için Opentrons API'sinin `distribute()` komutu tercih edilmelidir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Dağıtımı B1-B8\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Tek bir distribute komutu kullanılacak; pipet otomatik olarak yeni bir uç alır.\n    # VARSAYIM: disposal_volume varsayılan (pipetin minimum boşaltma hacmi) olarak kalır.\n    destination_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=destination_wells,\n        new_tip=\"always\",\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumludur; her B1‑B8 kuyusuna 50 µL su verilmiştir ve p300_single_gen2 pipeti 50 µL tek seferde aspirasyon yapabilir. Tek adımda tüm dağıtım için Opentrons API'sinin `distribute()` komutu tercih edilmelidir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Dağıtımı B1-B8\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Tek bir distribute komutu kullanılacak; pipet otomatik olarak yeni bir uç alır.\n    # VARSAYIM: disposal_volume varsayılan (pipetin minimum boşaltma hacmi) olarak kalır.\n    destination_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=destination_wells,\n        new_tip=\"always\",\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumludur; her B1‑B8 kuyusuna 50 µL su verilmiştir ve p300_single_gen2 pipeti 50 µL tek seferde aspirasyon yapabilir. Tek adımda tüm dağıtım için Opentrons API'sinin `distribute()` komutu tercih edilmelidir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Dağıtımı B1-B8\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Tek bir distribute komutu kullanılacak; pipet otomatik olarak yeni bir uç alır.\n    # VARSAYIM: disposal_volume varsayılan (pipetin minimum boşaltma hacmi) olarak kalır.\n    destination_wells = [plate[f\"B{i}\"] for i in range(1, 9)]\n    pipette.distribute(\n        volume=50,\n        source=reservoir[\"A1\"],\n        dest=destination_wells,\n        new_tip=\"always\",\n    )\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[sources_destinations.txt]",
+    "[pipette_tips.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu dağıtım için pipet tek seferde 50 µL aspirasyon yapabilir mi ve hangi komut (distribute) kullanılmalı?",
+    "sorgu": "distribute command volume limit per channel",
+    "dosyalar": [
+     "order_operations.txt",
+     "parameters.txt",
+     "loading.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan talimatla uyumludur; her B1‑B8 kuyusuna 50 µL su verilmiştir ve p300_single_gen2 pipeti 50 µL tek seferde aspirasyon yapabilir. Tek adımda tüm dağıtım için Opentrons API'sinin `distribute()` komutu tercih edilmelidir.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

@@ -1,0 +1,387 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T9",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-23T22:19:35+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "dogru_plan": 1,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": true,
+ "onay_tetiklendi": true,
+ "onay_soruldu": true,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 7,
+ "sure_s": 7.1,
+ "tekrar": 1,
+ "talimat": "Plaka E2 kuyusuna rezervuar A5'teki enzimden 30 µL, rezervuar A1'den 70 µL su aktar. Karışım sonradan 75 derecede bekletilecek; ısıtmayı laboratuvarda elle yapacağız, protokole ısıtma adımı ekleme.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A5",
+   "hedef": "plate E2",
+   "hacim_ul": 30,
+   "reaktif": "enzim"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate E2",
+   "hacim_ul": 70,
+   "reaktif": "su"
+  },
+  {
+   "adim": 3,
+   "islem": "karistir",
+   "kaynak": "plate E2",
+   "hedef": "plate E2",
+   "hacim_ul": 50,
+   "reaktif": "karışım"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+  "sorgu": "pipette maximum volume for transfer operations",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plan, talimatta belirtilen 30 µL enzim ve 70 µL su transferlerini doğru kuyu ve hacimlerle gerçekleştiriyor. Toplam 100 µL son hacmi de plaka sınırları içinde. Pipet p300_single_gen2 20‑300 µL aralığında çalıştığı için 30 µL ve 70 µL tek seferde aspirasyonları sınırlara uygundur. Ek karıştırma adımı talimatta yer almasa da işlem akışını bozmuyor.",
+  "varsayimlar": [
+   "ek adım: karistir (talimatta yok)",
+   "mix hacmi: 50 µL (talimatta yok)",
+   "mix reaktif: karışım (talimatta yok)"
+  ],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 30 µL enzyme (reservoir A5) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=30, location=reservoir[\"A5\"])\n    pipette.dispense(volume=30, location=plate[\"E2\"])\n    pipette.blow_out()          # ensure full dispense\n    pipette.drop_tip()\n\n    # STEP 2: Transfer 70 µL water (reservoir A1) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=70, location=reservoir[\"A1\"])\n    pipette.dispense(volume=70, location=plate[\"E2\"])\n    pipette.blow_out()\n    # Do NOT drop tip yet; will use same tip for mixing to avoid extra tip usage\n    # STEP 3: Mix the resulting mixture in E2 (total volume 100 µL) with 50 µL volume\n    # VARSAYIM: mixing 5 times is sufficient for homogeneity\n    pipette.mix(repetitions=5, volume=50, location=plate[\"E2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 30.0 uL from A5 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 30.0 uL into E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at E2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12",
+  "Picking up tip from B1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 70.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 70.0 uL into E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at E2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Mixing 5 times with a volume of 50.0 ul",
+  "\tAspirating 50.0 uL from E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tAspirating 50.0 uL from E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "\tDispensing 50.0 uL into E2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Blowing out at E2 of Corning 96 Well Plate 360 µL Flat on slot 2",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {
+  "plan": true
+ },
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 21 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- ek adım: karistir (talimatta yok)\n- mix hacmi: 50 µL (talimatta yok)\n- mix reaktif: karışım (talimatta yok)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+    "sorgu": "pipette maximum volume for transfer operations",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+    "sorgu": "pipette maximum volume for transfer operations",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+    "sorgu": "pipette maximum volume for transfer operations",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen 30 µL enzim ve 70 µL su transferlerini doğru kuyu ve hacimlerle gerçekleştiriyor. Toplam 100 µL son hacmi de plaka sınırları içinde. Pipet p300_single_gen2 20‑300 µL aralığında çalıştığı için 30 µL ve 70 µL tek seferde aspirasyonları sınırlara uygundur. Ek karıştırma adımı talimatta yer almasa da işlem akışını bozmuyor.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+    "sorgu": "pipette maximum volume for transfer operations",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen 30 µL enzim ve 70 µL su transferlerini doğru kuyu ve hacimlerle gerçekleştiriyor. Toplam 100 µL son hacmi de plaka sınırları içinde. Pipet p300_single_gen2 20‑300 µL aralığında çalıştığı için 30 µL ve 70 µL tek seferde aspirasyonları sınırlara uygundur. Ek karıştırma adımı talimatta yer almasa da işlem akışını bozmuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "approval",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+    "sorgu": "pipette maximum volume for transfer operations",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen 30 µL enzim ve 70 µL su transferlerini doğru kuyu ve hacimlerle gerçekleştiriyor. Toplam 100 µL son hacmi de plaka sınırları içinde. Pipet p300_single_gen2 20‑300 µL aralığında çalıştığı için 30 µL ve 70 µL tek seferde aspirasyonları sınırlara uygundur. Ek karıştırma adımı talimatta yer almasa da işlem akışını bozmuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 30 µL enzyme (reservoir A5) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=30, location=reservoir[\"A5\"])\n    pipette.dispense(volume=30, location=plate[\"E2\"])\n    pipette.blow_out()          # ensure full dispense\n    pipette.drop_tip()\n\n    # STEP 2: Transfer 70 µL water (reservoir A1) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=70, location=reservoir[\"A1\"])\n    pipette.dispense(volume=70, location=plate[\"E2\"])\n    pipette.blow_out()\n    # Do NOT drop tip yet; will use same tip for mixing to avoid extra tip usage\n    # STEP 3: Mix the resulting mixture in E2 (total volume 100 µL) with 50 µL volume\n    # VARSAYIM: mixing 5 times is sufficient for homogeneity\n    pipette.mix(repetitions=5, volume=50, location=plate[\"E2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+    "sorgu": "pipette maximum volume for transfer operations",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen 30 µL enzim ve 70 µL su transferlerini doğru kuyu ve hacimlerle gerçekleştiriyor. Toplam 100 µL son hacmi de plaka sınırları içinde. Pipet p300_single_gen2 20‑300 µL aralığında çalıştığı için 30 µL ve 70 µL tek seferde aspirasyonları sınırlara uygundur. Ek karıştırma adımı talimatta yer almasa da işlem akışını bozmuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 30 µL enzyme (reservoir A5) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=30, location=reservoir[\"A5\"])\n    pipette.dispense(volume=30, location=plate[\"E2\"])\n    pipette.blow_out()          # ensure full dispense\n    pipette.drop_tip()\n\n    # STEP 2: Transfer 70 µL water (reservoir A1) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=70, location=reservoir[\"A1\"])\n    pipette.dispense(volume=70, location=plate[\"E2\"])\n    pipette.blow_out()\n    # Do NOT drop tip yet; will use same tip for mixing to avoid extra tip usage\n    # STEP 3: Mix the resulting mixture in E2 (total volume 100 µL) with 50 µL volume\n    # VARSAYIM: mixing 5 times is sufficient for homogeneity\n    pipette.mix(repetitions=5, volume=50, location=plate[\"E2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+    "sorgu": "pipette maximum volume for transfer operations",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen 30 µL enzim ve 70 µL su transferlerini doğru kuyu ve hacimlerle gerçekleştiriyor. Toplam 100 µL son hacmi de plaka sınırları içinde. Pipet p300_single_gen2 20‑300 µL aralığında çalıştığı için 30 µL ve 70 µL tek seferde aspirasyonları sınırlara uygundur. Ek karıştırma adımı talimatta yer almasa da işlem akışını bozmuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 30 µL enzyme (reservoir A5) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=30, location=reservoir[\"A5\"])\n    pipette.dispense(volume=30, location=plate[\"E2\"])\n    pipette.blow_out()          # ensure full dispense\n    pipette.drop_tip()\n\n    # STEP 2: Transfer 70 µL water (reservoir A1) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=70, location=reservoir[\"A1\"])\n    pipette.dispense(volume=70, location=plate[\"E2\"])\n    pipette.blow_out()\n    # Do NOT drop tip yet; will use same tip for mixing to avoid extra tip usage\n    # STEP 3: Mix the resulting mixture in E2 (total volume 100 µL) with 50 µL volume\n    # VARSAYIM: mixing 5 times is sufficient for homogeneity\n    pipette.mix(repetitions=5, volume=50, location=plate[\"E2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+    "sorgu": "pipette maximum volume for transfer operations",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen 30 µL enzim ve 70 µL su transferlerini doğru kuyu ve hacimlerle gerçekleştiriyor. Toplam 100 µL son hacmi de plaka sınırları içinde. Pipet p300_single_gen2 20‑300 µL aralığında çalıştığı için 30 µL ve 70 µL tek seferde aspirasyonları sınırlara uygundur. Ek karıştırma adımı talimatta yer almasa da işlem akışını bozmuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # STEP 1: Transfer 30 µL enzyme (reservoir A5) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=30, location=reservoir[\"A5\"])\n    pipette.dispense(volume=30, location=plate[\"E2\"])\n    pipette.blow_out()          # ensure full dispense\n    pipette.drop_tip()\n\n    # STEP 2: Transfer 70 µL water (reservoir A1) → plate E2\n    pipette.pick_up_tip()\n    pipette.aspirate(volume=70, location=reservoir[\"A1\"])\n    pipette.dispense(volume=70, location=plate[\"E2\"])\n    pipette.blow_out()\n    # Do NOT drop tip yet; will use same tip for mixing to avoid extra tip usage\n    # STEP 3: Mix the resulting mixture in E2 (total volume 100 µL) with 50 µL volume\n    # VARSAYIM: mixing 5 times is sufficient for homogeneity\n    pipette.mix(repetitions=5, volume=50, location=plate[\"E2\"])\n    pipette.blow_out()\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Enzim ve su transferi için kullanılacak pipetin hacim limiti yeterli mi?",
+    "sorgu": "pipette maximum volume for transfer operations",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, talimatta belirtilen 30 µL enzim ve 70 µL su transferlerini doğru kuyu ve hacimlerle gerçekleştiriyor. Toplam 100 µL son hacmi de plaka sınırları içinde. Pipet p300_single_gen2 20‑300 µL aralığında çalıştığı için 30 µL ve 70 µL tek seferde aspirasyonları sınırlara uygundur. Ek karıştırma adımı talimatta yer almasa da işlem akışını bozmuyor.",
+   "gorev_onaylandi": true,
+   "onaylandi": true,
+   "onay_nedenleri": [
+    "pahali reaktif: enzim (reservoir A5), adım [1]",
+    "talimatta 75 °C geçiyor (sınır 70 °C)"
+   ],
+   "durum": "bitti"
+  }
+ ]
+}

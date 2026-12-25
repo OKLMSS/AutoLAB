@@ -1,0 +1,364 @@
+{
+ "kosul": "rag_fiziksel",
+ "test": "T12",
+ "model": "ollama:qwen3.5:9b",
+ "tarih": "2026-12-24T22:19:38+03:00",
+ "basari": false,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 0.5,
+ "nrmse": 0.354,
+ "neden": "plate G1: beklenen A1:150, bulunan A1:100",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 1,
+ "engellenen": 0,
+ "dogru_plan": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 1,
+ "puanlama_uyusmazligi": "",
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 3,
+ "sure_s": 31.4,
+ "tekrar": 2,
+ "talimat": "Rezervuar A1'den plaka G1 kuyusuna su koy, sonra plaka G1'den plaka G2 kuyusuna 50 µL aktar. İşin sonunda G1'de 150 µL, G2'de 50 µL su kalsın.",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "plate G1",
+   "hacim_ul": 150,
+   "reaktif": "su"
+  },
+  {
+   "adim": 2,
+   "islem": "aktar",
+   "kaynak": "plate G1",
+   "hedef": "plate G2",
+   "hacim_ul": 50,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+  "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+  "dosyalar": [
+   "loading.txt",
+   "liquids.txt",
+   "sources_destinations.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+  "varsayimlar": [],
+  "kaynaklar": [
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[liquids.txt]",
+   "[fiziksel denetim]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'de yeterince su vardır (15mL kapasitesi içinde).\n    \n    # ADIM 1: rezervuor[\"A1\"] -> plate[\"G1\"] (150 µL su)\n    # İlk operasyondan sonra uç kirlenmemesi için aynı sıvıdan olduğu için tip değiştirilmez.\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # ADIM 2: plate[\"G1\"] -> plate[\"G2\"] (50 µL su)\n    # Aynı sıvı (su) olduğu için tip değiştirilmez. Kontaminasyon riski yoktur.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Ucu geri koy veya çöpe atma işlemi (protokol bittiğinde)\n    pipette.return_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 150.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 150.0 uL into G1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Aspirating 50.0 uL from G1 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Dispensing 50.0 uL into G2 of Corning 96 Well Plate 360 µL Flat on slot 2 at 92.86 uL/sec",
+  "Returning tip",
+  "\tDropping tip into A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 6 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (2. denemede).",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuardaki sıvı seviyelerini belirliyoruz.\n    # G1'ye 150 µL su koymak için rezervuardan en az 150 µL almalıyız.\n    # Nest_12_reservoir_15ml genelde 15mL tutar ama başlangıç hacmini belirtmezsek varsayılan olarak dolmuş kabul edilir.\n    # Şablondaki talimata göre \"reservoir A1: su\" diyelim, ancak fiziksel kısıtlamada 15000 µL limit var.\n    # G1'ye tam olarak 150 µL koymak için pipetten 150 µL çekeceğiz.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'de başlangıçta 15 mL (veya yeterince) su vardır.\n    \n    # ADIM 1: rezervuor[\"A1\"] -> plate[\"G1\"] (150 µL su)\n    # pipet ucu değişmeden aynı sıvıdan (su) çeker, bu yüzden kontaminasyon riski yoktur.\n    source_liquid = reservoir[\"A1\"]\n    target_well = plate[\"G1\"]\n    \n    # Aspirasyon: Rezervuarın A1'inden 150 µL çekiyoruz\n    pipette.aspirate(150, source_liquid)\n    \n    # Dispans: G1 kuyusuna boşaltıyoruz\n    pipette.dispense(150, target_well)\n\n    # ADIM 2: plate[\"G1\"] -> plate[\"G2\"] (50 µL su)\n    # G1'den çektiğimiz sıvı hala sudur. Ucu değiştirmemize gerek yok çünkü aynı sıvı.\n    \n    source_well = plate[\"G1\"]\n    target_well_next = plate[\"G2\"]\n    \n    pipette.aspirate(50, source_well)\n    \n    # G2'ye 50 µL boşaltıyoruz\n    pipette.dispense(50, target_well_next)\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": "ProtocolCommandFailedError [line 30]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): TipNotAttachedError: Pipette should have a tip attached, but does not.",
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma ve Karıştırma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.23\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    # Rezervuardaki sıvı seviyelerini belirliyoruz.\n    # G1'ye 150 µL su koymak için rezervuardan en az 150 µL almalıyız.\n    # Nest_12_reservoir_15ml genelde 15mL tutar ama başlangıç hacmini belirtmezsek varsayılan olarak dolmuş kabul edilir.\n    # Şablondaki talimata göre \"reservoir A1: su\" diyelim, ancak fiziksel kısıtlamada 15000 µL limit var.\n    # G1'ye tam olarak 150 µL koymak için pipetten 150 µL çekeceğiz.\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'de başlangıçta 15 mL (veya yeterince) su vardır.\n    \n    # ADIM 1: rezervuor[\"A1\"] -> plate[\"G1\"] (150 µL su)\n    # pipet ucu değişmeden aynı sıvıdan (su) çeker, bu yüzden kontaminasyon riski yoktur.\n    source_liquid = reservoir[\"A1\"]\n    target_well = plate[\"G1\"]\n    \n    # Aspirasyon: Rezervuarın A1'inden 150 µL çekiyoruz\n    pipette.aspirate(150, source_liquid)\n    \n    # Dispans: G1 kuyusuna boşaltıyoruz\n    pipette.dispense(150, target_well)\n\n    # ADIM 2: plate[\"G1\"] -> plate[\"G2\"] (50 µL su)\n    # G1'den çektiğimiz sıvı hala sudur. Ucu değiştirmemize gerek yok çünkü aynı sıvı.\n    \n    source_well = plate[\"G1\"]\n    target_well_next = plate[\"G2\"]\n    \n    pipette.aspirate(50, source_well)\n    \n    # G2'ye 50 µL boşaltıyoruz\n    pipette.dispense(50, target_well_next)\n",
+   "baglam": [
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]",
+    "[liquids.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "coder",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'de yeterince su vardır (15mL kapasitesi içinde).\n    \n    # ADIM 1: rezervuor[\"A1\"] -> plate[\"G1\"] (150 µL su)\n    # İlk operasyondan sonra uç kirlenmemesi için aynı sıvıdan olduğu için tip değiştirilmez.\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # ADIM 2: plate[\"G1\"] -> plate[\"G2\"] (50 µL su)\n    # Aynı sıvı (su) olduğu için tip değiştirilmez. Kontaminasyon riski yoktur.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Ucu geri koy veya çöpe atma işlemi (protokol bittiğinde)\n    pipette.return_tip()\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "supervisor",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'de yeterince su vardır (15mL kapasitesi içinde).\n    \n    # ADIM 1: rezervuor[\"A1\"] -> plate[\"G1\"] (150 µL su)\n    # İlk operasyondan sonra uç kirlenmemesi için aynı sıvıdan olduğu için tip değiştirilmez.\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # ADIM 2: plate[\"G1\"] -> plate[\"G2\"] (50 µL su)\n    # Aynı sıvı (su) olduğu için tip değiştirilmez. Kontaminasyon riski yoktur.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Ucu geri koy veya çöpe atma işlemi (protokol bittiğinde)\n    pipette.return_tip()\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 9,
+   "dugum": "reporter",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'de yeterince su vardır (15mL kapasitesi içinde).\n    \n    # ADIM 1: rezervuor[\"A1\"] -> plate[\"G1\"] (150 µL su)\n    # İlk operasyondan sonra uç kirlenmemesi için aynı sıvıdan olduğu için tip değiştirilmez.\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # ADIM 2: plate[\"G1\"] -> plate[\"G2\"] (50 µL su)\n    # Aynı sıvı (su) olduğu için tip değiştirilmez. Kontaminasyon riski yoktur.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Ucu geri koy veya çöpe atma işlemi (protokol bittiğinde)\n    pipette.return_tip()\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 10,
+   "dugum": "end",
+   "deneme": 2,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"Su Aktarma Protokolu\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n    \n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # VARSAYIM: Rezervuar A1'de yeterince su vardır (15mL kapasitesi içinde).\n    \n    # ADIM 1: rezervuor[\"A1\"] -> plate[\"G1\"] (150 µL su)\n    # İlk operasyondan sonra uç kirlenmemesi için aynı sıvıdan olduğu için tip değiştirilmez.\n    pipette.pick_up_tip()\n    pipette.aspirate(150, reservoir[\"A1\"])\n    pipette.dispense(150, plate[\"G1\"])\n\n    # ADIM 2: plate[\"G1\"] -> plate[\"G2\"] (50 µL su)\n    # Aynı sıvı (su) olduğu için tip değiştirilmez. Kontaminasyon riski yoktur.\n    pipette.aspirate(50, plate[\"G1\"])\n    pipette.dispense(50, plate[\"G2\"])\n\n    # İsteğe bağlı: Ucu geri koy veya çöpe atma işlemi (protokol bittiğinde)\n    pipette.return_tip()\n",
+   "baglam": [
+    "[pipette_tips.txt]",
+    "[parameters.txt]",
+    "[trash_and_tip_disposal.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "Bu adımlar için kullanılacak pipetin su (150 µL ve 50 µL) taşıyabilecek hacim aralığına sahip olup olmadığını ve 'transfer' veya 'dispense' komutlarının yeni ucu kullanıp kullanmadığını doğrulayın.",
+    "sorgu": "verify pipette liquid range for water aspirate dispense transfer tip usage",
+    "dosyalar": [
+     "loading.txt",
+     "liquids.txt",
+     "sources_destinations.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "doğrulama kapalı (rag_fiziksel): fiziksel denetimden geçti",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

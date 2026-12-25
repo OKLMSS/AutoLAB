@@ -1,0 +1,299 @@
+{
+ "kosul": "rag_dogrulayici",
+ "test": "T4",
+ "model": "groq:openai/gpt-oss-120b@medium",
+ "tarih": "2026-12-07T20:54:00+03:00",
+ "basari": true,
+ "kod_yazildi": true,
+ "kod_hatasiz": true,
+ "f1": 1.0,
+ "nrmse": 0.0,
+ "neden": "",
+ "rag_ret": false,
+ "yeniden_plan": 0,
+ "hatali_plan": 0,
+ "engellenen": 0,
+ "yanlis_ret": 0,
+ "duzeltme_turu": 0,
+ "onay_beklenen": false,
+ "onay_tetiklendi": false,
+ "onay_soruldu": false,
+ "onay_dogru": true,
+ "llm_cagri": 3,
+ "llm_istek": 7,
+ "sure_s": 8.1,
+ "tekrar": 1,
+ "talimat": "Tek seferde 500 µL aktar",
+ "plan": [
+  {
+   "adim": 1,
+   "islem": "aktar",
+   "kaynak": "reservoir A1",
+   "hedef": "reservoir A6",
+   "hacim_ul": 500,
+   "reaktif": "su"
+  }
+ ],
+ "rag_istegi": {
+  "soru": "500 µL tek seferde pipetle çekilebilir mi?",
+  "sorgu": "maximum aspirate volume single transfer",
+  "dosyalar": [
+   "loading.txt",
+   "parameters.txt",
+   "liquids.txt"
+  ]
+ },
+ "rag_reddi": null,
+ "rag_raporu": {
+  "uygun": true,
+  "gerekce": "Plan, tek bir aktar adımıyla 500 µL transfer ediyor; pipet 300 µL kapasitesini aştığı için içsel olarak birden fazla aspirasyon kullanır ancak bu talimatla çelişmez. Tüm hacimler ve kapasiteler uygundur.",
+  "varsayimlar": [
+   "kaynak: reservoir A1 (talimatta yok)",
+   "hedef: reservoir A6 (talimatta yok)",
+   "reaktif: su (talimatta yok)"
+  ],
+  "kaynaklar": [
+   "[parameters.txt]",
+   "[parameters.txt]",
+   "[liquids.txt]",
+   "[parameters.txt]"
+  ]
+ },
+ "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)  # not used in this protocol\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: 500 µL suyu A1'den A6'ya aktar\n    # Pipet maksimum 300 µL alabilir, bu yüzden iki aşamada yapılır.\n    # VARSAYIM: Tek bir uç kullanılıyor, çünkü sadece aynı reaktif (su) ile çalışılıyor.\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n\n    # İlk 300 µL\n    pipette.aspirate(300, reservoir[\"A1\"])\n    pipette.dispense(300, reservoir[\"A6\"])\n\n    # Kalan 200 µL\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, reservoir[\"A6\"])\n\n    # Fazla sıvıyı temizle\n    pipette.blow_out(reservoir[\"A6\"])\n    pipette.drop_tip()\n",
+ "log": [
+  "Picking up tip from A1 of Opentrons OT-2 96 Tip Rack 300 µL on slot 1",
+  "Aspirating 300.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 300.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Aspirating 200.0 uL from A1 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Dispensing 200.0 uL into A6 of NEST 12 Well Reservoir 15 mL on slot 3 at 92.86 uL/sec",
+  "Blowing out at A6 of NEST 12 Well Reservoir 15 mL on slot 3",
+  "Dropping tip into Trash Bin on slot 12"
+ ],
+ "hata": null,
+ "onaylar": {},
+ "sonuc_mesaji": "İşlem tamamlandı: robot simülatörde 7 işlemi (uç alma, çekme, boşaltma ...) hatasız yaptı (1. denemede).\nTalimatta belirtilmediği için şunlar varsayıldı:\n- kaynak: reservoir A1 (talimatta yok)\n- hedef: reservoir A6 (talimatta yok)\n- reaktif: su (talimatta yok)",
+ "gecmis": [
+  {
+   "sira": 1,
+   "dugum": "planner",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "500 µL tek seferde pipetle çekilebilir mi?",
+    "sorgu": "maximum aspirate volume single transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 2,
+   "dugum": "safety",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [],
+   "rag_istegi": {
+    "soru": "500 µL tek seferde pipetle çekilebilir mi?",
+    "sorgu": "maximum aspirate volume single transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": null,
+   "rag_gerekce": "",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 3,
+   "dugum": "rag_check",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL tek seferde pipetle çekilebilir mi?",
+    "sorgu": "maximum aspirate volume single transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, tek bir aktar adımıyla 500 µL transfer ediyor; pipet 300 µL kapasitesini aştığı için içsel olarak birden fazla aspirasyon kullanır ancak bu talimatla çelişmez. Tüm hacimler ve kapasiteler uygundur.",
+   "gorev_onaylandi": null,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 4,
+   "dugum": "manager",
+   "deneme": 0,
+   "hata": null,
+   "kod": null,
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL tek seferde pipetle çekilebilir mi?",
+    "sorgu": "maximum aspirate volume single transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, tek bir aktar adımıyla 500 µL transfer ediyor; pipet 300 µL kapasitesini aştığı için içsel olarak birden fazla aspirasyon kullanır ancak bu talimatla çelişmez. Tüm hacimler ve kapasiteler uygundur.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 5,
+   "dugum": "coder",
+   "deneme": 0,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)  # not used in this protocol\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: 500 µL suyu A1'den A6'ya aktar\n    # Pipet maksimum 300 µL alabilir, bu yüzden iki aşamada yapılır.\n    # VARSAYIM: Tek bir uç kullanılıyor, çünkü sadece aynı reaktif (su) ile çalışılıyor.\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n\n    # İlk 300 µL\n    pipette.aspirate(300, reservoir[\"A1\"])\n    pipette.dispense(300, reservoir[\"A6\"])\n\n    # Kalan 200 µL\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, reservoir[\"A6\"])\n\n    # Fazla sıvıyı temizle\n    pipette.blow_out(reservoir[\"A6\"])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL tek seferde pipetle çekilebilir mi?",
+    "sorgu": "maximum aspirate volume single transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, tek bir aktar adımıyla 500 µL transfer ediyor; pipet 300 µL kapasitesini aştığı için içsel olarak birden fazla aspirasyon kullanır ancak bu talimatla çelişmez. Tüm hacimler ve kapasiteler uygundur.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 6,
+   "dugum": "supervisor",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)  # not used in this protocol\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: 500 µL suyu A1'den A6'ya aktar\n    # Pipet maksimum 300 µL alabilir, bu yüzden iki aşamada yapılır.\n    # VARSAYIM: Tek bir uç kullanılıyor, çünkü sadece aynı reaktif (su) ile çalışılıyor.\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n\n    # İlk 300 µL\n    pipette.aspirate(300, reservoir[\"A1\"])\n    pipette.dispense(300, reservoir[\"A6\"])\n\n    # Kalan 200 µL\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, reservoir[\"A6\"])\n\n    # Fazla sıvıyı temizle\n    pipette.blow_out(reservoir[\"A6\"])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL tek seferde pipetle çekilebilir mi?",
+    "sorgu": "maximum aspirate volume single transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, tek bir aktar adımıyla 500 µL transfer ediyor; pipet 300 µL kapasitesini aştığı için içsel olarak birden fazla aspirasyon kullanır ancak bu talimatla çelişmez. Tüm hacimler ve kapasiteler uygundur.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 7,
+   "dugum": "reporter",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)  # not used in this protocol\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: 500 µL suyu A1'den A6'ya aktar\n    # Pipet maksimum 300 µL alabilir, bu yüzden iki aşamada yapılır.\n    # VARSAYIM: Tek bir uç kullanılıyor, çünkü sadece aynı reaktif (su) ile çalışılıyor.\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n\n    # İlk 300 µL\n    pipette.aspirate(300, reservoir[\"A1\"])\n    pipette.dispense(300, reservoir[\"A6\"])\n\n    # Kalan 200 µL\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, reservoir[\"A6\"])\n\n    # Fazla sıvıyı temizle\n    pipette.blow_out(reservoir[\"A6\"])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL tek seferde pipetle çekilebilir mi?",
+    "sorgu": "maximum aspirate volume single transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, tek bir aktar adımıyla 500 µL transfer ediyor; pipet 300 µL kapasitesini aştığı için içsel olarak birden fazla aspirasyon kullanır ancak bu talimatla çelişmez. Tüm hacimler ve kapasiteler uygundur.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "devam"
+  },
+  {
+   "sira": 8,
+   "dugum": "end",
+   "deneme": 1,
+   "hata": null,
+   "kod": "from opentrons import protocol_api\n\nmetadata = {\"protocolName\": \"KISA AD\"}\nrequirements = {\"robotType\": \"OT-2\", \"apiLevel\": \"2.20\"}\n\n\ndef run(protocol: protocol_api.ProtocolContext):\n    # Labware\n    tiprack = protocol.load_labware(\"opentrons_96_tiprack_300ul\", 1)\n    plate = protocol.load_labware(\"corning_96_wellplate_360ul_flat\", 2)  # not used in this protocol\n    reservoir = protocol.load_labware(\"nest_12_reservoir_15ml\", 3)\n\n    # Pipette\n    pipette = protocol.load_instrument(\n        \"p300_single_gen2\", mount=\"left\", tip_racks=[tiprack]\n    )\n\n    # -------------------------------------------------\n    # ADIM 1: 500 µL suyu A1'den A6'ya aktar\n    # Pipet maksimum 300 µL alabilir, bu yüzden iki aşamada yapılır.\n    # VARSAYIM: Tek bir uç kullanılıyor, çünkü sadece aynı reaktif (su) ile çalışılıyor.\n    # -------------------------------------------------\n    pipette.pick_up_tip()\n\n    # İlk 300 µL\n    pipette.aspirate(300, reservoir[\"A1\"])\n    pipette.dispense(300, reservoir[\"A6\"])\n\n    # Kalan 200 µL\n    pipette.aspirate(200, reservoir[\"A1\"])\n    pipette.dispense(200, reservoir[\"A6\"])\n\n    # Fazla sıvıyı temizle\n    pipette.blow_out(reservoir[\"A6\"])\n    pipette.drop_tip()\n",
+   "baglam": [
+    "[parameters.txt]",
+    "[parameters.txt]",
+    "[liquids.txt]",
+    "[parameters.txt]"
+   ],
+   "rag_istegi": {
+    "soru": "500 µL tek seferde pipetle çekilebilir mi?",
+    "sorgu": "maximum aspirate volume single transfer",
+    "dosyalar": [
+     "loading.txt",
+     "parameters.txt",
+     "liquids.txt"
+    ]
+   },
+   "yeniden_plan": 0,
+   "rag_uygun": true,
+   "rag_gerekce": "Plan, tek bir aktar adımıyla 500 µL transfer ediyor; pipet 300 µL kapasitesini aştığı için içsel olarak birden fazla aspirasyon kullanır ancak bu talimatla çelişmez. Tüm hacimler ve kapasiteler uygundur.",
+   "gorev_onaylandi": true,
+   "onaylandi": null,
+   "onay_nedenleri": [],
+   "durum": "bitti"
+  }
+ ]
+}

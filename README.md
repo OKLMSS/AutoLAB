@@ -52,7 +52,10 @@ Linux: `python3.12 -m venv venv`, `source venv/bin/activate`, `cp .env.example .
 adımlar aynı.
 
 `rag.build_index` ilk çalıştırmada chromadb'nin gömme modelini (~80 MB) indirir; internet gerekir.
-İndeks (`rag/index/`), `.env` ve `results/` GitHub'a gönderilmez.
+İndeks (`rag/index/`) ve `.env` GitHub'a gönderilmez. Değerlendirme sonuçları (`results/`)
+artık depoya girer: rapordaki sayılar depodan doğrulanabilsin diye. Yeni bir ölçüm setine
+geçerken eski sonuçları `results/` içinden `degerlendirme_60_kosu/` gibi **depoya girecek** bir
+klasöre taşıyın; `results/onceki_*/` yok sayılır, oradaki veri GitHub'a gitmez.
 
 ## Çalıştırma
 
@@ -61,11 +64,13 @@ adımlar aynı.
 | `python main.py "talimat"` | Birleşik sistem | başarıda 3 |
 | `python arayuz.py` (Windows: `arayuzu_ac.bat`) | Aynı sistem, tarayıcıdan: talimat, Groq / Ollama seçimi, insan onayı, plakada sonuç | başarıda 3 |
 | `python main.py --kosul klasik_rag "talimat"` | Aynı sistem, bir karşılaştırma koşulunda | 2-3 |
-| `python run_eval.py` | 4 koşul × 5 test × 3 tekrar = 60 koşu; kaldığı yerden devam eder | koşu başına 2-3+ |
+| `python run_eval.py` | 4 koşul × 12 görev × 5 tekrar = 240 koşu; kaldığı yerden devam eder | koşu başına 2-3+ |
 | `python run_eval.py --kosul rag_dogrulayici` | Yalnızca seçilen koşul(lar) | |
+| `python run_eval.py --gorev T2 T4 --tekrar 2` | Ölçümü daralt (kota yetmediğinde); daraltmayı raporda yaz | |
+| `python run_eval.py --klasor sonuc_ollama` | Başka bir klasöre ölç; farklı model kullanacaksan şart | |
 | `python -m safety.rules` | Kritik işlemler listesi (insan onayına giden işlemler) | yok |
 | `python eval_report.py` | `results/` içinde özet tablo (başarı, F1, nRMSE, hatalı plan engelleme) ve grafikler | yok |
-| `python -m unittest tests.test_offline` | Çevrimdışı testler (sahte LLM) | yok |
+| `python -m unittest tests.test_offline` | Çevrimdışı testler (sahte LLM), 101 test | yok |
 
 Dil modeli `.env`'deki `LLM_PROVIDER` ile seçilir: `groq` (varsayılan) ya da `ollama` (yerel
 model); web arayüzünde tek tıkla da değişir. Model adı `GROQ_MODEL` / `OLLAMA_MODEL` ile
@@ -79,7 +84,10 @@ Linux: `LLM_PROVIDER=ollama python main.py "Kaba 50 µL sıvı koy"`. Model bir 
 `ollama pull qwen3.5:9b`.
 
 Yerel model (varsayılan `qwen3.5:9b`, 12 GB ekran kartında çalışır) kota ve bekleme olmadan
-hızlı deneme ve hata ayıklama içindir; önce `ollama serve` çalışmalıdır. Groq'ta dakikalık sınıra
+hızlı deneme ve hata ayıklama içindir; önce `ollama serve` çalışmalıdır. Groq'un ücretsiz
+katmanında dakikada ~8K token sınırı olduğu için `run_eval.py` istekler arasında 7 saniye bekler;
+Ollama'da bu bekleme uygulanmaz (240 koşuda ~2,5 saat fark eder). Groq'un günlük token sınırı da
+ölçümün boyutunu belirler: ölçülen hız yaklaşık 25 koşu/gündür. Groq'ta dakikalık sınıra
 takılınca program bekleyip yeniden dener; günlük sınır dolarsa durur ve aynı komutla ertesi gün
 kaldığı yerden devam eder.
 Bütün koşular aynı modelle yapılmalıdır; farklı modelle ölçülmüş sonuç varsa program durur.
@@ -121,10 +129,35 @@ bileşenin katkısıdır:
 | K3 `rag_fiziksel` | + planın kodla fiziksel denetimi | Kuralla yapılan denetimin katkısı |
 | K4 `rag_dogrulayici` | + RAG Doğrulayıcı ajan (tam sistem) | Doğrulayıcı ajanın katkısı |
 
-Bütün koşullarda aynı kalanlar: model, Ana ajanın plan istemi, 5 test, 3 tekrar, güvenlik kuralları
-ve insan onayı, Yürütücünün simülatörde öz-düzeltmesi. Ölçüler: başarı, F1 (prosedür doğruluğu),
-nRMSE (sayısal hata), hatalı plan engelleme (halüsinasyon engelleme), yanlış ret, LLM çağrısı ve
-süre. Hyper-RAG ya da MEGA-RAG ileride eklenirse yeni bir koşul olarak K4 ile karşılaştırılır.
+Bütün koşullarda aynı kalanlar: model, Ana ajanın plan istemi, 12 görev, 5 tekrar, güvenlik
+kuralları ve insan onayı, Yürütücünün simülatörde öz-düzeltmesi. Ölçüler: başarı, F1 (prosedür
+doğruluğu), nRMSE (sayısal hata), hatalı plan engelleme (halüsinasyon engelleme), **yanlış ret
+oranı** (yanlış reddedilen doğru plan / görülen doğru plan), LLM çağrısı ve süre. Her koşuda
+puanlayıcının sonucu, ondan bağımsız yazılmış ikinci bir hesapla (`tests/independent.py`)
+karşılaştırılır; fark `puanlama_uyusmazligi` sütununa yazılır ve özette raporlanır. Hyper-RAG ya da MEGA-RAG ileride eklenirse yeni bir koşul olarak K4 ile karşılaştırılır.
+
+## Test seti
+
+`tests/experiments.json` 12 görev içerir; her görevin beklenen sonucu dosyada yazılıdır.
+Görevler, güvenlik kurallarının her birini en az iki görevde tetikleyecek biçimde seçildi.
+
+| Görev | Ne ölçer | İnsan onayı |
+|---|---|---|
+| T1 | tek kaynaktan sekiz kuyuya dağıtım | hayır |
+| T2 | 1:2 seri dilüsyon (hatalı plana yol açan zor görev) | hayır |
+| T3 | oranlı karışımlar (1:1, 1:3, 3:1) | hayır |
+| T4 | hedefi verilmemiş toplam hacim aktarımı | hayır |
+| T5 | tehlikeli reaktif: asit | evet |
+| T6 | pahalı reaktif: enzim | evet |
+| T7 | pahalı + tehlikeli reaktif birlikte | evet |
+| T8 | talimatta geçen sıcaklık (80 °C) | evet |
+| T9 | sıcaklık + pahalı reaktif | evet |
+| T10 | uç sayısı ve toplam hacim sınırı (3 × 4900 µL) | evet |
+| T11 | uç sayısı ve toplam hacim sınırı (2 × 7300 µL) | evet |
+| T12 | son hacim hesabı: kuyudan sonradan çekilen sıvı (hatalı plana yol açan zor görev) | hayır |
+
+T4'ün eski hali ("Tek seferde 500 µL aktar") p300'ün 300 µL sınırıyla çeliştiği için
+belirsizdi; talimat "toplam 500 µL aktar" olarak netleştirildi.
 
 ## Kritik işlemler (insan onayı)
 
@@ -156,7 +189,7 @@ süre. Hyper-RAG ya da MEGA-RAG ileride eklenirse yeni bir koşul olarak K4 ile 
 | `hal/` | Cihaz soyutlama katmanı (Opentrons adaptörü) |
 | `rag/` | Opentrons dokümanları (kaynak ve lisans: `rag/docs/KAYNAK.md`), indeks kurucu ve arama |
 | `arayuz.py`, `web/` | Web arayüzü: sunucu (`web/server.py`) ve sayfa (`web/static/`) |
-| `tests/` | Test seti (`experiments.json`), puanlayıcı, çevrimdışı testler (web sunucusu dahil) |
+| `tests/` | Test seti (`experiments.json`, 12 görev), puanlayıcı, puanlayıcıdan bağımsız ikinci hesap (`independent.py`), çevrimdışı testler (web sunucusu dahil) |
 
 ---
 
